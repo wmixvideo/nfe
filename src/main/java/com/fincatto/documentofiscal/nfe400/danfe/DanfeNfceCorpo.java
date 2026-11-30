@@ -17,6 +17,8 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoPagamento;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoSuplementar;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaProcessada;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -187,11 +189,11 @@ final class DanfeNfceCorpo {
      * Divisao VI (parte 2): numero, serie, emissao e protocolo de autorizacao com data e hora; sem protocolo, nada de protocolo.
      */
     private static void identificacao(final DanfeCanvas canvas, final NFNotaInfoIdentificacao identificacao, final NFProtocoloInfo protocolo) {
-        centralizado(canvas, "NFC-e: " + valorOuVazio(identificacao.getNumeroNota()) + " S\u00e9rie: " + valorOuVazio(identificacao.getSerie()), TAMANHO, true);
+        centralizado(canvas, "NFC-e: " + StringUtils.defaultString(identificacao.getNumeroNota()) + " S\u00e9rie: " + StringUtils.defaultString(identificacao.getSerie()), TAMANHO, true);
         centralizado(canvas, "EMISS\u00c3O: " + DanfeFormatador.dataHora(identificacao.getDataHoraEmissao()), TAMANHO, false);
         if (protocolo != null) {
             centralizado(canvas, "PROTOCOLO DE AUTORIZA\u00c7\u00c3O", TAMANHO, true);
-            centralizado(canvas, valorOuVazio(protocolo.getNumeroProtocolo()) + " " + DanfeFormatador.dataHoraLocal(protocolo.getDataRecebimento()), TAMANHO, false);
+            centralizado(canvas, StringUtils.defaultString(protocolo.getNumeroProtocolo()) + " " + DanfeFormatador.dataHoraLocal(protocolo.getDataRecebimento()), TAMANHO, false);
         }
         canvas.avancar(ESPACO_SECAO);
     }
@@ -252,7 +254,7 @@ final class DanfeNfceCorpo {
         if (endereco == null) {
             return "";
         }
-        final StringBuilder texto = new StringBuilder(valorOuVazio(endereco.getLogradouro()));
+        final StringBuilder texto = new StringBuilder(StringUtils.defaultString(endereco.getLogradouro()));
         acrescentar(texto, ", Nº ", endereco.getNumero());
         acrescentar(texto, " - ", endereco.getComplemento());
         acrescentar(texto, " - ", endereco.getBairro());
@@ -292,7 +294,7 @@ final class DanfeNfceCorpo {
         for (final NFNotaInfoItem item : itens) {
             larguraCodigo = Math.max(larguraCodigo, canvas.largura(codigo(item.getProduto()), TAMANHO));
             larguraQuantidade = Math.max(larguraQuantidade, canvas.largura(quantidade(item.getProduto().getQuantidadeComercial()), TAMANHO));
-            larguraUnidade = Math.max(larguraUnidade, canvas.largura(valorOuVazio(item.getProduto().getUnidadeComercial()), TAMANHO));
+            larguraUnidade = Math.max(larguraUnidade, canvas.largura(StringUtils.defaultString(item.getProduto().getUnidadeComercial()), TAMANHO));
             larguraUnitario = Math.max(larguraUnitario, canvas.largura(valorItem(item.getProduto().getValorUnitario()), TAMANHO));
             larguraTotal = Math.max(larguraTotal, canvas.largura(valorItem(item.getProduto().getValorTotalBruto()), TAMANHO));
         }
@@ -322,9 +324,9 @@ final class DanfeNfceCorpo {
         linhaDeColunas(canvas, larguraTexto, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, TITULO_QUANTIDADE, TITULO_UNIDADE, TITULO_UNITARIO, TITULO_TOTAL, true);
         for (final NFNotaInfoItem item : itens) {
             final String codigo = cortar(canvas, codigo(item.getProduto()), larguraCodigo - FOLGA_COLUNA);
-            final String descricao = cortar(canvas, valorOuVazio(item.getProduto().getDescricao()), larguraLinhaDescricao);
+            final String descricao = cortar(canvas, StringUtils.defaultString(item.getProduto().getDescricao()), larguraLinhaDescricao);
             final String quantidade = quantidade(item.getProduto().getQuantidadeComercial());
-            final String unidade = valorOuVazio(item.getProduto().getUnidadeComercial());
+            final String unidade = StringUtils.defaultString(item.getProduto().getUnidadeComercial());
             final String unitario = valorItem(item.getProduto().getValorUnitario());
             final String total = valorItem(item.getProduto().getValorTotalBruto());
             // a linha das colunas pode ocupar mais de uma linha de texto quando algum valor foi quebrado
@@ -502,15 +504,11 @@ final class DanfeNfceCorpo {
         return total;
     }
 
-    private static String valorOuVazio(final String valor) {
-        return valor == null ? "" : valor;
-    }
-
     /**
      * Codigo exibido na coluna CODIGO: o GTIN/EAN (cEAN) quando informado; senao o codigo do produto (cProd).
      */
     private static String codigo(final NFNotaInfoItemProduto produto) {
         final String gtin = produto.getCodigoDeBarrasGtin();
-        return gtin == null || gtin.trim().isEmpty() || "SEM GTIN".equals(gtin) ? valorOuVazio(produto.getCodigo()) : gtin;
+        return StringUtils.isBlank(gtin) || "SEM GTIN".equals(gtin) ? StringUtils.defaultString(produto.getCodigo()) : gtin;
     }
 }
