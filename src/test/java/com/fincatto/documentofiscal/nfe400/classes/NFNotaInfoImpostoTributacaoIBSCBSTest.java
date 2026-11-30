@@ -37,16 +37,16 @@ public class NFNotaInfoImpostoTributacaoIBSCBSTest {
     	Assertions.assertEquals("Redução de alíquota com redutor de base de cálculo", NFNotaInfoImpostoTributacaoIBSCBS.CST_210.getDescricao());
     	Assertions.assertEquals("Alíquota fixa", NFNotaInfoImpostoTributacaoIBSCBS.CST_220.getDescricao());
     	Assertions.assertEquals("Alíquota fixa proporcional", NFNotaInfoImpostoTributacaoIBSCBS.CST_221.getDescricao());
-    	Assertions.assertEquals("Redução de base de cálculo", NFNotaInfoImpostoTributacaoIBSCBS.CST_222.getDescricao());
+    	Assertions.assertEquals("Redução de Base de Cálculo", NFNotaInfoImpostoTributacaoIBSCBS.CST_222.getDescricao());
     	Assertions.assertEquals("Isenção", NFNotaInfoImpostoTributacaoIBSCBS.CST_400.getDescricao());
     	Assertions.assertEquals("Imunidade e não incidência", NFNotaInfoImpostoTributacaoIBSCBS.CST_410.getDescricao());
     	Assertions.assertEquals("Diferimento", NFNotaInfoImpostoTributacaoIBSCBS.CST_510.getDescricao());
     	Assertions.assertEquals("Suspensão", NFNotaInfoImpostoTributacaoIBSCBS.CST_550.getDescricao());
     	Assertions.assertEquals("Tributação monofásica", NFNotaInfoImpostoTributacaoIBSCBS.CST_620.getDescricao());
     	Assertions.assertEquals("Transferência de crédito", NFNotaInfoImpostoTributacaoIBSCBS.CST_800.getDescricao());
-    	Assertions.assertEquals("Ajuste de IBS na ZFM", NFNotaInfoImpostoTributacaoIBSCBS.CST_810.getDescricao());
+    	Assertions.assertEquals("Ajustes de IBS na ZFM", NFNotaInfoImpostoTributacaoIBSCBS.CST_810.getDescricao());
     	Assertions.assertEquals("Ajustes", NFNotaInfoImpostoTributacaoIBSCBS.CST_811.getDescricao());
-    	Assertions.assertEquals("Tributação em declaração de regime específico", NFNotaInfoImpostoTributacaoIBSCBS.CST_820.getDescricao());
+    	Assertions.assertEquals("Tributação em documento específico", NFNotaInfoImpostoTributacaoIBSCBS.CST_820.getDescricao());
         Assertions.assertEquals("Exclusão de base de cálculo", NFNotaInfoImpostoTributacaoIBSCBS.CST_830.getDescricao());
     }
     
