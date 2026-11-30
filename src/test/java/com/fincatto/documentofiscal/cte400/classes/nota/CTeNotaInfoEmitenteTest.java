@@ -23,7 +23,7 @@ public class CTeNotaInfoEmitenteTest {
     }
 
     @Test
-    public void deveGerarTipoRegimeIBSCBSEntreCRTEISUFEmit() {
+    public void deveGerarTipoRegimeIBSCBSAposISUFEmit() {
         final CTeNotaInfoEmitente emitente = FabricaDeObjetosFake.getInfoEmitente();
         emitente.setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_COM_REGIME_REGULAR);
         emitente.setISUFEmit("12345678");
