@@ -32,6 +32,7 @@ public class NFNotaInfoIBSCBSSimplesNacionalTest {
         final NFNotaInfo info = nota.getInfo();
         info.getEmitente().setRegimeTributario(NFRegimeTributario.SIMPLES_NACIONAL);
         info.getEmitente().setTipoRegimeIBSCBS(NFTipoRegimeIBSCBS.SIMPLES_NACIONAL_REGIME_REGULAR);
+        info.getEmitente().setInscricaoSuframa("123456789");
         for (final NFNotaInfoItem item : info.getItens()) {
             item.getProduto().setCodigoAtividadeSimplesNacional(NFCodigoAtividadeSimplesNacional.REVENDA_OU_INDUSTRIALIZACAO_ANEXO_I);
             item.getImposto().setIbsCbs(ibsCbsComTribSN(FabricaDeObjetosFake.getNFNotaInfoItemImpostoIBSCBSTribSN()));
@@ -94,9 +95,10 @@ public class NFNotaInfoIBSCBSSimplesNacionalTest {
         ajuste.setValorCBS(BigDecimal.ONE);
         ibsCbs.setGrupoAjusteCompetencia(ajuste);
 
-        final String xml = ibsCbs.toString();
-        Assertions.assertTrue(xml.indexOf("<gAjusteCompet") < xml.indexOf("<gTribSN>"), xml);
-        Assertions.assertTrue(xml.indexOf("<gTribSN>") < xml.indexOf("<gEstornoCred"), xml);
+        Assertions.assertEquals("<NFNotaInfoItemImpostoIBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib>"
+                + "<gAjusteCompet><competApur>2027-01</competApur><vIBS>1.00</vIBS><vCBS>1.00</vCBS></gAjusteCompet>"
+                + "<gTribSN><gIBSSN><pIBSSN>1.25</pIBSSN><vIBSSN>12.50</vIBSSN></gIBSSN><gCBSSN><pCBSSN>2.75</pCBSSN><vCBSSN>27.50</vCBSSN></gCBSSN></gTribSN>"
+                + "<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>1.00</vCBSEstCred></gEstornoCred></NFNotaInfoItemImpostoIBSCBS>", ibsCbs.toString());
     }
 
     @Test
@@ -153,16 +155,36 @@ public class NFNotaInfoIBSCBSSimplesNacionalTest {
         final NFNotaInfoItemProduto produto = FabricaDeObjetosFake.getNFNotaInfoItemProduto();
         produto.setIndicadorBemMovelUsado("1");
         produto.setCodigoAtividadeSimplesNacional(NFCodigoAtividadeSimplesNacional.OPERACOES_NAO_TRIBUTAVEIS);
-        final String xml = produto.toString();
-        Assertions.assertTrue(xml.contains("<indBemMovelUsado>1</indBemMovelUsado><cAtivSN>90</cAtivSN>"), xml);
+        Assertions.assertEquals("<NFNotaInfoItemProduto><cProd>ohVRInAS7jw8LNDP4WWjssSjBHK8nJRERnAeRMcsUokF3YItT93fBto3zZcq</cProd><cEAN>36811963532505</cEAN><xProd>OBS0ztekCoG0DSSVcQwPKRV2fV842Pye7mED13P4zoDczcXi4AMNvQ7BKBLnHtLc2Z9fuIY1pcKmXSK1IJQSLEs5QWvVGyC74DyJuIM0X7L0cqWPZQii5JtP</xProd>"
+                + "<NCM>99999999</NCM><NVE>AZ0123</NVE><CEST>9999999</CEST><EXTIPI>999</EXTIPI>"
+                + "<CFOP>1302</CFOP><uCom>Bta64y</uCom><qCom>9999999999.9999</qCom><vUnCom>9999999999.9999999999</vUnCom><vProd>999999999999.99</vProd><vUnComLiq>9999999999.9999999999</vUnComLiq><vProdLiq>999999999999.99</vProdLiq>"
+                + "<cEANTrib>36811963532505</cEANTrib><uTrib>7wqG4h</uTrib><qTrib>9999999999.9999</qTrib><vUnTrib>9999999999.9999999999</vUnTrib><vFrete>999999999999.99</vFrete><vSeg>999999999999.99</vSeg><vDesc>999999999999.99</vDesc><vOutro>999999999999.99</vOutro>"
+                + "<indTot>1</indTot><indBemMovelUsado>1</indBemMovelUsado><cAtivSN>90</cAtivSN>"
+                + "<DI><nDI>ZRJihqWLyHnb</nDI><dDI>2014-02-02</dDI><xLocDesemb>kiVfWKB94ggsrWND0XBXwEjJkoiTXhkmX9qKGKzjpnEHHp852bDkYeEUkzpU</xLocDesemb><UFDesemb>RS</UFDesemb><dDesemb>2014-01-01</dDesemb><tpViaTransp>4</tpViaTransp><vAFRMM>999999999999.99</vAFRMM><tpIntermedio>3</tpIntermedio><CNPJ>12345678901234</CNPJ><UFTerceiro>RS</UFTerceiro><cExportador>E9jBqM65b0MiCiRnYil203iNGJOSZs8iU1KGmQsj2N0kw6QMuvhbsQosFGcU</cExportador><adi><nAdicao>999</nAdicao><nSeqAdic>999</nSeqAdic><cFabricante>sA2FBRFMMNgF1AKRDDXYOlc3zGvzEc69l6zQ5O5uAUe82XZ3szQfw01DW0Ki</cFabricante><vDescDI>999999999999.99</vDescDI><nDraw>99999999999</nDraw></adi></DI>"
+                + "<xPed>NNxQ9nrQ3HCe5Mc</xPed><nItemPed>999999</nItemPed>"
+                + "<rastro><nLote>yq50jVDZsvQVNuWoS45U</nLote><qLote>9999999.999</qLote><dFab>2014-01-01</dFab><dVal>2015-01-01</dVal></rastro><med><cProdANVISA>1234567890123</cProdANVISA><vPMC>999999999999.99</vPMC></med></NFNotaInfoItemProduto>", produto.toString());
     }
 
     @Test
-    public void deveGerarTpRegimeIBSCBSDepoisDoCRT() {
+    public void deveGerarTpRegimeIBSCBSDepoisDoCRTEAntesDoISUFEmit() {
         final NFNotaInfoEmitente emitente = FabricaDeObjetosFake.getNFNotaInfoEmitente();
         emitente.setRegimeTributario(NFRegimeTributario.NORMAL);
         emitente.setTipoRegimeIBSCBS(NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL_REGIME_REGULAR);
-        Assertions.assertTrue(emitente.toString().endsWith("<CRT>3</CRT><tpRegimeIBSCBS>4</tpRegimeIBSCBS></NFNotaInfoEmitente>"), emitente.toString());
+        emitente.setInscricaoSuframa("123456789");
+        Assertions.assertEquals("<NFNotaInfoEmitente><CPF>12345678901</CPF><xNome>Rhass3yMarv7W26gljGNMGXXyPZfSFDEiN472mTU7UWxokviyHMfeD7vCVg3</xNome><xFant>TKuTABBqcwEOeMwQepTIAvhOPx8qDf8Q5C8fbGgjonxl1ML9NErg9yVk2bGn</xFant>"
+                + "<enderEmit><xLgr>NKwaAJ5ZJ49aQYmqBvxMhBzkGUqvtXnqusGEtjDzKCXPGwrEZCS8LGKHyBbV</xLgr><nro>11mzXHR8rZTgfE35EqfGhiShiIwQfLCAziFDXVgs3EjLSPkZkCvfGNLMEf5y</nro><xCpl>Fr3gSvoAeKbGpQD3r98KFeB50P3Gq14XBVsv5fpiaBvJ3HTOpREiwYGs20Xw</xCpl><xBairro>67LQFlXOBK0JqAE1rFi2CEyUGW5Z8QmmHhzmZ9GABVLKa9AbV0uFR0onl7nU</xBairro><cMun>9999999</cMun><xMun>s1Cr2hWP6bptQ80A9vWBuTaODR1U82LtKQi1DEm3LsAXu9AbkSeCtfXJVTKG</xMun><UF>RS</UF><CEP>88095550</CEP><cPais>1058</cPais><fone>12345678901324</fone></enderEmit>"
+                + "<IE>12345678901234</IE><IEST>84371964648860</IEST><IM>zjfBnFVG8TBq8iW</IM><CNAE>0111111</CNAE>"
+                + "<CRT>3</CRT><tpRegimeIBSCBS>4</tpRegimeIBSCBS><ISUFEmit>123456789</ISUFEmit></NFNotaInfoEmitente>", emitente.toString());
+    }
+
+    @Test
+    public void naoDevePermitirInscricaoSuframaEmitenteForaDoPadrao() {
+        final NFNotaInfoEmitente emitente = new NFNotaInfoEmitente();
+        emitente.setInscricaoSuframa("12345678");
+        Assertions.assertEquals("12345678", emitente.getInscricaoSuframa());
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setInscricaoSuframa("1234567"));
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setInscricaoSuframa("1234567890"));
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setInscricaoSuframa("1234567A"));
     }
 
     @Test

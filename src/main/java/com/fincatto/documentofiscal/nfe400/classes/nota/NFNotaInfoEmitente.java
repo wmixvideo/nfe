@@ -47,6 +47,9 @@ public class NFNotaInfoEmitente extends DFBase {
     @Element(name = "tpRegimeIBSCBS", required = false)
     private NFTipoRegimeIBSCBS tipoRegimeIBSCBS;
 
+    @Element(name = "ISUFEmit", required = false)
+    private String inscricaoSuframa;
+
     public void setCnpj(final String cnpj) {
         if (this.cpf != null && cnpj != null) {
             throw new IllegalStateException("Nao pode setar CNPJ caso CPF esteja setado");
@@ -160,7 +163,29 @@ public class NFNotaInfoEmitente extends DFBase {
         return this.tipoRegimeIBSCBS;
     }
 
+    /**
+     * C21a - Tipo de regime de apuração do IBS e da CBS (NT 2026.005).
+     * <p>
+     * A NT relaciona o valor ao CRT, mas a biblioteca não valida a combinação:
+     * <ul>
+     * <li>{@link NFTipoRegimeIBSCBS#SIMPLES_NACIONAL_REGIME_REGULAR} (1): somente para CRT 1 ou 2;</li>
+     * <li>códigos 2, 3 e 4: somente para CRT 3 com opção pendente pelo Simples Nacional;</li>
+     * <li>MEI (CRT 4): não informar.</li>
+     * </ul>
+     */
     public void setTipoRegimeIBSCBS(final NFTipoRegimeIBSCBS tipoRegimeIBSCBS) {
         this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;
+    }
+
+    public String getInscricaoSuframa() {
+        return this.inscricaoSuframa;
+    }
+
+    /**
+     * ISUFEmit - Inscrição do emitente na Suframa (8 ou 9 dígitos).
+     */
+    public void setInscricaoSuframa(final String inscricaoSuframa) {
+        DFStringValidador.tamanho8a9N(inscricaoSuframa, "Inscricao Suframa Emitente");
+        this.inscricaoSuframa = inscricaoSuframa;
     }
 }
