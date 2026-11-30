@@ -58,7 +58,7 @@ class WSConsultaCadastro implements DFLog {
 
         final String envelope = WSConsultaCadastro.construirEnvelope(uf, xmlConsulta);
         final String resposta = this.httpClient.postSoap(urlConsulta, WSConsultaCadastro.SOAP_ACTION, envelope);
-        return DFSoapEnvelope.desempacotar(resposta);
+        return DFSoapEnvelope.desempacotar(resposta, DFUnidadeFederativa.MT.equals(uf) ? 2 : 1);
     }
 
     /**
