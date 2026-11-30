@@ -12,6 +12,7 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoICMSTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIdentificacao;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoInformacoesAdicionais;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItem;
+import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItemProduto;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoPagamento;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoSuplementar;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaProcessada;
@@ -289,7 +290,7 @@ final class DanfeNfceCorpo {
         float larguraUnitario = canvas.larguraNegrito(TITULO_UNITARIO, TAMANHO);
         float larguraTotal = canvas.larguraNegrito(TITULO_TOTAL, TAMANHO);
         for (final NFNotaInfoItem item : itens) {
-            larguraCodigo = Math.max(larguraCodigo, canvas.largura(valorOuVazio(item.getProduto().getCodigo()), TAMANHO));
+            larguraCodigo = Math.max(larguraCodigo, canvas.largura(codigo(item.getProduto()), TAMANHO));
             larguraQuantidade = Math.max(larguraQuantidade, canvas.largura(quantidade(item.getProduto().getQuantidadeComercial()), TAMANHO));
             larguraUnidade = Math.max(larguraUnidade, canvas.largura(valorOuVazio(item.getProduto().getUnidadeComercial()), TAMANHO));
             larguraUnitario = Math.max(larguraUnitario, canvas.largura(valorItem(item.getProduto().getValorUnitario()), TAMANHO));
@@ -320,7 +321,7 @@ final class DanfeNfceCorpo {
         }
         linhaDeColunas(canvas, larguraTexto, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, TITULO_QUANTIDADE, TITULO_UNIDADE, TITULO_UNITARIO, TITULO_TOTAL, true);
         for (final NFNotaInfoItem item : itens) {
-            final String codigo = cortar(canvas, valorOuVazio(item.getProduto().getCodigo()), larguraCodigo - FOLGA_COLUNA);
+            final String codigo = cortar(canvas, codigo(item.getProduto()), larguraCodigo - FOLGA_COLUNA);
             final String descricao = cortar(canvas, valorOuVazio(item.getProduto().getDescricao()), larguraLinhaDescricao);
             final String quantidade = quantidade(item.getProduto().getQuantidadeComercial());
             final String unidade = valorOuVazio(item.getProduto().getUnidadeComercial());
@@ -503,5 +504,13 @@ final class DanfeNfceCorpo {
 
     private static String valorOuVazio(final String valor) {
         return valor == null ? "" : valor;
+    }
+
+    /**
+     * Codigo exibido na coluna CODIGO: o GTIN/EAN (cEAN) quando informado; senao o codigo do produto (cProd).
+     */
+    private static String codigo(final NFNotaInfoItemProduto produto) {
+        final String gtin = produto.getCodigoDeBarrasGtin();
+        return gtin == null || gtin.trim().isEmpty() || "SEM GTIN".equals(gtin) ? valorOuVazio(produto.getCodigo()) : gtin;
     }
 }

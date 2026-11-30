@@ -540,6 +540,20 @@ class NFGeraDanfeNfceTest {
     }
 
     @Test
+    void deveImprimirOEanNaColunaCodigoQuandoInformado() throws Exception {
+        final String texto = textoDe(DanfeNfceFixtures.nfce().ean("7891234567895").item("PROD001", "ITEM COM EAN", "1.0000", "UN", "10.00", "10.00").build());
+        Assertions.assertTrue(texto.contains("7891234567895 ITEM COM EAN"), texto);
+        Assertions.assertFalse(texto.contains("PROD001"), texto);
+    }
+
+    @Test
+    void deveImprimirOCodigoDoProdutoNaColunaCodigoQuandoSemGtin() throws Exception {
+        final String texto = textoDe(DanfeNfceFixtures.nfce().ean("SEM GTIN").item("PROD001", "ITEM SEM EAN", "1.0000", "UN", "10.00", "10.00").build());
+        Assertions.assertTrue(texto.contains("PROD001 ITEM SEM EAN"), texto);
+        Assertions.assertFalse(texto.contains("SEM GTIN"), texto);
+    }
+
+    @Test
     void deveManterOsItensNaAreaUtilComCodigoMaximoEValoresLongos() throws Exception {
         final String codigo = String.join("", java.util.Collections.nCopies(60, "C"));
         final String xml = DanfeNfceFixtures.nfce()
