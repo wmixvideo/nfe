@@ -18,7 +18,7 @@ class WSConsultaCadastro implements DFLog {
     private static final String NOME_SERVICO = "CONS-CAD";
     private static final String VERSAO_SERVICO = "2.00";
     private static final String NAMESPACE_WSDL = "http://www.portalfiscal.inf.br/nfe/wsdl/CadConsultaCadastro4";
-    private static final String SOAP_ACTION = WSConsultaCadastro.NAMESPACE_WSDL + "/consultaCadastro";
+    static final String SOAP_ACTION = WSConsultaCadastro.NAMESPACE_WSDL + "/consultaCadastro";
     private final NFeConfig config;
     private final DFHttpClient httpClient;
 
