@@ -66,10 +66,10 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 				"Art. 312", PADRAO, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
 	CST_000005("000005", CST_000, "Opera\u00e7\u00e3o com EAC destinado \u00e0 mistura com gasolina A, mas com sa\u00edda do biocombust\u00edvel com destina\u00e7\u00e3o diversa",
-				"Art. 179, I", PADRAO, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 179, I", PADRAO, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
 	CST_000006("000006", CST_000, "Situa\u00e7\u00f5es tributadas integralmente pelo IBS e CBS realizadas por aut\u00f4nomo",
-				"LC 214/2025", PADRAO, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"LC 214/2025", PADRAO, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	// CST_010
 	CST_010001("010001", CST_010, "Opera\u00e7\u00f5es do FGTS n\u00e3o realizadas pela Caixa Econ\u00f4mica Federal",
@@ -159,7 +159,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 				"Art. 285, I", PADRAO, CEM, CEM, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_200022("200022", CST_200, "Opera\u00e7\u00e3o originada fora da ZFM que destine bem material industrializado a contribuinte estabelecido na ZFM",
-				"Art. 445", PADRAO, CEM, CEM, NA_SN, UM, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 445", PADRAO, CEM, CEM, NA_SN, UM, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_200023("200023", CST_200, "Opera\u00e7\u00e3o realizada por ind\u00fastria incentivada que destine bem material intermedi\u00e1rio para outra ind\u00fastria incentivada na ZFM",
 				"Art. 448", PADRAO, CEM, CEM, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
@@ -364,16 +364,16 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 				"Art. 98", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_410014("410014", CST_410, "Fornecimento de produtor rural n\u00e3o contribuinte",
-				"Art. 164", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 164", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_410015("410015", CST_410, "Fornecimento por transportador aut\u00f4nomo n\u00e3o contribuinte",
-				"Art. 169", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 169", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_410016("410016", CST_410, "Fornecimento ou aquisi\u00e7\u00e3o de res\u00edduos s\u00f3lidos",
-				"Art. 170", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 170", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_410017("410017", CST_410, "Aquisi\u00e7\u00e3o de bem m\u00f3vel com cr\u00e9dito presumido sob condi\u00e7\u00e3o de revenda realizada",
-				"Art. 171", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 171", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 	
 	CST_410018("410018", CST_410, "Opera\u00e7\u00f5es relacionadas aos fundos garantidores e executores de pol\u00edticas p\u00fablicas",
 				"Art. 213", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
@@ -440,7 +440,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 	
 	// CST_510
 	CST_510001("510001", CST_510, "Opera\u00e7\u00f5es, sujeitas a diferimento, com energia el\u00e9trica, relativas \u00e0 importa\u00e7\u00e3o, gera\u00e7\u00e3o, comercializa\u00e7\u00e3o, distribui\u00e7\u00e3o e transmiss\u00e3o",
-				"Art. 28, \u00a7 1\u00ba", PADRAO, NA, NA, NA_SN, UM, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 28, \u00a7 1\u00ba", PADRAO, NA, NA, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
     @Deprecated()
     CST_510002("510002", CST_510, "Opera\u00e7\u00f5es, sujeitas a diferimento, com insumos agropecu\u00e1rios e aqu\u00edcolas destinados a produtor rural contribuinte (Anexo IX)",
@@ -448,7 +448,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 
     // CST_515
     CST_515001("515001", CST_515, "Opera\u00e7\u00f5es, sujeitas a diferimento, com insumos agropecu\u00e1rios e aqu\u00edcolas (Anexo IX)",
-    			"Art. 138, \u00a7 2\u00ba", PADRAO, SESSENTA, SESSENTA, NA_SN, UM, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+    			"Art. 138, \u00a7 2\u00ba", PADRAO, SESSENTA, SESSENTA, NA_SN, ZERO, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
     // CST_550
 	CST_550001("550001", CST_550, "Exporta\u00e7\u00f5es de bens materiais",
 				"Art. 82", SEM_ALIQUOTA, NA, NA, NA_SN, UM, NA, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
@@ -548,7 +548,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 				"Art. 178", UNIFORME_SETORIAL, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, ZERO, UM, null, null, of(2026, 10, 1)),
 	
 	CST_620004("620004", CST_620, "Tributa\u00e7\u00e3o monof\u00e1sica sobre mistura de EAC com gasolina A em percentual superior ao obrigat\u00f3rio",
-				"Art. 179, II, a", UNIFORME_SETORIAL, NA, NA, NA_SN, ZERO, NA, UM, ZERO, UM, ZERO, null, null, of(2026, 10, 1)),
+				"Art. 179, II, a", UNIFORME_SETORIAL, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, UM, ZERO, null, null, of(2026, 10, 1)),
 	
 	CST_620005("620005", CST_620, "Tributa\u00e7\u00e3o monof\u00e1sica sobre mistura de EAC com gasolina A em percentual inferior ao obrigat\u00f3rio",
 				"Art. 179, II, b", UNIFORME_SETORIAL, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, UM, ZERO, null, null, of(2026, 10, 1)),
@@ -557,7 +557,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 				"Art. 180", UNIFORME_SETORIAL, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, UM, ZERO, null, null, of(2026, 10, 1)),
 
 	CST_620007("620007", CST_620, "Perecimento, deterioriza\u00e7\u00e3o, roubo, furto ou extravio no regime monof\u00e1sico",
-				"Art. 47, \u00a7 6\u00ba ", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, UM, ZERO, null, null, of(2026, 10, 1)),
+				"Art. 47, \u00a7 6\u00ba ", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, NA, ZERO, ZERO, ZERO, ZERO, null, null, of(2026, 10, 1)),
 	
 	// CST_800
 	CST_800001("800001", CST_800, "Fus\u00e3o, cis\u00e3o ou incorpora\u00e7\u00e3o",
@@ -568,17 +568,17 @@ public enum NFNotaInfoImpostoTributacaoIBSCBSClassTrib {
 	
 	// CST_810
 	CST_810001("810001", CST_810, "Cr\u00e9dito presumido de IBS sobre o valor apurado nos fornecimentos a partir da ZFM",
-				"Art. 450", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+				"Art. 450", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
     // CST_811
     CST_811001("811001", CST_811, "Anula\u00e7\u00e3o de Cr\u00e9dito por Sa\u00eddas Imunes/Isentas",
-    			"Art. 51", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+    			"Art. 51", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
     CST_811002("811002", CST_811, "D\u00e9bitos de notas fiscais n\u00e3o processadas na apura\u00e7\u00e3o",
-    			"Art. 45", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+    			"Art. 45", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
     CST_811003("811003", CST_811, "Desenquadramento do Simples Nacional",
-    			"Art. 41", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, UM, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
+    			"Art. 41", SEM_ALIQUOTA, NA, NA, NA_SN, ZERO, ZERO, NA, NA, NA, NA, null, null, of(2026, 10, 1)),
 
 
     // CST_820

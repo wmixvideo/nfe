@@ -1,19 +1,20 @@
 # Calculadora de Tributos do Consumo (RFB) - app 1.7.2, base V0073 (IT 2025.002 v1.71, 30/10/2026) - consulta de 2026-11-30, data=2027-01-01
-# codigo	descricao	documentos que aceitam o CST (situacoes-tributarias/cbs-ibs?siglaDfe=)
-000	Tributação integral	NFE,NFCE,CTE,CTEOS,BPE,NF3E,NFCOM,NFSE
-010	Tributação com alíquotas uniformes	NFSE
-011	Tributação com alíquotas uniformes reduzidas	NFSE
-200	Alíquota reduzida	NFE,NFCE,CTE,CTEOS,BPE,BPETM,NF3E,NFCOM,NFSE
-221	Alíquota fixa proporcional	NFSE
-222	Redução de Base de Cálculo	CTEOS,BPE
-400	Isenção	CTEOS,BPE,BPETM,NFSE
-410	Imunidade e não incidência	NFE,NFCE,CTE,CTEOS,BPE,BPETM,NF3E,NFCOM,NFSE
-510	Diferimento	NFE,NF3E
-515	Diferimento com redução de alíquota	NFE,NFSE
-550	Suspensão	NFE,NFSE
-620	Tributação monofásica	NFE,NFCE
-800	Transferência de crédito	NFE,NFSE
-810	Ajustes de IBS na ZFM	NFE
-811	Ajustes	NFE,NFSE
-820	Tributação em documento específico	CTEOS,NF3E,NFCOM,NFSE
-830	Exclusão de base de cálculo	NFE,NF3E
+# indicadores ind_*: tabela de classificacao tributaria do Portal SVRS (dfe-portal.svrs.rs.gov.br/DFE/ClassificacaoTributaria), IT 2025.002 v1.71 - 1 = sim, 0 = nao
+# codigo	descricao	documentos que aceitam o CST (situacoes-tributarias/cbs-ibs?siglaDfe=)	ind_gIBSCBS	ind_gIBSCBSMono	ind_gRed	ind_gDif	ind_gTransfCred
+000	Tributação integral	NFE,NFCE,CTE,CTEOS,BPE,NF3E,NFCOM,NFSE	1	0	0	0	0
+010	Tributação com alíquotas uniformes	NFSE	1	0	0	0	0
+011	Tributação com alíquotas uniformes reduzidas	NFSE	1	0	1	0	0
+200	Alíquota reduzida	NFE,NFCE,CTE,CTEOS,BPE,BPETM,NF3E,NFCOM,NFSE	1	0	1	0	0
+221	Alíquota fixa proporcional	NFSE	1	0	0	0	0
+222	Redução de Base de Cálculo	CTEOS,BPE	1	0	0	0	0
+400	Isenção	CTEOS,BPE,BPETM,NFSE	0	0	0	0	0
+410	Imunidade e não incidência	NFE,NFCE,CTE,CTEOS,BPE,BPETM,NF3E,NFCOM,NFSE	0	0	0	0	0
+510	Diferimento	NFE,NF3E	1	0	0	1	0
+515	Diferimento com redução de alíquota	NFE,NFSE	1	0	1	1	0
+550	Suspensão	NFE,NFSE	1	0	0	0	0
+620	Tributação monofásica	NFE,NFCE	0	1	0	0	0
+800	Transferência de crédito	NFE,NFSE	0	0	0	0	1
+810	Ajustes de IBS na ZFM	NFE	0	0	0	0	0
+811	Ajustes	NFE,NFSE	0	0	0	0	0
+820	Tributação em documento específico	CTEOS,NF3E,NFCOM,NFSE	0	0	0	0	0
+830	Exclusão de base de cálculo	NFE,NF3E	1	0	0	0	0

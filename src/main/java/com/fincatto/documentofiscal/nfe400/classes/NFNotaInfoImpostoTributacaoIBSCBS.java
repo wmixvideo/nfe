@@ -18,10 +18,10 @@ public enum NFNotaInfoImpostoTributacaoIBSCBS {
     		UM, ZERO, ZERO, ZERO, ZERO, SIM, SIM, SIM, SIM, SIM, NAO, SIM, SIM, SIM),
     
     CST_010("010", "Tributa\u00e7\u00e3o com al\u00edquotas uniformes",
-    		ZERO, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, SIM),
+    		UM, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, SIM),
     
     CST_011("011", "Tributa\u00e7\u00e3o com al\u00edquotas uniformes reduzidas",
-    		ZERO, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, SIM),
+    		UM, ZERO, UM, ZERO, ZERO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, SIM),
     
     CST_200("200", "Al\u00edquota reduzida",
     		 UM, ZERO, UM, ZERO, ZERO, SIM, SIM, SIM, SIM, SIM, SIM, SIM, SIM, SIM),
@@ -38,7 +38,7 @@ public enum NFNotaInfoImpostoTributacaoIBSCBS {
     		UM, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, NAO, SIM),
     
     CST_222("222", "Redu\u00e7\u00e3o de Base de C\u00e1lculo",
-    		ZERO, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, SIM, SIM, NAO, NAO, NAO, NAO),
+    		UM, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, SIM, SIM, NAO, NAO, NAO, NAO),
     
     CST_400("400", "Isen\u00e7\u00e3o",
     		ZERO, ZERO, ZERO, ZERO, ZERO, NAO, NAO, NAO, SIM, SIM, SIM, NAO, NAO, SIM),

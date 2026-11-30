@@ -75,6 +75,15 @@ public class NFNotaInfoImpostoTributacaoIBSCBSCalculadoraRfbTest {
             if (l != null && !l[1].equals(cst.getDescricao())) {
                 divergencias.add(cst.getCodigo() + " descricao [" + cst.getDescricao() + "] != [" + l[1] + "]");
             }
+            if (l != null) {
+                final String[] nomes = {"indGIBSCBS", "indGIBSCBSMono", "indGRed", "indGDif", "indGTransfCred"};
+                final Integer[] indicadores = {cst.getIndGIBSCBS(), cst.getIndGIBSCBSMono(), cst.getIndGRed(), cst.getIndGDif(), cst.getIndGTransfCred()};
+                for (int i = 0; i < nomes.length; i++) {
+                    if (!Integer.valueOf(l[3 + i]).equals(indicadores[i])) {
+                        divergencias.add(cst.getCodigo() + " " + nomes[i] + " " + indicadores[i] + " != " + l[3 + i]);
+                    }
+                }
+            }
             final boolean[] lib = {cst.isIndNFe(), cst.isIndNFCe(), cst.isIndCTe(), cst.isIndCteOS(), cst.isIndBPe(), cst.isIndBPeTM(), cst.isIndNF3e(), cst.isIndNFCom(), cst.isIndNFSe()};
             final String[] siglas = {"NFE", "NFCE", "CTE", "CTEOS", "BPE", "BPETM", "NF3E", "NFCOM", "NFSE"};
             for (int i = 0; i < siglas.length; i++) {
@@ -130,6 +139,14 @@ public class NFNotaInfoImpostoTributacaoIBSCBSCalculadoraRfbTest {
             }
             if (!LocalDate.parse(l[6]).equals(classTrib.getDataAtualizacao())) {
                 divergencias.add(l[0] + " dataAtualizacao " + classTrib.getDataAtualizacao() + " != " + l[6]);
+            }
+            final String[] nomes = {"indGTribRegular", "indCredPres", "indMono", "indMonoReten", "indMonoRet", "indMonoDif"};
+            final BigDecimal[] indicadores = {classTrib.getIndGTribRegular(), classTrib.getIndCredPres(), classTrib.getIndMono(),
+                classTrib.getIndMonoReten(), classTrib.getIndMonoRet(), classTrib.getIndMonoDif()};
+            for (int i = 0; i < nomes.length; i++) {
+                if (zeroSeNulo(indicadores[i]).compareTo(new BigDecimal(l[7 + i])) != 0) {
+                    divergencias.add(l[0] + " " + nomes[i] + " " + indicadores[i] + " != " + l[7 + i]);
+                }
             }
         }
         Assertions.assertEquals(new ArrayList<String>(), divergencias);
