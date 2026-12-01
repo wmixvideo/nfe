@@ -9,6 +9,7 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoFatura;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoICMSTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIBSCBSTot;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIdentificacao;
+import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoLocal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoParcela;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTransportador;
@@ -84,6 +85,8 @@ final class DanfeTotais {
      */
     static void desenhar(final DanfeCanvas canvas, final NFNotaInfo info) {
         destinatario(canvas, info);
+        local(canvas, "INFORMA\u00c7\u00d5ES DO LOCAL DE RETIRADA", info.getRetirada());
+        local(canvas, "INFORMA\u00c7\u00d5ES DO LOCAL DE ENTREGA", info.getEntrega());
         fatura(canvas, info.getCobranca());
         totalProdutos(canvas, info.getTotal());
         totalIcms(canvas, info.getTotal() == null ? null : info.getTotal().getIcmsTotal());
@@ -164,6 +167,28 @@ final class DanfeTotais {
                 texto("UF", endereco == null ? "" : endereco.getUf()),
                 texto("INSCRI\u00c7\u00c3O ESTADUAL", destinatario == null ? "" : destinatario.getInscricaoEstadual()),
                 texto("HORA DE SA\u00cdDA", identificacao == null ? "" : DanfeFormatador.hora(identificacao.getDataHoraSaidaOuEntrada())));
+    }
+
+    /**
+     * Desenha o quadro do local de retirada ou de entrega (NT 2018.005, itens 5.2 e 5.3), somente se o grupo existir no XML.
+     */
+    private static void local(final DanfeCanvas canvas, final String titulo, final NFNotaInfoLocal local) {
+        if (local == null) {
+            return;
+        }
+        titulo(canvas, titulo);
+        linha(canvas, new float[]{56, 25.5f, 18.5f},
+                texto("NOME / RAZ\u00c3O SOCIAL", local.getNome()),
+                texto("CNPJ / CPF", DanfeFormatador.cnpjOuCpf(local.getCnpj() != null ? local.getCnpj() : local.getCpf())),
+                texto("INSCRI\u00c7\u00c3O ESTADUAL", local.getInscricaoEstadual()));
+        linha(canvas, new float[]{46, 35.5f, 18.5f},
+                texto("ENDERE\u00c7O", junta(local.getLogradouro(), local.getNumero(), local.getComplemento())),
+                texto("BAIRRO / DISTRITO", local.getBairro()),
+                texto("CEP", DanfeFormatador.cep(local.getCep())));
+        linha(canvas, new float[]{56, 8, 36},
+                texto("MUNIC\u00cdPIO", local.getNomeMunicipio()),
+                texto("UF", local.getUf()),
+                texto("FONE / FAX", DanfeFormatador.telefone(local.getTelefone())));
     }
 
     /**
