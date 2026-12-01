@@ -158,9 +158,12 @@ class DanfeItensTest {
     void naoDeveQuebrarCstECfopNaColunaEstreita() throws Exception {
         try (final PDDocument documento = new PDDocument()) {
             final DanfeCanvas canvas = new DanfeCanvas(documento);
-            DanfeItens.desenhar(canvas, Collections.singletonList(itemSimples()));
+            final NFNotaInfoItem item = itemSimples();
+            item.getProduto().setCodigo("1");
+            item.getProduto().setCodigoDeBarrasGtin("SEM GTIN");
+            DanfeItens.desenhar(canvas, Collections.singletonList(item));
             final float antes = canvas.y();
-            DanfeItens.desenhar(canvas, Collections.singletonList(itemSimples()));
+            DanfeItens.desenhar(canvas, Collections.singletonList(item));
             final float alturaDaLinha = antes - canvas.y() - DanfeCanvas.ESPACO_ENTRE_BLOCOS - DanfeCanvas.ALTURA_TITULO - 14f;
             // descricao, NCM e as 2 linhas de CST/CFOP cabem nas 4 linhas das bases de calculo, como no modelo da NT 2026.010
             Assertions.assertEquals(4 * canvas.alturaLinha(5f) + 3f, alturaDaLinha, 0.01f);
@@ -240,5 +243,35 @@ class DanfeItensTest {
         Assertions.assertTrue(texto.matches("(?s).*ICMS\\.+\\s*R\\$ 1,2345.*"), "al\u00edquota ad rem em reais");
         Assertions.assertFalse(texto.contains("1,2345%"), "ad rem n\u00e3o \u00e9 percentual");
         Assertions.assertTrue(texto.contains("66,44"), "valor do ICMS monof\u00e1sico cobrado anteriormente");
+    }
+
+    @Test
+    void deveExibirCodigoEEanAntesDoNcmSomenteQuandoExistem() throws Exception {
+        final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
+        item.getProduto().setCodigo("ABC-123");
+        item.getProduto().setCodigoDeBarrasGtin("7891234567895");
+        final String texto = desenhar(Collections.singletonList(item)).texto;
+        Assertions.assertTrue(texto.contains("[C\u00f3d ABC-123] [EAN 7891234567895] [NCM " + item.getProduto().getNcm() + "]"), texto);
+    }
+
+    @Test
+    void naoDeveExibirEanSemGtin() throws Exception {
+        final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
+        item.getProduto().setCodigo("ABC-123");
+        item.getProduto().setCodigoDeBarrasGtin("SEM GTIN");
+        final String texto = desenhar(Collections.singletonList(item)).texto;
+        Assertions.assertTrue(texto.contains("[C\u00f3d ABC-123] [NCM "), texto);
+        Assertions.assertFalse(texto.contains("[EAN"), texto);
+    }
+
+    @Test
+    void deveQuebrarALinhaDoCodigoEEanLongosSemPerderTexto() throws Exception {
+        final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
+        item.getProduto().setCodigo("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789");
+        item.getProduto().setCodigoDeBarrasGtin("78912345678950");
+        final String texto = desenhar(Collections.singletonList(item)).texto.replace(" ", "");
+        Assertions.assertTrue(texto.contains("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789"), texto);
+        Assertions.assertTrue(texto.contains("78912345678950"), texto);
+        Assertions.assertTrue(texto.contains("[cClassTrib123456]"), texto);
     }
 }

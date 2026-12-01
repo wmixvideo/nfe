@@ -274,12 +274,30 @@ final class DanfeItens {
     }
 
     /**
-     * @return NCM e, se houver, a classificacao tributaria do IBS/CBS, entre colchetes
+     * @return codigo e EAN (se houver), NCM e, se houver, a classificacao tributaria do IBS/CBS, todos entre colchetes
      */
     private static String ncm(final NFNotaInfoItem item) {
         final NFNotaInfoItemImpostoIBSCBS ibscbs = item.getImposto() == null ? null : item.getImposto().getIbsCbs();
         final String classificacao = ibscbs == null || ibscbs.getcClassTrib() == null ? "" : " [cClassTrib " + ibscbs.getcClassTrib() + "]";
-        return "[NCM " + (item.getProduto() == null ? "" : texto(item.getProduto().getNcm())) + "]" + classificacao;
+        return codigoEEan(item.getProduto()) + "[NCM " + (item.getProduto() == null ? "" : texto(item.getProduto().getNcm())) + "]" + classificacao;
+    }
+
+    /**
+     * @return "[Cod X] [EAN Y] " com os campos existentes; o EAN fica de fora se vazio ou "SEM GTIN"
+     */
+    private static String codigoEEan(final NFNotaInfoItemProduto produto) {
+        if (produto == null) {
+            return "";
+        }
+        final StringBuilder resultado = new StringBuilder();
+        if (produto.getCodigo() != null && !produto.getCodigo().trim().isEmpty()) {
+            resultado.append("[C\u00f3d ").append(produto.getCodigo().trim()).append("] ");
+        }
+        final String ean = produto.getCodigoDeBarrasGtin().trim();
+        if (!ean.isEmpty() && !"SEM GTIN".equalsIgnoreCase(ean)) {
+            resultado.append("[EAN ").append(ean).append("] ");
+        }
+        return resultado.toString();
     }
 
     /**
