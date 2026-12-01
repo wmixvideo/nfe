@@ -25,6 +25,14 @@ public class CTeNotaInfoIdeGrupoMultaJurosTest {
     }
 
     @Test
+    public void devePermitirChaveComCNPJAlfanumerico() {
+        final String chaveAlfanumerica = "421801AB345678000190570010000001231234567890";
+        final CTeNotaInfoIdeGrupoMultaJuros grupo = new CTeNotaInfoIdeGrupoMultaJuros();
+        grupo.setChaveCTeReferenciado(chaveAlfanumerica);
+        Assertions.assertEquals("<gMultaJuros><chCTeRef>" + chaveAlfanumerica + "</chCTeRef></gMultaJuros>", grupo.toString());
+    }
+
+    @Test
     public void deveLerXMLGerado() throws Exception {
         final CTeNotaInfoIdeGrupoMultaJuros grupo = new DFPersister().read(CTeNotaInfoIdeGrupoMultaJuros.class, XML_ESPERADO);
         Assertions.assertEquals(CHAVE, grupo.getChaveCTeReferenciado());

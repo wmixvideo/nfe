@@ -24,7 +24,7 @@ public class CTeNotaInfoIdeGrupoMultaJuros extends DFBase {
      * Chave de acesso do CT-e referenciado para cobrar multa e juros.
      */
     public void setChaveCTeReferenciado(final String chaveCTeReferenciado) {
-        DFStringValidador.exatamente44N(chaveCTeReferenciado, "Chave de acesso do CT-e referenciado em multa e juros");
+        DFStringValidador.exatamente44(chaveCTeReferenciado, "Chave de acesso do CT-e referenciado em multa e juros");
         this.chaveCTeReferenciado = chaveCTeReferenciado;
     }
 }
