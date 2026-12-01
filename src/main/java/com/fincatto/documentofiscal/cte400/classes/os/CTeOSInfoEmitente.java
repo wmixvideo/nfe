@@ -2,6 +2,7 @@ package com.fincatto.documentofiscal.cte400.classes.os;
 
 import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.cte.CTeConfig;
+import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeIBSCBS;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeTributario;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
 import org.simpleframework.xml.Element;
@@ -30,6 +31,12 @@ public class CTeOSInfoEmitente extends DFBase {
 
     @Element(name = "enderEmit")
     private CTeOSEnderecoEmitente endereco;
+
+    @Element(name = "ISUFEmit", required = false)
+    private String inscricaoSuframa;
+
+    @Element(name = "tpRegimeIBSCBS", required = false)
+    private CTTipoRegimeIBSCBS tipoRegimeIBSCBS; // NT 2026.005
 
     @Element(name = "CRT")
     private CTTipoRegimeTributario tipoRegimeTributario;

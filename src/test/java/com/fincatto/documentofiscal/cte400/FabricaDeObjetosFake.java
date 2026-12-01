@@ -48,7 +48,7 @@ public class FabricaDeObjetosFake {
         final CTeNotaInfoInformacoesRelativasImpostosICMS00 impostoIcms = new CTeNotaInfoInformacoesRelativasImpostosICMS00();
         impostoIcms.setAliquotaICMS(new BigDecimal("17"));
         impostoIcms.setBaseCalculoICMS(new BigDecimal("100"));
-        impostoIcms.setCodigoSituacaoTributaria(CTCodigoSituacaoTributariaICMS.TRIBUTACAO_INTEGRALMENTE);
+        impostoIcms.setCodigoSituacaoTributaria(CTeCodigoSituacaoTributariaICMS.TRIBUTACAO_INTEGRALMENTE);
         impostoIcms.setValorICMS(new BigDecimal("0.17"));
         return impostoIcms;
     }
