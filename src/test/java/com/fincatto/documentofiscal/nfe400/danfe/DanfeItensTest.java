@@ -246,32 +246,38 @@ class DanfeItensTest {
     }
 
     @Test
-    void deveExibirCodigoEEanAntesDoNcmSomenteQuandoExistem() throws Exception {
+    void deveExibirCodigoNaDescricaoEEanEntreColchetesAntesDoNcm() throws Exception {
         final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
         item.getProduto().setCodigo("ABC-123");
+        item.getProduto().setDescricao("Parafuso");
         item.getProduto().setCodigoDeBarrasGtin("7891234567895");
         final String texto = desenhar(Collections.singletonList(item)).texto;
-        Assertions.assertTrue(texto.contains("[C\u00f3d ABC-123] [EAN 7891234567895] [NCM " + item.getProduto().getNcm() + "]"), texto);
+        Assertions.assertTrue(texto.contains("ABC-123 - Parafuso"), texto);
+        Assertions.assertTrue(texto.contains("[EAN 7891234567895] [NCM " + item.getProduto().getNcm() + "]"), texto);
+        Assertions.assertFalse(texto.contains("[C\u00f3d"), texto);
     }
 
     @Test
     void naoDeveExibirEanSemGtin() throws Exception {
         final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
         item.getProduto().setCodigo("ABC-123");
+        item.getProduto().setDescricao("Parafuso");
         item.getProduto().setCodigoDeBarrasGtin("SEM GTIN");
         final String texto = desenhar(Collections.singletonList(item)).texto;
-        Assertions.assertTrue(texto.contains("[C\u00f3d ABC-123] [NCM "), texto);
+        Assertions.assertTrue(texto.contains("ABC-123 - Parafuso"), texto);
+        Assertions.assertTrue(texto.contains("[NCM "), texto);
         Assertions.assertFalse(texto.contains("[EAN"), texto);
     }
 
     @Test
-    void deveQuebrarALinhaDoCodigoEEanLongosSemPerderTexto() throws Exception {
+    void deveQuebrarCodigoEEanLongosSemPerderTexto() throws Exception {
         final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
         item.getProduto().setCodigo("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789");
+        item.getProduto().setDescricao("Parafuso");
         item.getProduto().setCodigoDeBarrasGtin("78912345678950");
         final String texto = desenhar(Collections.singletonList(item)).texto.replace(" ", "");
-        Assertions.assertTrue(texto.contains("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789"), texto);
-        Assertions.assertTrue(texto.contains("78912345678950"), texto);
+        Assertions.assertTrue(texto.contains("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789-Parafuso"), texto);
+        Assertions.assertTrue(texto.contains("[EAN78912345678950]"), texto);
         Assertions.assertTrue(texto.contains("[cClassTrib123456]"), texto);
     }
 }
