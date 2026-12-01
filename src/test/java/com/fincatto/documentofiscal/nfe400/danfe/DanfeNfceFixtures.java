@@ -44,6 +44,7 @@ public final class DanfeNfceFixtures {
         private String troco = "";
         private String infCpl = "Tributos aprox.: R$ 11,85 federal, R$ 17,01 estadual. Fonte: IBPT.";
         private String infAdFisco = "";
+        private String ean = "SEM GTIN";
         private final List<String[]> itens = new ArrayList<>();
         private final List<String[]> pagamentos = new ArrayList<>();
         private boolean itensPadrao = true;
@@ -106,6 +107,12 @@ public final class DanfeNfceFixtures {
             return this;
         }
 
+        /** cEAN de todos os itens (padrao "SEM GTIN"). */
+        public Builder ean(final String ean) {
+            this.ean = ean;
+            return this;
+        }
+
         /** Substitui os itens padrao; cada item e {codigo, descricao, quantidade, unidade, valorUnitario, valorTotal}. */
         public Builder item(final String codigo, final String descricao, final String quantidade, final String unidade, final String valorUnitario, final String valorTotal) {
             if (this.itensPadrao) {
@@ -144,7 +151,7 @@ public final class DanfeNfceFixtures {
             for (int i = 0; i < lista.size(); i++) {
                 final String[] item = lista.get(i);
                 total += Double.parseDouble(item[5]);
-                dets.append("<det nItem=\"").append(i + 1).append("\"><prod><cProd>").append(item[0]).append("</cProd><cEAN>SEM GTIN</cEAN><xProd>")
+                dets.append("<det nItem=\"").append(i + 1).append("\"><prod><cProd>").append(item[0]).append("</cProd><cEAN>").append(this.ean).append("</cEAN><xProd>")
                         .append(item[1]).append("</xProd><NCM>22021000</NCM><CFOP>5102</CFOP><uCom>").append(item[3]).append("</uCom><qCom>")
                         .append(item[2]).append("</qCom><vUnCom>").append(item[4]).append("</vUnCom><vProd>").append(item[5])
                         .append("</vProd><cEANTrib>SEM GTIN</cEANTrib><uTrib>").append(item[3]).append("</uTrib><qTrib>").append(item[2])
