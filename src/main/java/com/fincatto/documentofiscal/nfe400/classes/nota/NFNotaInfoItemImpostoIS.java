@@ -28,8 +28,8 @@ public class NFNotaInfoItemImpostoIS extends DFBase {
   @Element(required = false)
   private String pIS; // UB06
 
-  @Element(name = "adRemIS", required = false)
-  private String pISEspec; // UB07
+  @Element(required = false)
+  private String adRemIS; // UB07
 
   // UB08 -x- Sequência XML 0-1
   @Element(required = false)
@@ -73,12 +73,24 @@ public class NFNotaInfoItemImpostoIS extends DFBase {
     this.pIS = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pIS, "Alíquota do Imposto Seletivo");
   }
 
-  public String getPISEspec() {
-    return pISEspec;
+  public String getAdRemIS() {
+    return adRemIS;
   }
 
+  public void setAdRemIS(BigDecimal adRemIS) {
+    this.adRemIS = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(adRemIS, "Alíquota do Imposto Seletivo (por valor)");
+  }
+
+  /** @deprecated use {@link #getAdRemIS()}; a tag foi renomeada para adRemIS no leiaute da NT 2025.002. */
+  @Deprecated
+  public String getPISEspec() {
+    return getAdRemIS();
+  }
+
+  /** @deprecated use {@link #setAdRemIS(BigDecimal)}; a tag foi renomeada para adRemIS no leiaute da NT 2025.002. */
+  @Deprecated
   public void setPISEspec(BigDecimal pISEspec) {
-    this.pISEspec = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pISEspec, "Alíquota específica por unidade de medida apropriada");
+    setAdRemIS(pISEspec);
   }
 
   public String getUTrib() {
