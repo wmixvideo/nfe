@@ -231,6 +231,17 @@ class DanfeCanvasTest {
     }
 
     @Test
+    void marcasDaguaDevemSerAcumuladas() throws Exception {
+        final byte[] pdf = pdf(canvas -> {
+            canvas.marcaDagua("CANCELADA");
+            canvas.marcaDagua("SEM VALOR FISCAL");
+        });
+        final String texto = texto(pdf, 1).replaceAll("\\s", "");
+        Assertions.assertTrue(texto.contains("CANCELADA"), texto);
+        Assertions.assertTrue(texto.contains("SEMVALORFISCAL"), texto);
+    }
+
+    @Test
     void deveEscreverAFolhaComOTotalDePaginasConhecidoAoFechar() throws Exception {
         final byte[] pdf = pdf(canvas -> {
             canvas.folha(0, 200f, "SERIE 001   ", 6.5f);

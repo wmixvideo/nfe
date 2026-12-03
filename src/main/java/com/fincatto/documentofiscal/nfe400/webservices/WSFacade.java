@@ -183,6 +183,20 @@ public class WSFacade implements Closeable {
     }
 
     /**
+     * Gera o DANFE de uma NF-e cancelada (modelo 55), com a marca d'agua "CANCELADA" em todas as paginas.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento dessa NF-e
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NF-e for invalido ou o evento nao comprovar o cancelamento dessa NF-e
+     */
+    public byte[] geraDanfeCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos) {
+        return new NFGeraDanfe().gerarCancelada(xmlNfe, xmlEventoCancelamento, logoImage, creditos);
+    }
+
+    /**
      * Gera o cupom DANFE NFC-e (modelo 65) em PDF, em papel de 80 mm, sem logotipo e sem rodape personalizado.
      *
      * @param xmlNfe XML do nfeProc (NFC-e autorizada) ou, em contingencia off-line, da NFe ainda sem protocolo

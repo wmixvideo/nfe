@@ -68,7 +68,7 @@ final class DanfeCanvas {
     private final PDFont monoespacada;
     private PDPageContentStream conteudo;
     private float y;
-    private String marcaDagua;
+    private final List<String> marcasDagua = new ArrayList<>();
     private final DanfeCreditos creditos;
     private boolean paginar = true;
     private boolean encolherUltimaPagina;
@@ -293,12 +293,12 @@ final class DanfeCanvas {
     }
 
     /**
-     * Define o texto da marca d'agua, aplicada em todas as paginas ao fechar o documento.
+     * Acrescenta uma linha a marca d'agua, aplicada em todas as paginas ao fechar o documento; a primeira linha fica em cima.
      *
      * @param texto texto da marca d'agua
      */
     void marcaDagua(final String texto) {
-        this.marcaDagua = texto;
+        this.marcasDagua.add(texto);
     }
 
     /**
@@ -841,7 +841,7 @@ final class DanfeCanvas {
                 if (this.creditos != null) {
                     desenharRodape(pagina);
                 }
-                if (this.marcaDagua != null) {
+                if (!this.marcasDagua.isEmpty()) {
                     desenharMarcaDagua(pagina);
                 }
             }
@@ -869,9 +869,6 @@ final class DanfeCanvas {
     }
 
     /**
-     * Desenha a marca d'agua em diagonal, com transparencia, por cima do conteudo da pagina.
-     */
-    /**
      * Escreve o rodape personalizado na base da pagina: um texto em cada ponta, cortado para nao se encontrarem.
      */
     private void desenharRodape(final PDPage pagina) throws IOException {
@@ -896,23 +893,32 @@ final class DanfeCanvas {
         fluxo.endText();
     }
 
+    /**
+     * Desenha a marca d'agua em diagonal, com transparencia, por cima do conteudo da pagina. As linhas ficam empilhadas
+     * na perpendicular da diagonal, com o bloco centralizado na pagina.
+     */
     private void desenharMarcaDagua(final PDPage pagina) throws IOException {
-        final String texto = limpar(this.marcaDagua);
         final float tamanho = 56f;
-        final float largura = larguraNaFonte(this.negrito, texto, tamanho);
         final double angulo = Math.toRadians(45);
+        final float cosseno = (float) Math.cos(angulo);
+        final float seno = (float) Math.sin(angulo);
         final PDExtendedGraphicsState transparencia = new PDExtendedGraphicsState();
         transparencia.setNonStrokingAlphaConstant(0.15f);
         try (final PDPageContentStream fluxo = new PDPageContentStream(this.documento, pagina, PDPageContentStream.AppendMode.APPEND, true, true)) {
             fluxo.setGraphicsStateParameters(transparencia);
             fluxo.setNonStrokingColor(Color.GRAY);
-            fluxo.beginText();
-            fluxo.setFont(this.negrito, tamanho);
-            fluxo.setTextMatrix(Matrix.getRotateInstance(angulo,
-                    this.pagina.getWidth() / 2 - (float) (largura / 2 * Math.cos(angulo)),
-                    this.pagina.getHeight() / 2 - (float) (largura / 2 * Math.sin(angulo))));
-            fluxo.showText(texto);
-            fluxo.endText();
+            for (int i = 0; i < this.marcasDagua.size(); i++) {
+                final String texto = limpar(this.marcasDagua.get(i));
+                final float largura = larguraNaFonte(this.negrito, texto, tamanho);
+                final float deslocamento = ((this.marcasDagua.size() - 1) / 2f - i) * ESPACO_LINHA * tamanho;
+                fluxo.beginText();
+                fluxo.setFont(this.negrito, tamanho);
+                fluxo.setTextMatrix(Matrix.getRotateInstance(angulo,
+                        this.pagina.getWidth() / 2 - largura / 2 * cosseno - deslocamento * seno,
+                        this.pagina.getHeight() / 2 - largura / 2 * seno + deslocamento * cosseno));
+                fluxo.showText(texto);
+                fluxo.endText();
+            }
         }
     }
 }
