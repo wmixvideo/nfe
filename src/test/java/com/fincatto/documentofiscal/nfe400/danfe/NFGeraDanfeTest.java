@@ -253,7 +253,7 @@ class NFGeraDanfeTest {
         }
     }
 
-    private static String xmlEvento(final String chave, final String tipo, final String status) {
+    static String xmlEvento(final String chave, final String tipo, final String status) {
         return "<procEventoNFe versao=\"1.00\" xmlns=\"http://www.portalfiscal.inf.br/nfe\">"
                 + "<evento versao=\"1.00\"><infEvento Id=\"ID" + tipo + chave + "01\"><cOrgao>42</cOrgao><tpAmb>2</tpAmb>"
                 + "<CNPJ>12345678901234</CNPJ><chNFe>" + chave + "</chNFe><dhEvento>2026-12-03T10:10:10-03:00</dhEvento>"

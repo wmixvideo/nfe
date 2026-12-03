@@ -3,9 +3,6 @@ package com.fincatto.documentofiscal.nfe400.danfe;
 import com.fincatto.documentofiscal.DFAmbiente;
 import com.fincatto.documentofiscal.DFModelo;
 import com.fincatto.documentofiscal.nfe400.classes.NFProtocoloInfo;
-import com.fincatto.documentofiscal.nfe400.classes.evento.NFInfoEventoRetorno;
-import com.fincatto.documentofiscal.nfe400.classes.evento.cancelamento.NFInfoEventoCancelamento;
-import com.fincatto.documentofiscal.nfe400.classes.evento.cancelamento.NFProtocoloEventoCancelamento;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaProcessada;
 import com.fincatto.documentofiscal.utils.DFPersister;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -17,8 +14,6 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir do XML do nfeProc.
@@ -38,16 +33,6 @@ public class NFGeraDanfe {
     private static final String MENSAGEM_ERRO_GERAR_PDF = "Erro ao gerar o PDF do DANFE";
     private static final String MENSAGEM_XML_NAO_INFORMADO = "XML da NF-e n\u00e3o informado";
     private static final String MENSAGEM_XML_INVALIDO = "XML da NF-e inv\u00e1lido";
-    private static final String MENSAGEM_EVENTO_NAO_INFORMADO = "XML do evento de cancelamento não informado";
-    private static final String MENSAGEM_EVENTO_INVALIDO = "XML do evento de cancelamento inválido: é esperado o procEventoNFe";
-    private static final String MENSAGEM_EVENTO_NAO_E_CANCELAMENTO = "O evento não é um cancelamento (tpEvento 110111)";
-    private static final String MENSAGEM_CANCELAMENTO_NAO_HOMOLOGADO = "Cancelamento não homologado (cStat diferente de 135 ou 155)";
-    private static final String MENSAGEM_EVENTO_DE_OUTRA_NOTA = "O evento de cancelamento é de outra NF-e (chave diferente)";
-    private static final String TIPO_EVENTO_CANCELAMENTO = "110111";
-    /** tpEvento no XML, com ou sem prefixo de namespace. */
-    private static final Pattern TAG_TIPO_EVENTO = Pattern.compile("<(?:\\w+:)?tpEvento>(\\d{6})<");
-    /** cStat do evento que comprovam o cancelamento: 135 (registrado e vinculado) e 155 (homologado fora de prazo). */
-    private static final Set<Integer> STATUS_CANCELAMENTO = new HashSet<>(Arrays.asList(135, 155));
 
     /**
      * Gera o DANFE em PDF a partir do XML do nfeProc.
@@ -115,42 +100,8 @@ public class NFGeraDanfe {
     public byte[] gerarCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos) {
         final NFNotaProcessada nota = ler(xmlNfe);
         validar(nota);
-        validarCancelamento(xmlEventoCancelamento, nota.getNota().getInfo().getChaveAcesso());
+        DanfeCancelamento.validar(xmlEventoCancelamento, nota.getNota().getInfo().getChaveAcesso(), DanfeCancelamento.CANCELAMENTO);
         return renderizar(nota, logoValido(logoImage), creditos, true);
-    }
-
-    /**
-     * Exige que o XML comprove o cancelamento homologado da NF-e.
-     *
-     * @param xmlEvento XML do procEventoNFe
-     * @param chaveNota chave de acesso da NF-e
-     * @throws IllegalArgumentException se o evento for nulo, invalido, nao for um cancelamento homologado ou for de outra nota
-     */
-    private static void validarCancelamento(final String xmlEvento, final String chaveNota) {
-        if (xmlEvento == null || xmlEvento.trim().isEmpty()) {
-            throw new IllegalArgumentException(MENSAGEM_EVENTO_NAO_INFORMADO);
-        }
-        final NFProtocoloEventoCancelamento protocolo;
-        try {
-            // modo nao estrito: tags de um leiaute mais novo nao impedem a impressao
-            protocolo = new DFPersister(false).read(NFProtocoloEventoCancelamento.class, xmlEvento);
-        } catch (final Exception e) {
-            // outros eventos (carta de correcao etc.) tem outro detEvento e nem chegam a ser lidos
-            final Matcher tipo = TAG_TIPO_EVENTO.matcher(xmlEvento);
-            final boolean outroEvento = tipo.find() && !TIPO_EVENTO_CANCELAMENTO.equals(tipo.group(1));
-            throw new IllegalArgumentException(outroEvento ? MENSAGEM_EVENTO_NAO_E_CANCELAMENTO : MENSAGEM_EVENTO_INVALIDO, e);
-        }
-        final NFInfoEventoCancelamento evento = protocolo.getEvento().getInfoEvento();
-        final NFInfoEventoRetorno retorno = protocolo.getInfoEventoRetorno().getInfoEventoRetorno();
-        if (!TIPO_EVENTO_CANCELAMENTO.equals(evento.getCodigoEvento())) {
-            throw new IllegalArgumentException(MENSAGEM_EVENTO_NAO_E_CANCELAMENTO);
-        }
-        if (!STATUS_CANCELAMENTO.contains(retorno.getCodigoStatus())) {
-            throw new IllegalArgumentException(MENSAGEM_CANCELAMENTO_NAO_HOMOLOGADO);
-        }
-        if (!evento.getChave().equals(chaveNota)) {
-            throw new IllegalArgumentException(MENSAGEM_EVENTO_DE_OUTRA_NOTA);
-        }
     }
 
     /**

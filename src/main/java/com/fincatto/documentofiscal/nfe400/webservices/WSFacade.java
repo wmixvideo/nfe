@@ -44,10 +44,10 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.consulta.NFNotaConsultaR
 import com.fincatto.documentofiscal.nfe400.classes.nota.downloadxml.NFCeDownloadXMLRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.nota.listagemchaves.NFCeListagemChavesRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.statusservico.consulta.NFStatusServicoConsultaRetorno;
-import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfe;
-import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
-import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeCreditos;
+import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
+import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfe;
+import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
 import com.fincatto.documentofiscal.utils.DFHttpClient;
 import com.fincatto.documentofiscal.utils.DFSoapFaultException;
 import com.fincatto.documentofiscal.utils.DFSocketFactory;
@@ -298,6 +298,34 @@ public class WSFacade implements Closeable {
      */
     public byte[] geraDanfeNfce(final NFNotaProcessada nota, final DanfeCreditos creditos, final List<DanfeNfceAnexo> anexos, final Float margemEsquerdaMm, final Float margemDireitaMm) {
         return new NFGeraDanfeNfce(margemEsquerdaMm, margemDireitaMm).gerar(nota, creditos, anexos);
+    }
+
+    /**
+     * Gera o cupom de uma NFC-e cancelada em PDF, com as margens laterais padrao.
+     *
+     * @param xmlNfe XML do nfeProc (NFC-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento (110111) ou do cancelamento por substituicao (110112)
+     * @param creditos creditos (textos do rodape); se nulo, o cupom sai sem rodape personalizado
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NFC-e for invalido ou o evento nao comprovar o cancelamento dela
+     */
+    public byte[] geraDanfeNfceCancelada(final String xmlNfe, final String xmlEventoCancelamento, final DanfeCreditos creditos) {
+        return new NFGeraDanfeNfce().gerarCancelada(xmlNfe, xmlEventoCancelamento, creditos);
+    }
+
+    /**
+     * Gera o cupom de uma NFC-e cancelada em PDF, com margens laterais personalizadas.
+     *
+     * @param xmlNfe XML do nfeProc (NFC-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento (110111) ou do cancelamento por substituicao (110112)
+     * @param creditos creditos (textos do rodape); se nulo, o cupom sai sem rodape personalizado
+     * @param margemEsquerdaMm margem da esquerda, em milimetros; veja {@link NFGeraDanfeNfce#NFGeraDanfeNfce(Float, Float)}
+     * @param margemDireitaMm margem da direita, em milimetros; veja {@link NFGeraDanfeNfce#NFGeraDanfeNfce(Float, Float)}
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NFC-e for invalido ou o evento nao comprovar o cancelamento dela
+     */
+    public byte[] geraDanfeNfceCancelada(final String xmlNfe, final String xmlEventoCancelamento, final DanfeCreditos creditos, final Float margemEsquerdaMm, final Float margemDireitaMm) {
+        return new NFGeraDanfeNfce(margemEsquerdaMm, margemDireitaMm).gerarCancelada(xmlNfe, xmlEventoCancelamento, creditos);
     }
 
     /**
