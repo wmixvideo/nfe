@@ -14,7 +14,7 @@ public class NFAutorizador400Test {
     @Test
     public void deveBuscarCorretamenteURLsWebServiceAM() {
         final NFAutorizador400 autorizador = NFAutorizador400.AM;
-        Assertions.assertNull(autorizador.getConsultaCadastro(DFAmbiente.HOMOLOGACAO));
+        Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4", autorizador.getConsultaCadastro(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/NfeAutorizacao4", autorizador.getNfeAutorizacao(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/NfeConsulta4", autorizador.getNfeConsultaProtocolo(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/NfeRetAutorizacao4", autorizador.getNfeRetAutorizacao(DFAmbiente.HOMOLOGACAO));
@@ -22,7 +22,7 @@ public class NFAutorizador400Test {
         Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/RecepcaoEvento4", autorizador.getRecepcaoEvento(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://homnfe.sefaz.am.gov.br/services2/services/NfeInutilizacao4", autorizador.getNfeInutilizacao(DFAmbiente.HOMOLOGACAO));
 
-        Assertions.assertNull(autorizador.getConsultaCadastro(DFAmbiente.PRODUCAO));
+        Assertions.assertEquals("https://nfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4", autorizador.getConsultaCadastro(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefaz.am.gov.br/services2/services/NfeAutorizacao4", autorizador.getNfeAutorizacao(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefaz.am.gov.br/services2/services/NfeConsulta4", autorizador.getNfeConsultaProtocolo(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefaz.am.gov.br/services2/services/NfeRetAutorizacao4", autorizador.getNfeRetAutorizacao(DFAmbiente.PRODUCAO));
@@ -297,12 +297,15 @@ public class NFAutorizador400Test {
         Assertions.assertEquals("https://nfe.sefa.pr.gov.br/nfe/NFeStatusServico4?wsdl", autorizador.getNfeStatusServico(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefa.pr.gov.br/nfe/NFeRecepcaoEvento4?wsdl", autorizador.getRecepcaoEvento(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefa.pr.gov.br/nfe/NFeInutilizacao4?wsdl", autorizador.getNfeInutilizacao(DFAmbiente.PRODUCAO));
+
+        Assertions.assertEquals("https://homologacao.nfe.sefa.pr.gov.br/nfe/CadConsultaCadastro4?wsdl", autorizador.getNfceConsultaCadastro(DFAmbiente.HOMOLOGACAO));
+        Assertions.assertEquals("https://nfe.sefa.pr.gov.br/nfe/CadConsultaCadastro4?wsdl", autorizador.getNfceConsultaCadastro(DFAmbiente.PRODUCAO));
     }
 
     @Test
     public void deveBuscarCorretamenteURLWebServiceRS() {
         final NFAutorizador400 autorizador = NFAutorizador400.RS;
-        Assertions.assertEquals("https://cad.sefazrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx", autorizador.getConsultaCadastro(DFAmbiente.HOMOLOGACAO));
+        Assertions.assertEquals("https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx", autorizador.getConsultaCadastro(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", autorizador.getNfeAutorizacao(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx", autorizador.getNfeConsultaProtocolo(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeRetAutorizacao/NFeRetAutorizacao4.asmx", autorizador.getNfeRetAutorizacao(DFAmbiente.HOMOLOGACAO));
@@ -310,7 +313,7 @@ public class NFAutorizador400Test {
         Assertions.assertEquals("https://nfe-homologacao.sefazrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx", autorizador.getRecepcaoEvento(DFAmbiente.HOMOLOGACAO));
         Assertions.assertEquals("https://nfe-homologacao.sefazrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx", autorizador.getNfeInutilizacao(DFAmbiente.HOMOLOGACAO));
 
-        Assertions.assertEquals("https://cad.sefazrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx", autorizador.getConsultaCadastro(DFAmbiente.PRODUCAO));
+        Assertions.assertEquals("https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx", autorizador.getConsultaCadastro(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx", autorizador.getNfeAutorizacao(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefazrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx", autorizador.getNfeConsultaProtocolo(DFAmbiente.PRODUCAO));
         Assertions.assertEquals("https://nfe.sefazrs.rs.gov.br/ws/NfeRetAutorizacao/NFeRetAutorizacao4.asmx", autorizador.getNfeRetAutorizacao(DFAmbiente.PRODUCAO));
@@ -498,5 +501,11 @@ public class NFAutorizador400Test {
     @Test
     public void deveObterEmissorNormalCasoEstejaContingenciaOffline() {
         Assertions.assertEquals(NFAutorizador400.RS, NFAutorizador400.valueOfTipoEmissao(NFTipoEmissao.CONTIGENCIA_OFFLINE, DFUnidadeFederativa.RS));
+    }
+
+    @Test
+    public void deveListarUFsQuePossuemServicoConsultaCadastro() {
+        Assertions.assertTrue(NFAutorizador400.getUfsPossuemServicoConsultaCadastro().contains(DFUnidadeFederativa.AM));
+        Assertions.assertTrue(NFAutorizador400.getUfsPossuemServicoConsultaCadastro().contains(DFUnidadeFederativa.RS));
     }
 }

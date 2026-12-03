@@ -12,9 +12,12 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoICMSTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIdentificacao;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoInformacoesAdicionais;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItem;
+import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItemProduto;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoPagamento;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoSuplementar;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaProcessada;
+
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,6 +37,8 @@ final class DanfeNfceCorpo {
     private static final float TAMANHO_TOTAL = 8f;
     private static final float ESPACO_SECAO = 4f;
     private static final float FOLGA_COLUNA = 4f;
+    /** Espaco entre a quantidade (alinhada a direita) e a unidade. */
+    private static final float FOLGA_QUANTIDADE = 8f;
     private static final float ESPESSURA_LINHA_INTEIRA = 1.2f;
     private static final float ESPESSURA_LINHA_FINA = 0.5f;
     private static final float ESPACO_ANTES_DO_CORTE = 12f;
@@ -51,6 +56,12 @@ final class DanfeNfceCorpo {
      * entre duas paginas. As informacoes complementares e os creditos, de tamanho livre, sao paginados linha a linha.
      */
     private static final float RESERVA_FIM_DO_CUPOM = 4000f;
+    private static final String TITULO_CODIGO = "CÓDIGO";
+    private static final String TITULO_DESCRICAO = "DESCRIÇÃO";
+    private static final String TITULO_QUANTIDADE = "QTDE";
+    private static final String TITULO_UNIDADE = "UN";
+    private static final String TITULO_UNITARIO = "VL UNIT";
+    private static final String TITULO_TOTAL = "VL TOTAL";
 
     /**
      * Classe utilitaria, nao deve ser instanciada.
@@ -178,11 +189,11 @@ final class DanfeNfceCorpo {
      * Divisao VI (parte 2): numero, serie, emissao e protocolo de autorizacao com data e hora; sem protocolo, nada de protocolo.
      */
     private static void identificacao(final DanfeCanvas canvas, final NFNotaInfoIdentificacao identificacao, final NFProtocoloInfo protocolo) {
-        centralizado(canvas, "NFC-e: " + valorOuVazio(identificacao.getNumeroNota()) + " S\u00e9rie: " + valorOuVazio(identificacao.getSerie()), TAMANHO, true);
+        centralizado(canvas, "NFC-e: " + StringUtils.defaultString(identificacao.getNumeroNota()) + " S\u00e9rie: " + StringUtils.defaultString(identificacao.getSerie()), TAMANHO, true);
         centralizado(canvas, "EMISS\u00c3O: " + DanfeFormatador.dataHora(identificacao.getDataHoraEmissao()), TAMANHO, false);
         if (protocolo != null) {
             centralizado(canvas, "PROTOCOLO DE AUTORIZA\u00c7\u00c3O", TAMANHO, true);
-            centralizado(canvas, valorOuVazio(protocolo.getNumeroProtocolo()) + " " + DanfeFormatador.dataHoraLocal(protocolo.getDataRecebimento()), TAMANHO, false);
+            centralizado(canvas, StringUtils.defaultString(protocolo.getNumeroProtocolo()) + " " + DanfeFormatador.dataHoraLocal(protocolo.getDataRecebimento()), TAMANHO, false);
         }
         canvas.avancar(ESPACO_SECAO);
     }
@@ -243,7 +254,7 @@ final class DanfeNfceCorpo {
         if (endereco == null) {
             return "";
         }
-        final StringBuilder texto = new StringBuilder(valorOuVazio(endereco.getLogradouro()));
+        final StringBuilder texto = new StringBuilder(StringUtils.defaultString(endereco.getLogradouro()));
         acrescentar(texto, ", Nº ", endereco.getNumero());
         acrescentar(texto, " - ", endereco.getComplemento());
         acrescentar(texto, " - ", endereco.getBairro());
@@ -268,55 +279,122 @@ final class DanfeNfceCorpo {
 
     /**
      * Divisao III: uma linha com codigo e descricao e outra com quantidade, unidade, valor unitario e valor total de cada item.
-     * As colunas da segunda linha tem a largura do maior valor impresso, para nada ser cortado em papel estreito.
+     * As colunas tem a largura do maior valor impresso, para nada ser cortado em papel estreito. O codigo ocupa uma coluna propria, para
+     * a descricao ficar alinhada com o titulo DESCRICAO, e a quantidade fica a direita, abaixo do titulo QTDE.
      */
     private static void itens(final DanfeCanvas canvas, final List<NFNotaInfoItem> itens) {
         if (itens == null || itens.isEmpty()) {
             return;
         }
-        float larguraUnidade = canvas.largura("UN", TAMANHO);
-        float larguraUnitario = canvas.largura("VL.UNIT.", TAMANHO);
-        float larguraTotal = canvas.largura("VL.TOTAL", TAMANHO);
+        float larguraCodigo = canvas.larguraNegrito(TITULO_CODIGO, TAMANHO);
+        float larguraQuantidade = canvas.larguraNegrito(TITULO_QUANTIDADE, TAMANHO);
+        float larguraUnidade = canvas.larguraNegrito(TITULO_UNIDADE, TAMANHO);
+        float larguraUnitario = canvas.larguraNegrito(TITULO_UNITARIO, TAMANHO);
+        float larguraTotal = canvas.larguraNegrito(TITULO_TOTAL, TAMANHO);
         for (final NFNotaInfoItem item : itens) {
-            larguraUnidade = Math.max(larguraUnidade, canvas.largura(valorOuVazio(item.getProduto().getUnidadeComercial()), TAMANHO));
-            larguraUnitario = Math.max(larguraUnitario, canvas.largura(dinheiro(item.getProduto().getValorUnitario(), 2), TAMANHO));
-            larguraTotal = Math.max(larguraTotal, canvas.largura(dinheiro(item.getProduto().getValorTotalBruto(), 2), TAMANHO));
+            larguraCodigo = Math.max(larguraCodigo, canvas.largura(codigo(item.getProduto()), TAMANHO));
+            larguraQuantidade = Math.max(larguraQuantidade, canvas.largura(quantidade(item.getProduto().getQuantidadeComercial()), TAMANHO));
+            larguraUnidade = Math.max(larguraUnidade, canvas.largura(StringUtils.defaultString(item.getProduto().getUnidadeComercial()), TAMANHO));
+            larguraUnitario = Math.max(larguraUnitario, canvas.largura(valorItem(item.getProduto().getValorUnitario()), TAMANHO));
+            larguraTotal = Math.max(larguraTotal, canvas.largura(valorItem(item.getProduto().getValorTotalBruto()), TAMANHO));
         }
-        larguraUnidade += FOLGA_COLUNA;
-        larguraUnitario += FOLGA_COLUNA;
-        larguraTotal += FOLGA_COLUNA;
-        final float larguraQuantidade = canvas.larguraUtil() - larguraUnidade - larguraUnitario - larguraTotal;
+        // os valores de uma NFC-e (ate R$ 200.000,00) cabem lado a lado; valores fora do comum podem passar da largura util: as colunas sao
+        // estreitadas ate caber, sem passar abaixo da largura do titulo, e o valor que nao couber quebra em mais linhas, sem perder digitos
+        final float[] colunas = estreitar(new float[]{larguraQuantidade + FOLGA_QUANTIDADE, larguraUnidade + FOLGA_COLUNA, larguraUnitario + FOLGA_COLUNA, larguraTotal + FOLGA_COLUNA},
+                new float[]{canvas.larguraNegrito(TITULO_QUANTIDADE, TAMANHO) + FOLGA_QUANTIDADE, canvas.larguraNegrito(TITULO_UNIDADE, TAMANHO) + FOLGA_COLUNA, canvas.larguraNegrito(TITULO_UNITARIO, TAMANHO) + FOLGA_COLUNA,
+                        canvas.larguraNegrito(TITULO_TOTAL, TAMANHO) + FOLGA_COLUNA},
+                canvas.larguraUtil());
+        larguraQuantidade = colunas[0];
+        larguraUnidade = colunas[1];
+        larguraUnitario = colunas[2];
+        larguraTotal = colunas[3];
+        final float larguraTexto = canvas.larguraUtil() - larguraQuantidade - larguraUnidade - larguraUnitario - larguraTotal;
+        // o codigo nao pode tomar mais que a metade da linha nem o espaco do titulo DESCRICAO
+        final float larguraTituloDescricao = canvas.larguraNegrito(TITULO_DESCRICAO, TAMANHO) + FOLGA_COLUNA;
+        larguraCodigo = Math.min(Math.min(larguraCodigo, canvas.larguraUtil() / 2) + FOLGA_COLUNA, canvas.larguraUtil() - larguraTituloDescricao);
+        // codigo e descricao sempre em uma linha so: o que nao couber e cortado
+        final float larguraLinhaDescricao = canvas.larguraUtil() - larguraCodigo;
         separador(canvas, ESPESSURA_LINHA_INTEIRA, false);
-        linhaDeColunas(canvas, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, "CÓDIGO DESCRIÇÃO", "", "", "", true);
-        linhaDeColunas(canvas, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, "QUANTIDADE", "UN", "VL.UNIT.", "VL.TOTAL", true);
+        canvas.texto(0, larguraCodigo, TITULO_CODIGO, TAMANHO, ESQUERDA, true);
+        final float alturaTituloDescricao = canvas.texto(larguraCodigo, larguraLinhaDescricao, TITULO_DESCRICAO, TAMANHO, ESQUERDA, true);
+        // QTDE fica alinhada a direita na sua coluna; se o titulo DESCRICAO chegar ate ela, os titulos das colunas vao para a linha de baixo, como nos itens
+        if (larguraCodigo + larguraTituloDescricao > larguraTexto + larguraQuantidade - FOLGA_QUANTIDADE - canvas.larguraNegrito(TITULO_QUANTIDADE, TAMANHO)) {
+            canvas.avancar(alturaTituloDescricao);
+        }
+        linhaDeColunas(canvas, larguraTexto, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, TITULO_QUANTIDADE, TITULO_UNIDADE, TITULO_UNITARIO, TITULO_TOTAL, true);
         for (final NFNotaInfoItem item : itens) {
-            final String codigoDescricao = valorOuVazio(item.getProduto().getCodigo()) + " " + valorOuVazio(item.getProduto().getDescricao());
+            final String codigo = cortar(canvas, codigo(item.getProduto()), larguraCodigo - FOLGA_COLUNA);
+            final String descricao = cortar(canvas, StringUtils.defaultString(item.getProduto().getDescricao()), larguraLinhaDescricao);
             final String quantidade = quantidade(item.getProduto().getQuantidadeComercial());
-            // altura real do item (separador, codigo e descricao e a linha das colunas, que cresce quando a quantidade quebra), para ele
-            // nao passar do fim da pagina quando nao couber no espaco minimo
-            final float alturaDoItem = 2 * ESPACO_LINHA + ESPESSURA_LINHA_FINA + canvas.alturaLinha(TAMANHO)
-                    * (canvas.quebrar(codigoDescricao, canvas.larguraUtil(), TAMANHO).size() + canvas.quebrar(quantidade, larguraQuantidade, TAMANHO).size());
-            canvas.garantir(Math.max(ALTURA_MINIMA_BLOCO, alturaDoItem));
+            final String unidade = StringUtils.defaultString(item.getProduto().getUnidadeComercial());
+            final String unitario = valorItem(item.getProduto().getValorUnitario());
+            final String total = valorItem(item.getProduto().getValorTotalBruto());
+            // a linha das colunas pode ocupar mais de uma linha de texto quando algum valor foi quebrado
+            final int linhasColunas = Math.max(Math.max(canvas.quebrar(quantidade, larguraQuantidade - FOLGA_QUANTIDADE, TAMANHO).size(),
+                    canvas.quebrar(unidade, larguraUnidade - FOLGA_COLUNA, TAMANHO).size()), Math.max(canvas.quebrar(unitario, larguraUnitario - FOLGA_COLUNA, TAMANHO).size(),
+                    canvas.quebrar(total, larguraTotal - FOLGA_COLUNA, TAMANHO).size()));
+            canvas.garantir(Math.max(ALTURA_MINIMA_BLOCO, 2 * ESPACO_LINHA + ESPESSURA_LINHA_FINA + (1 + linhasColunas) * canvas.alturaLinha(TAMANHO)));
             separador(canvas, ESPESSURA_LINHA_FINA, false);
-            canvas.avancar(canvas.texto(0, canvas.larguraUtil(), codigoDescricao, TAMANHO, ESQUERDA, false));
-            linhaDeColunas(canvas, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, quantidade,
-                    valorOuVazio(item.getProduto().getUnidadeComercial()), dinheiro(item.getProduto().getValorUnitario(), 2),
-                    dinheiro(item.getProduto().getValorTotalBruto(), 2), false);
+            canvas.texto(0, larguraCodigo, codigo, TAMANHO, ESQUERDA, false);
+            canvas.avancar(canvas.texto(larguraCodigo, larguraLinhaDescricao, descricao, TAMANHO, ESQUERDA, false));
+            linhaDeColunas(canvas, larguraTexto, larguraQuantidade, larguraUnidade, larguraUnitario, larguraTotal, quantidade, unidade, unitario, total, false);
         }
         separador(canvas, ESPESSURA_LINHA_INTEIRA, false);
     }
 
     /**
-     * Desenha quatro colunas na mesma linha (a primeira e a segunda a esquerda, a terceira e a quarta a direita) e avanca o cursor.
+     * Corta o texto no fim para ele caber em uma linha da largura informada.
      */
-    private static void linhaDeColunas(final DanfeCanvas canvas, final float larguraQuantidade, final float larguraUnidade, final float larguraUnitario,
-                                       final float larguraTotal, final String quantidade, final String unidade, final String unitario, final String total,
-                                       final boolean negrito) {
-        final float altura = canvas.texto(0, larguraQuantidade, quantidade, TAMANHO, ESQUERDA, negrito);
-        canvas.texto(larguraQuantidade, larguraUnidade, unidade, TAMANHO, ESQUERDA, negrito);
-        canvas.texto(larguraQuantidade + larguraUnidade, larguraUnitario, unitario, TAMANHO, DIREITA, negrito);
-        canvas.texto(larguraQuantidade + larguraUnidade + larguraUnitario, larguraTotal, total, TAMANHO, DIREITA, negrito);
+    private static String cortar(final DanfeCanvas canvas, final String texto, final float largura) {
+        String cortado = texto;
+        while (cortado.length() > 1 && canvas.largura(cortado, TAMANHO) > largura) {
+            cortado = cortado.substring(0, cortado.length() - 1);
+        }
+        return cortado.trim();
+    }
+
+    /**
+     * Desenha quatro colunas na mesma linha, apos a largura reservada ao texto (codigo e descricao): quantidade, unidade, valor unitario e
+     * valor total, todas alinhadas a direita, exceto a unidade. Avanca o cursor.
+     */
+    private static void linhaDeColunas(final DanfeCanvas canvas, final float larguraTexto, final float larguraQuantidade, final float larguraUnidade,
+                                       final float larguraUnitario, final float larguraTotal, final String quantidade, final String unidade,
+                                       final String unitario, final String total, final boolean negrito) {
+        float altura = canvas.texto(larguraTexto, larguraQuantidade - FOLGA_QUANTIDADE, quantidade, TAMANHO, DIREITA, negrito);
+        // a folga fica fora da largura do texto, para um valor quebrado nao encostar no da coluna vizinha
+        altura = Math.max(altura, canvas.texto(larguraTexto + larguraQuantidade, larguraUnidade - FOLGA_COLUNA, unidade, TAMANHO, ESQUERDA, negrito));
+        altura = Math.max(altura, canvas.texto(larguraTexto + larguraQuantidade + larguraUnidade + FOLGA_COLUNA, larguraUnitario - FOLGA_COLUNA, unitario, TAMANHO, DIREITA, negrito));
+        altura = Math.max(altura, canvas.texto(larguraTexto + larguraQuantidade + larguraUnidade + larguraUnitario + FOLGA_COLUNA, larguraTotal - FOLGA_COLUNA, total, TAMANHO, DIREITA,
+                negrito));
         canvas.avancar(altura);
+    }
+
+    /**
+     * Estreita as colunas para que a soma caiba na largura disponivel: cada uma perde a mesma fracao do que tem acima da sua largura
+     * minima (a do titulo). Se nem as minimas couberem, todas encolhem na mesma proporcao.
+     *
+     * @param colunas larguras desejadas
+     * @param minimas larguras minimas, na mesma ordem
+     * @param disponivel largura total disponivel
+     * @return larguras ajustadas, com soma menor ou igual a disponivel
+     */
+    private static float[] estreitar(final float[] colunas, final float[] minimas, final float disponivel) {
+        float soma = 0f;
+        float somaMinimas = 0f;
+        for (int i = 0; i < colunas.length; i++) {
+            soma += colunas[i];
+            somaMinimas += minimas[i];
+        }
+        if (soma <= disponivel) {
+            return colunas;
+        }
+        final float[] ajustadas = new float[colunas.length];
+        for (int i = 0; i < colunas.length; i++) {
+            ajustadas[i] = somaMinimas <= disponivel
+                    ? minimas[i] + (colunas[i] - minimas[i]) * (disponivel - somaMinimas) / (soma - somaMinimas)
+                    : minimas[i] * Math.max(0f, disponivel) / somaMinimas;
+        }
+        return ajustadas;
     }
 
     /**
@@ -396,6 +474,13 @@ final class DanfeNfceCorpo {
     }
 
     /**
+     * Valor do item no formato brasileiro, sem o "R$ " (a coluna ja e de valores em reais), com ao menos duas casas decimais.
+     */
+    private static String valorItem(final String valorXml) {
+        return valorXml == null ? "" : DanfeFormatador.valor(semZerosAMais(valorXml, 2));
+    }
+
+    /**
      * Quantidade sem zeros a direita (1.0000 vira 1; 0.5000 vira 0,5).
      */
     private static String quantidade(final String valorXml) {
@@ -419,7 +504,11 @@ final class DanfeNfceCorpo {
         return total;
     }
 
-    private static String valorOuVazio(final String valor) {
-        return valor == null ? "" : valor;
+    /**
+     * Codigo exibido na coluna CODIGO: o GTIN/EAN (cEAN) quando informado; senao o codigo do produto (cProd).
+     */
+    private static String codigo(final NFNotaInfoItemProduto produto) {
+        final String gtin = produto.getCodigoDeBarrasGtin();
+        return StringUtils.isBlank(gtin) || "SEM GTIN".equals(gtin) ? StringUtils.defaultString(produto.getCodigo()) : gtin;
     }
 }
