@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.ESQUERDA;
-import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL;
 
 /**
  * Destinatario, fatura, totais (produtos, ICMS/IPI, IBS/CBS/IS), ISSQN e transporte.
@@ -45,8 +44,7 @@ final class DanfeTotais {
     private static final String TITULO_LOCAL_DE_RETIRADA = "INFORMA\u00c7\u00d5ES DO LOCAL DE RETIRADA";
     private static final String TITULO_LOCAL_DE_ENTREGA = "INFORMA\u00c7\u00d5ES DO LOCAL DE ENTREGA";
 
-    // alturas, larguras e alinhamentos do modelo retrato da NT 2026.010
-    private static final float ALTURA_QUADRO = 17.5f;
+    // larguras proporcionais e alinhamentos dos modelos da NT 2026.010; as alturas vem do DanfeLeiaute
     /** Inicio de cada grupo da fatura (e o fim do ultimo). */
     private static final float[] GRUPOS_FATURA = {0f, 0.315f, 0.657f, 1f};
     /** Larguras dos cinco quadros das primeiras linhas de "Total dos produtos" e "Total do ICMS/IPI". */
@@ -112,8 +110,8 @@ final class DanfeTotais {
      * Desenha o titulo do bloco depois do espaco entre blocos, abrindo nova pagina se nao couber o titulo e uma linha.
      */
     private static void titulo(final DanfeCanvas canvas, final String texto) {
-        canvas.garantir(DanfeCanvas.ESPACO_ENTRE_BLOCOS + DanfeCanvas.ALTURA_TITULO + ALTURA_QUADRO);
-        canvas.avancar(DanfeCanvas.ESPACO_ENTRE_BLOCOS);
+        canvas.garantir(canvas.leiaute().espacoEntreBlocos + DanfeCanvas.ALTURA_TITULO + canvas.leiaute().alturaQuadro);
+        canvas.avancar(canvas.leiaute().espacoEntreBlocos);
         canvas.titulo(texto);
         canvas.avancar(DanfeCanvas.ALTURA_TITULO);
     }
@@ -122,18 +120,18 @@ final class DanfeTotais {
      * Desenha uma linha de quadros com larguras proporcionais aos pesos.
      */
     private static void linha(final DanfeCanvas canvas, final float[] pesos, final Campo... campos) {
-        canvas.garantir(ALTURA_QUADRO);
+        canvas.garantir(canvas.leiaute().alturaQuadro);
         float soma = 0;
         for (final float peso : pesos) {
             soma += peso;
         }
         float x = 0;
         for (int i = 0; i < campos.length; i++) {
-            final float largura = LARGURA_UTIL * pesos[i] / soma;
-            canvas.caixa(x, largura, ALTURA_QUADRO, campos[i].rotulo, campos[i].valor, ESQUERDA);
+            final float largura = canvas.larguraUtil() * pesos[i] / soma;
+            canvas.caixa(x, largura, canvas.leiaute().alturaQuadro, campos[i].rotulo, campos[i].valor, ESQUERDA);
             x += largura;
         }
-        canvas.avancar(ALTURA_QUADRO);
+        canvas.avancar(canvas.leiaute().alturaQuadro);
     }
 
     /**
@@ -238,17 +236,17 @@ final class DanfeTotais {
         }
         final List<NFNotaInfoParcela> parcelas = cobranca.getParcelas();
         for (int i = 0; i < parcelas.size(); i += 3) {
-            canvas.garantir(ALTURA_QUADRO);
+            canvas.garantir(canvas.leiaute().alturaQuadro);
             for (int j = 0; j < 3 && i + j < parcelas.size(); j++) {
                 final NFNotaInfoParcela parcela = parcelas.get(i + j);
-                final float x = LARGURA_UTIL * GRUPOS_FATURA[j];
-                final float grupo = LARGURA_UTIL * (GRUPOS_FATURA[j + 1] - GRUPOS_FATURA[j]);
-                canvas.caixa(x, grupo * 0.42f, ALTURA_QUADRO, "FATURA/DUPLICATA", parcela.getNumeroParcela(), ESQUERDA);
-                canvas.caixa(x + grupo * 0.42f, grupo * 0.31f, ALTURA_QUADRO, "VENCIMENTO",
+                final float x = canvas.larguraUtil() * GRUPOS_FATURA[j];
+                final float grupo = canvas.larguraUtil() * (GRUPOS_FATURA[j + 1] - GRUPOS_FATURA[j]);
+                canvas.caixa(x, grupo * 0.42f, canvas.leiaute().alturaQuadro, "FATURA/DUPLICATA", parcela.getNumeroParcela(), ESQUERDA);
+                canvas.caixa(x + grupo * 0.42f, grupo * 0.31f, canvas.leiaute().alturaQuadro, "VENCIMENTO",
                         parcela.getDataVencimento() == null ? "" : VENCIMENTO.format(parcela.getDataVencimento()), ESQUERDA);
-                canvas.caixa(x + grupo * 0.73f, grupo * 0.27f, ALTURA_QUADRO, "VALOR", DanfeFormatador.valor(parcela.getValorParcela()), ESQUERDA);
+                canvas.caixa(x + grupo * 0.73f, grupo * 0.27f, canvas.leiaute().alturaQuadro, "VALOR", DanfeFormatador.valor(parcela.getValorParcela()), ESQUERDA);
             }
-            canvas.avancar(ALTURA_QUADRO);
+            canvas.avancar(canvas.leiaute().alturaQuadro);
         }
     }
 

@@ -46,6 +46,7 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.listagemchaves.NFCeLista
 import com.fincatto.documentofiscal.nfe400.classes.statusservico.consulta.NFStatusServicoConsultaRetorno;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeCreditos;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
+import com.fincatto.documentofiscal.nfe400.danfe.DanfeOrientacao;
 import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfe;
 import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
 import com.fincatto.documentofiscal.utils.DFHttpClient;
@@ -111,7 +112,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF, sem logotipo.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF, sem logotipo.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @return bytes do PDF
@@ -122,7 +123,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -134,7 +135,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF, com rodape personalizado em todas as paginas.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF, com rodape personalizado em todas as paginas.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -147,7 +148,21 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada, sem logotipo.
+     * Gera o DANFE (NF-e modelo 55, A4) em PDF na orientacao informada, qualquer que seja o tpImp do XML.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp do XML
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML for invalido ou nao tiver o protocolo de autorizacao
+     */
+    public byte[] geraDanfe(final String xmlNfe, final byte[] logoImage, final DanfeCreditos creditos, final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerar(xmlNfe, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada, sem logotipo.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @return bytes do PDF
@@ -158,7 +173,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -170,7 +185,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada, com rodape personalizado em todas as paginas.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada, com rodape personalizado em todas as paginas.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -180,6 +195,20 @@ public class WSFacade implements Closeable {
      */
     public byte[] geraDanfe(final NFNotaProcessada nota, final byte[] logoImage, final DanfeCreditos creditos) {
         return new NFGeraDanfe().gerar(nota, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE (NF-e modelo 55, A4) em PDF a partir da nota processada, na orientacao informada.
+     *
+     * @param nota nota processada (NF-e com o protocolo de autorizacao)
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp da nota
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se a nota for nula, estiver incompleta ou sem o protocolo de autorizacao
+     */
+    public byte[] geraDanfe(final NFNotaProcessada nota, final byte[] logoImage, final DanfeCreditos creditos, final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerar(nota, logoImage, creditos);
     }
 
     /**
@@ -194,6 +223,22 @@ public class WSFacade implements Closeable {
      */
     public byte[] geraDanfeCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos) {
         return new NFGeraDanfe().gerarCancelada(xmlNfe, xmlEventoCancelamento, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE de uma NF-e cancelada (modelo 55) na orientacao informada, com a marca d'agua "CANCELADA" em todas as paginas.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento dessa NF-e
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp do XML
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NF-e for invalido ou o evento nao comprovar o cancelamento dessa NF-e
+     */
+    public byte[] geraDanfeCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos,
+                                     final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerarCancelada(xmlNfe, xmlEventoCancelamento, logoImage, creditos);
     }
 
     /**

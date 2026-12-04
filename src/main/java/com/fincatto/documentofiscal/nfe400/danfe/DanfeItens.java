@@ -15,7 +15,6 @@ import java.util.List;
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.CENTRO;
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.DIREITA;
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.ESQUERDA;
-import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL;
 
 /**
  * Tabela "Dados dos Produtos / Servicos" com as colunas de IBS, CBS e IS da NT 2026.010 (item 4.3) e paginacao por item, na
@@ -26,16 +25,14 @@ import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL
 final class DanfeItens {
 
     private static final float TAMANHO_FONTE = 5f;
-    private static final float ALTURA_CABECALHO = 14f;
     private static final float RECUO = 1.5f;
     /** Todo item ocupa ao menos as quatro linhas das bases de calculo (ICMS, IBS/CBS, IS e IPI). */
     private static final int LINHAS_MINIMAS = 4;
     /** Parte da largura das colunas de aliquotas e valores ocupada pelo primeiro par de cada linha, cujos rotulos sao mais longos. */
     private static final float PRIMEIRO_PAR = 0.575f;
 
-    /** Colunas e larguras em pontos, as do modelo da NT; a ultima ocupa o que sobra da largura util. */
+    /** Titulos das colunas; as larguras vem do {@link DanfeLeiaute}. */
     private static final String[] TITULOS = {"DESCRI\u00c7\u00c3O DO PRODUTO / SERVI\u00c7O", "CST / CFOP", "QTD / UN", "VLR UNIT", "VLR TOTAL", "BASES DE C\u00c1LCULO", "AL\u00cdQUOTAS", "VALOR DOS TRIBUTOS"};
-    private static final float[] LARGURAS = {116.6f, 33.9f, 42f, 47.8f, 47.8f, 76.4f, 75.5f, 0f};
 
     /**
      * Classe utilitaria, nao deve ser instanciada.
@@ -83,7 +80,9 @@ final class DanfeItens {
      * @param itens itens da nota, ou null
      */
     static void desenhar(final DanfeCanvas canvas, final List<NFNotaInfoItem> itens) {
-        canvas.garantir(DanfeCanvas.ESPACO_ENTRE_BLOCOS + DanfeCanvas.ALTURA_TITULO + ALTURA_CABECALHO + 30f);
+        // o cabecalho vai para a pagina seguinte junto com o primeiro item, em vez de ficar sozinho
+        final float primeiro = itens == null || itens.isEmpty() ? 0 : alturaDaLinha(canvas, itens.get(0));
+        canvas.garantir(canvas.leiaute().espacoEntreBlocos + DanfeCanvas.ALTURA_TITULO + canvas.leiaute().alturaCabecalhoItens + Math.max(30f, primeiro));
         cabecalho(canvas);
         if (itens == null) {
             return;
@@ -101,10 +100,10 @@ final class DanfeItens {
     /**
      * @return posicao, em pontos, em que a coluna comeca
      */
-    private static float inicioDaColuna(final int coluna) {
+    private static float inicioDaColuna(final DanfeCanvas canvas, final int coluna) {
         float inicio = 0;
         for (int i = 0; i < coluna; i++) {
-            inicio += larguraDaColuna(i);
+            inicio += larguraDaColuna(canvas, i);
         }
         return inicio;
     }
@@ -112,40 +111,41 @@ final class DanfeItens {
     /**
      * @return largura da coluna em pontos; a ultima ocupa o que sobra da largura util
      */
-    private static float larguraDaColuna(final int coluna) {
-        if (coluna < LARGURAS.length - 1) {
-            return LARGURAS[coluna];
+    private static float larguraDaColuna(final DanfeCanvas canvas, final int coluna) {
+        final float[] larguras = canvas.leiaute().colunasItens();
+        if (coluna < larguras.length) {
+            return larguras[coluna];
         }
         float usada = 0;
-        for (int i = 0; i < LARGURAS.length - 1; i++) {
-            usada += LARGURAS[i];
+        for (final float largura : larguras) {
+            usada += largura;
         }
-        return LARGURA_UTIL - usada;
+        return canvas.larguraUtil() - usada;
     }
 
     /**
      * Desenha, depois do espaco entre blocos, o titulo do bloco e o cabecalho das colunas, em negrito e centralizado.
      */
     private static void cabecalho(final DanfeCanvas canvas) {
-        canvas.avancar(DanfeCanvas.ESPACO_ENTRE_BLOCOS);
+        canvas.avancar(canvas.leiaute().espacoEntreBlocos);
         canvas.titulo("DADOS DOS PRODUTOS / SERVI\u00c7OS");
         canvas.avancar(DanfeCanvas.ALTURA_TITULO);
         for (int i = 0; i < TITULOS.length; i++) {
-            final float largura = larguraDaColuna(i) - 2 * RECUO;
-            final float topo = (ALTURA_CABECALHO - canvas.quebrar(TITULOS[i], largura, TAMANHO_FONTE, true).size() * canvas.alturaLinha(TAMANHO_FONTE)) / 2;
-            canvas.caixa(inicioDaColuna(i), larguraDaColuna(i), ALTURA_CABECALHO, "", "", ESQUERDA);
+            final float largura = larguraDaColuna(canvas, i) - 2 * RECUO;
+            final float topo = (canvas.leiaute().alturaCabecalhoItens - canvas.quebrar(TITULOS[i], largura, TAMANHO_FONTE, true).size() * canvas.alturaLinha(TAMANHO_FONTE)) / 2;
+            canvas.caixa(inicioDaColuna(canvas, i), larguraDaColuna(canvas, i), canvas.leiaute().alturaCabecalhoItens, "", "", ESQUERDA);
             canvas.avancar(topo);
-            canvas.texto(inicioDaColuna(i) + RECUO, largura, TITULOS[i], TAMANHO_FONTE, CENTRO, true);
+            canvas.texto(inicioDaColuna(canvas, i) + RECUO, largura, TITULOS[i], TAMANHO_FONTE, CENTRO, true);
             canvas.avancar(-topo);
         }
-        canvas.avancar(ALTURA_CABECALHO);
+        canvas.avancar(canvas.leiaute().alturaCabecalhoItens);
     }
 
     /**
      * @return altura do item: a da coluna da descricao (descricao, informacoes adicionais e NCM) ou a das quatro bases de calculo
      */
     private static float alturaDaLinha(final DanfeCanvas canvas, final NFNotaInfoItem item) {
-        final float largura = larguraDaColuna(0) - 2 * RECUO;
+        final float largura = larguraDaColuna(canvas, 0) - 2 * RECUO;
         int linhas = canvas.quebrar(descricao(item), largura, TAMANHO_FONTE).size() + canvas.quebrar(ncm(item), largura, TAMANHO_FONTE).size();
         if (item.getInformacoesAdicionais() != null) {
             linhas += canvas.quebrar(informacoes(item), largura, TAMANHO_FONTE).size();
@@ -172,8 +172,8 @@ final class DanfeItens {
         final String aliquotaMun = mun == null ? null : mun.getGRed() != null ? mun.getGRed().getPAliqEfet() : mun.getPIBSMun();
         final String aliquotaCbs = cbs == null ? null : cbs.getGRed() != null ? cbs.getGRed().getPAliqEfet() : cbs.getPCBS();
 
-        for (int i = 0; i < LARGURAS.length; i++) {
-            canvas.caixa(inicioDaColuna(i), larguraDaColuna(i), altura, "", "", ESQUERDA);
+        for (int i = 0; i < TITULOS.length; i++) {
+            canvas.caixa(inicioDaColuna(canvas, i), larguraDaColuna(canvas, i), altura, "", "", ESQUERDA);
         }
         canvas.avancar(RECUO);
         desenharDescricao(canvas, item, altura - 2 * RECUO);
@@ -202,7 +202,7 @@ final class DanfeItens {
      * Desenha "codigo - descricao" e informacoes adicionais (em cinza) no topo da celula e NCM e cClassTrib (em cinza, a direita) na base.
      */
     private static void desenharDescricao(final DanfeCanvas canvas, final NFNotaInfoItem item, final float alturaUtil) {
-        final float largura = larguraDaColuna(0) - 2 * RECUO;
+        final float largura = larguraDaColuna(canvas, 0) - 2 * RECUO;
         final float alturaDescricao = canvas.texto(RECUO, largura, descricao(item), TAMANHO_FONTE);
         if (item.getInformacoesAdicionais() != null) {
             canvas.avancar(alturaDescricao);
@@ -222,7 +222,7 @@ final class DanfeItens {
         final float linha = canvas.alturaLinha(TAMANHO_FONTE);
         for (int i = 0; i < pares.length; i++) {
             canvas.avancar(i * linha);
-            canvas.pontilhado(inicioDaColuna(coluna) + RECUO, larguraDaColuna(coluna) - 2 * RECUO, pares[i][0], pares[i][1], TAMANHO_FONTE, corDoRotulo);
+            canvas.pontilhado(inicioDaColuna(canvas, coluna) + RECUO, larguraDaColuna(canvas, coluna) - 2 * RECUO, pares[i][0], pares[i][1], TAMANHO_FONTE, corDoRotulo);
             canvas.avancar(-i * linha);
         }
     }
@@ -231,10 +231,10 @@ final class DanfeItens {
      * Desenha dois pares de rotulo e valor ligados por pontos em cada linha, separados por "/".
      */
     private static void pares(final DanfeCanvas canvas, final int coluna, final String[][] linhas) {
-        final float x = inicioDaColuna(coluna) + RECUO;
+        final float x = inicioDaColuna(canvas, coluna) + RECUO;
         final float separador = canvas.largura(" / ", TAMANHO_FONTE);
-        final float primeiro = (larguraDaColuna(coluna) - 2 * RECUO - separador) * PRIMEIRO_PAR;
-        final float segundo = larguraDaColuna(coluna) - 2 * RECUO - separador - primeiro;
+        final float primeiro = (larguraDaColuna(canvas, coluna) - 2 * RECUO - separador) * PRIMEIRO_PAR;
+        final float segundo = larguraDaColuna(canvas, coluna) - 2 * RECUO - separador - primeiro;
         final float linha = canvas.alturaLinha(TAMANHO_FONTE);
         for (int i = 0; i < linhas.length; i++) {
             canvas.avancar(i * linha);
@@ -249,8 +249,8 @@ final class DanfeItens {
      * Desenha o valor centralizado e, se houver, uma segunda linha centralizada em cinza (a unidade, na quantidade).
      */
     private static void centralizados(final DanfeCanvas canvas, final int coluna, final String valor, final String segunda) {
-        final float x = inicioDaColuna(coluna) + RECUO;
-        final float largura = larguraDaColuna(coluna) - 2 * RECUO;
+        final float x = inicioDaColuna(canvas, coluna) + RECUO;
+        final float largura = larguraDaColuna(canvas, coluna) - 2 * RECUO;
         final float altura = canvas.texto(x, largura, valor, TAMANHO_FONTE, CENTRO, false);
         if (segunda != null) {
             canvas.avancar(altura);

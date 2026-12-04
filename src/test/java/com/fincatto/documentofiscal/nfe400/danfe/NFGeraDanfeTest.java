@@ -270,7 +270,7 @@ class NFGeraDanfeTest {
     }
 
     /** So o texto girado (marcas d'agua), que na extracao comum se mistura com o das demais linhas. */
-    private static String textoGirado(final PDDocument documento, final int pagina) throws Exception {
+    static String textoGirado(final PDDocument documento, final int pagina) throws Exception {
         final StringBuilder girado = new StringBuilder();
         final PDFTextStripper leitor = new PDFTextStripper() {
             @Override

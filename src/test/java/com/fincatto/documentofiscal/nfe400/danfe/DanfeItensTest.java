@@ -164,7 +164,7 @@ class DanfeItensTest {
             DanfeItens.desenhar(canvas, Collections.singletonList(item));
             final float antes = canvas.y();
             DanfeItens.desenhar(canvas, Collections.singletonList(item));
-            final float alturaDaLinha = antes - canvas.y() - DanfeCanvas.ESPACO_ENTRE_BLOCOS - DanfeCanvas.ALTURA_TITULO - 14f;
+            final float alturaDaLinha = antes - canvas.y() - DanfeLeiaute.RETRATO.espacoEntreBlocos - DanfeCanvas.ALTURA_TITULO - 14f;
             // descricao, NCM e as 2 linhas de CST/CFOP cabem nas 4 linhas das bases de calculo, como no modelo da NT 2026.010
             Assertions.assertEquals(4 * canvas.alturaLinha(5f) + 3f, alturaDaLinha, 0.01f);
         }
@@ -279,5 +279,22 @@ class DanfeItensTest {
         Assertions.assertTrue(texto.contains("CODIGO-MUITO-LONGO-DO-PRODUTO-0123456789-0123456789-Parafuso"), texto);
         Assertions.assertTrue(texto.contains("[EAN78912345678950]"), texto);
         Assertions.assertTrue(texto.contains("[cClassTrib123456]"), texto);
+    }
+
+    @Test
+    void naoDeveDeixarOCabecalhoSozinhoNoFimDaPagina() throws Exception {
+        final NFNotaInfoItem item = DanfeFixtures.itemComIbsCbs(false);
+        item.setInformacoesAdicionais(String.join(" ", Collections.nCopies(80, "texto")));
+        try (final PDDocument documento = new PDDocument()) {
+            final DanfeCanvas canvas = new DanfeCanvas(documento);
+            // cabem o titulo, as colunas e um item comum, mas nao este
+            canvas.avancar(canvas.restante() - 65);
+            DanfeItens.desenhar(canvas, Collections.singletonList(item));
+            canvas.fechar();
+            Assertions.assertEquals(2, documento.getNumberOfPages());
+            final PDFTextStripper leitor = new PDFTextStripper();
+            leitor.setEndPage(1);
+            Assertions.assertFalse(leitor.getText(documento).contains("DADOS DOS PRODUTOS"));
+        }
     }
 }
