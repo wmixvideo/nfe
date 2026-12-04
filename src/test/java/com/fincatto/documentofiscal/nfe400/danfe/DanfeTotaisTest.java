@@ -1,6 +1,7 @@
 package com.fincatto.documentofiscal.nfe400.danfe;
 
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfo;
+import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoLocal;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -176,5 +177,67 @@ class DanfeTotaisTest {
             DanfeTotais.desenhar(canvas, info);
             Assertions.assertTrue(canvas.paginas() > 1);
         }
+    }
+
+    private static NFNotaInfoLocal local(final String nome) {
+        final NFNotaInfoLocal local = new NFNotaInfoLocal();
+        local.setCnpj("12345678000195");
+        local.setNome(nome);
+        local.setLogradouro("Rua do Local");
+        local.setNumero("77");
+        local.setComplemento("Galp\u00e3o 2");
+        local.setBairro("Distrito Industrial");
+        local.setCodigoMunicipio("4314902");
+        local.setNomeMunicipio("Porto Alegre");
+        local.setUf(com.fincatto.documentofiscal.DFUnidadeFederativa.RS);
+        local.setCep("90010000");
+        local.setTelefone("5130309700");
+        local.setInscricaoEstadual("1234567890");
+        return local;
+    }
+
+    @Test
+    void deveDesenharQuadrosDeRetiradaEEntregaDepoisDoDestinatario() throws Exception {
+        final NFNotaInfo info = DanfeFixtures.notaProcessada().getNota().getInfo();
+        info.setRetirada(local("Expedidor Teste"));
+        info.setEntrega(local("Recebedor Teste"));
+        final String texto = desenhar(info);
+        final int destinatario = texto.indexOf("DESTINAT\u00c1RIO / REMETENTE");
+        final int retirada = texto.indexOf("INFORMA\u00c7\u00d5ES DO LOCAL DE RETIRADA");
+        final int entrega = texto.indexOf("INFORMA\u00c7\u00d5ES DO LOCAL DE ENTREGA");
+        Assertions.assertTrue(destinatario >= 0 && retirada > destinatario && entrega > retirada, texto);
+        final String bloco = texto.substring(retirada, entrega);
+        for (final String esperado : new String[]{"Expedidor Teste", "12.345.678/0001-95", "1234567890", "Rua do Local, 77, Galp\u00e3o 2",
+                "Distrito Industrial", "90010-000", "Porto Alegre", "RS", "(51) 3030-9700"}) {
+            Assertions.assertTrue(bloco.contains(esperado), esperado);
+        }
+        Assertions.assertTrue(texto.substring(entrega).contains("Recebedor Teste"));
+    }
+
+    @Test
+    void deveSuprimirQuadrosDeRetiradaEEntregaSemOsGruposNoXml() throws Exception {
+        final NFNotaInfo info = DanfeFixtures.notaProcessada().getNota().getInfo();
+        info.setRetirada(null);
+        info.setEntrega(null);
+        final String texto = desenhar(info);
+        Assertions.assertFalse(texto.contains("LOCAL DE RETIRADA"));
+        Assertions.assertFalse(texto.contains("LOCAL DE ENTREGA"));
+    }
+
+    @Test
+    void deveDesenharLocalApenasComCpfESemDadosOpcionais() throws Exception {
+        final NFNotaInfo info = DanfeFixtures.notaProcessada().getNota().getInfo();
+        final NFNotaInfoLocal entrega = new NFNotaInfoLocal();
+        entrega.setCpf("12345678909");
+        entrega.setLogradouro("Rua A");
+        entrega.setNumero("1");
+        entrega.setBairro("Centro");
+        entrega.setCodigoMunicipio("4314902");
+        entrega.setNomeMunicipio("Porto Alegre");
+        entrega.setUf(com.fincatto.documentofiscal.DFUnidadeFederativa.RS);
+        info.setEntrega(entrega);
+        final String texto = desenhar(info);
+        Assertions.assertTrue(texto.contains("LOCAL DE ENTREGA"));
+        Assertions.assertTrue(texto.contains("123.456.789-09"));
     }
 }

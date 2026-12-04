@@ -252,4 +252,105 @@ class NFGeraDanfeTest {
             }
         }
     }
+
+    static String xmlEvento(final String chave, final String tipo, final String status) {
+        return "<procEventoNFe versao=\"1.00\" xmlns=\"http://www.portalfiscal.inf.br/nfe\">"
+                + "<evento versao=\"1.00\"><infEvento Id=\"ID" + tipo + chave + "01\"><cOrgao>42</cOrgao><tpAmb>2</tpAmb>"
+                + "<CNPJ>12345678901234</CNPJ><chNFe>" + chave + "</chNFe><dhEvento>2026-12-03T10:10:10-03:00</dhEvento>"
+                + "<tpEvento>" + tipo + "</tpEvento><nSeqEvento>1</nSeqEvento><verEvento>1.00</verEvento>"
+                + "<detEvento versao=\"1.00\"><descEvento>Cancelamento</descEvento><nProt>123456789012345</nProt>"
+                + "<xJust>Justificativa de teste do cancelamento</xJust></detEvento></infEvento></evento>"
+                + "<retEvento versao=\"1.00\"><infEvento><tpAmb>2</tpAmb><verAplic>TESTE</verAplic><cOrgao>42</cOrgao>"
+                + "<cStat>" + status + "</cStat><xMotivo>Evento registrado</xMotivo><chNFe>" + chave + "</chNFe>"
+                + "<dhRegEvento>2026-12-03T10:11:00-03:00</dhRegEvento></infEvento></retEvento></procEventoNFe>";
+    }
+
+    private static String chave() {
+        return DanfeFixtures.notaProcessada().getNota().getInfo().getChaveAcesso();
+    }
+
+    /** So o texto girado (marcas d'agua), que na extracao comum se mistura com o das demais linhas. */
+    static String textoGirado(final PDDocument documento, final int pagina) throws Exception {
+        final StringBuilder girado = new StringBuilder();
+        final PDFTextStripper leitor = new PDFTextStripper() {
+            @Override
+            protected void processTextPosition(final org.apache.pdfbox.text.TextPosition texto) {
+                if (Math.abs(texto.getTextMatrix().getShearY()) > 0.01f) {
+                    girado.append(texto.getUnicode());
+                }
+            }
+        };
+        leitor.setStartPage(pagina);
+        leitor.setEndPage(pagina);
+        leitor.getText(documento);
+        return girado.toString().replaceAll("\\s", "");
+    }
+
+    @Test
+    void deveAplicarMarcaCanceladaEmTodasAsPaginas() throws Exception {
+        for (final String status : new String[]{"135", "155"}) {
+            final byte[] pdf = gerador.gerarCancelada(xmlComItens(8, DFAmbiente.PRODUCAO), xmlEvento(chave(), "110111", status), null, null);
+            try (final PDDocument documento = Loader.loadPDF(pdf)) {
+                Assertions.assertTrue(documento.getNumberOfPages() > 1);
+                for (int pagina = 1; pagina <= documento.getNumberOfPages(); pagina++) {
+                    Assertions.assertEquals("CANCELADA", textoGirado(documento, pagina), "cStat " + status + " página " + pagina);
+                }
+            }
+        }
+    }
+
+    @Test
+    void deveAplicarAsDuasMarcasEmHomologacao() throws Exception {
+        final byte[] pdf = gerador.gerarCancelada(xmlComItens(1, DFAmbiente.HOMOLOGACAO), xmlEvento(chave(), "110111", "135"), null, null);
+        try (final PDDocument documento = Loader.loadPDF(pdf)) {
+            Assertions.assertEquals("CANCELADASEMVALORFISCAL", textoGirado(documento, 1));
+        }
+    }
+
+    @Test
+    void naoDeveAplicarMarcaCanceladaNoDanfeComum() throws Exception {
+        try (final PDDocument documento = Loader.loadPDF(gerador.gerar(xmlComItens(1, DFAmbiente.PRODUCAO), null))) {
+            Assertions.assertEquals("", textoGirado(documento, 1));
+        }
+    }
+
+    @Test
+    void deveRecusarEventoQueNaoComprovaOCancelamento() {
+        final String xml = DanfeFixtures.xml();
+        final String outraChave = new StringBuilder(chave()).reverse().toString();
+        final String[] eventos = {
+                null, "", "   ", "<procEventoNFe", "<retEnvEvento versao=\"1.00\"/>",
+                xmlEvento(chave(), "110111", "135").replaceAll("<retEvento.*</retEvento>", ""),
+                xmlEvento(chave(), "110110", "135"),
+                xmlEvento(chave(), "110112", "135"),
+                xmlEvento(chave(), "110111", "136"),
+                xmlEvento(chave(), "110111", "573"),
+                xmlEvento(outraChave, "110111", "135")
+        };
+        for (final String evento : eventos) {
+            Assertions.assertThrows(IllegalArgumentException.class, () -> gerador.gerarCancelada(xml, evento, null, null), String.valueOf(evento));
+        }
+    }
+
+    @Test
+    void deveInformarQueCartaDeCorrecaoNaoECancelamento() {
+        final String cartaDeCorrecao = xmlEvento(chave(), "110110", "135")
+                .replaceAll("<descEvento>.*</xJust>", "<descEvento>Carta de Correcao</descEvento><xCorrecao>Correcao de teste da carta</xCorrecao>");
+        final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> gerador.gerarCancelada(DanfeFixtures.xml(), cartaDeCorrecao, null, null));
+        Assertions.assertTrue(e.getMessage().contains("n\u00e3o \u00e9 um cancelamento"), e.getMessage());
+    }
+
+    @Test
+    void deveIgnorarTagDesconhecidaNoEvento() {
+        final String evento = xmlEvento(chave(), "110111", "135").replace("</cStat>", "</cStat><tagNova>1</tagNova>");
+        Assertions.assertTrue(gerador.gerarCancelada(DanfeFixtures.xml(), evento, null, null).length > 0);
+    }
+
+    @Test
+    void deveRecusarNotaSemProtocoloMesmoComEventoValido() {
+        final String evento = xmlEvento(chave(), "110111", "135");
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> gerador.gerarCancelada(DanfeFixtures.xmlSemProtocolo(), evento, null, null));
+    }
 }
