@@ -38,6 +38,15 @@ public class CTeOSInfoEmitente extends DFBase {
     @Element(name = "tpRegimeIBSCBS", required = false)
     private CTTipoRegimeIBSCBS tipoRegimeIBSCBS; // NT 2026.005
 
+    public CTTipoRegimeIBSCBS getTipoRegimeIBSCBS() {
+        return this.tipoRegimeIBSCBS;
+    }
+
+    public CTeOSInfoEmitente setTipoRegimeIBSCBS(final CTTipoRegimeIBSCBS tipoRegimeIBSCBS) {
+        this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;
+        return this;
+    }
+
     @Element(name = "CRT")
     private CTTipoRegimeTributario tipoRegimeTributario;
 
