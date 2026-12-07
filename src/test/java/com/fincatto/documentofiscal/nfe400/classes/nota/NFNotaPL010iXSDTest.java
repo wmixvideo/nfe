@@ -216,6 +216,80 @@ public class NFNotaPL010iXSDTest {
         validaApenasAusenciaDeAssinatura(nota.toString());
     }
 
+    @Test
+    public void deveGerarAjusteCompetenciaAntesDoEstornoDeCredito() {
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = getIBSCBSComAjusteCompetenciaEEstorno();
+        Assertions.assertTrue(ibsCbs.toString().endsWith("<cClassTrib>000001</cClassTrib><gAjusteCompet><competApur>2026-10</competApur><vIBS>1.00</vIBS><vCBS>2.00</vCBS></gAjusteCompet>"
+                + "<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred></gEstornoCred></NFNotaInfoItemImpostoIBSCBS>"), ibsCbs.toString());
+    }
+
+    @Test
+    public void deveGerarCreditoPresumidoZFMDepoisDoEstornoDeCredito() {
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = getIBSCBSComEstornoECreditoPresumidoZFM();
+        Assertions.assertTrue(ibsCbs.toString().contains("<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred></gEstornoCred>"
+                + "<gCredPresIBSZFM><competApur>2026-10</competApur><tpCredPresIBSZFM>1</tpCredPresIBSZFM><vCredPresIBSZFM>3.00</vCredPresIBSZFM></gCredPresIBSZFM></NFNotaInfoItemImpostoIBSCBS>"), ibsCbs.toString());
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void deveManterCompatibilidadeDoSetterDeCompetenciaDoCreditoPresumidoZFM() {
+        final NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM zfm = new NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM();
+        zfm.setAnoMesReferenciaApuracao(LocalDate.of(2026, 10, 15));
+        Assertions.assertEquals(YearMonth.of(2026, 10), zfm.getCompetenciaApuracao());
+        Assertions.assertEquals(LocalDate.of(2026, 10, 1), zfm.getAnoMesReferenciaApuracao());
+        zfm.setAnoMesReferenciaApuracao(null);
+        Assertions.assertNull(zfm.getCompetenciaApuracao());
+        Assertions.assertNull(zfm.getAnoMesReferenciaApuracao());
+    }
+
+    @Test
+    public void deveValidarAjusteCompetenciaComEstornoDeCreditoContraXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        nota.getInfo().getItens().get(0).getImposto().setIbsCbs(getIBSCBSComAjusteCompetenciaEEstorno());
+        validaApenasAusenciaDeAssinatura(nota.toString());
+    }
+
+    @Test
+    public void deveValidarEstornoDeCreditoComCreditoPresumidoZFMContraXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        nota.getInfo().getItens().get(0).getImposto().setIbsCbs(getIBSCBSComEstornoECreditoPresumidoZFM());
+        validaApenasAusenciaDeAssinatura(nota.toString());
+    }
+
+    private static NFNotaInfoItemImpostoIBSCBS getIBSCBSComAjusteCompetenciaEEstorno() {
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = new NFNotaInfoItemImpostoIBSCBS();
+        ibsCbs.setCst(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
+        ibsCbs.setcClassTrib("000001");
+        final NFNotaInfoItemImpostoIBSCBS.GrupoAjusteCompetencia ajuste = new NFNotaInfoItemImpostoIBSCBS.GrupoAjusteCompetencia();
+        ajuste.setDataCompetenciaApuracao(YearMonth.of(2026, 10));
+        ajuste.setValorIBS(new BigDecimal("1"));
+        ajuste.setValorCBS(new BigDecimal("2"));
+        ibsCbs.setGrupoAjusteCompetencia(ajuste);
+        ibsCbs.setGrupoEstornoCredito(getEstornoCredito());
+        return ibsCbs;
+    }
+
+    private static NFNotaInfoItemImpostoIBSCBS getIBSCBSComEstornoECreditoPresumidoZFM() {
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = new NFNotaInfoItemImpostoIBSCBS();
+        ibsCbs.setCst(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
+        ibsCbs.setcClassTrib("000001");
+        ibsCbs.setGIBSCBS(getGrupoIBSCBS());
+        ibsCbs.setGrupoEstornoCredito(getEstornoCredito());
+        final NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM zfm = new NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM();
+        zfm.setCompetenciaApuracao(YearMonth.of(2026, 10));
+        zfm.setTpCredPresIBSZFM("1");
+        zfm.setVCredPresIBSZFM(new BigDecimal("3"));
+        ibsCbs.setGCredPresIBSZFM(zfm);
+        return ibsCbs;
+    }
+
+    private static NFNotaInfoIBSCBSGrupoEstornoCredito getEstornoCredito() {
+        final NFNotaInfoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoIBSCBSGrupoEstornoCredito();
+        estorno.setValorIbsEstornado(new BigDecimal("1"));
+        estorno.setValorCbsEstornado(new BigDecimal("2"));
+        return estorno;
+    }
+
     private static void validaApenasAusenciaDeAssinatura(final String xml) throws Exception {
         try {
             DFXMLValidador.validaNota400(xml);
