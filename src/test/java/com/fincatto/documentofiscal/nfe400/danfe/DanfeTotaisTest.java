@@ -225,6 +225,16 @@ class DanfeTotaisTest {
     }
 
     @Test
+    void deveUsarOCpfQuandoOLocalTemATagCnpjVazia() throws Exception {
+        final NFNotaInfo info = DanfeFixtures.notaProcessada().getNota().getInfo();
+        info.setEntrega(new com.fincatto.documentofiscal.utils.DFPersister().read(NFNotaInfoLocal.class,
+                "<entrega><CNPJ/><CPF>12345678909</CPF><xLgr>Rua</xLgr><nro>1</nro><xBairro>Centro</xBairro>"
+                        + "<cMun>4314902</cMun><xMun>Porto Alegre</xMun><UF>RS</UF></entrega>"));
+        final String texto = desenhar(info);
+        Assertions.assertTrue(texto.contains("123.456.789-09"), texto);
+    }
+
+    @Test
     void deveDesenharLocalApenasComCpfESemDadosOpcionais() throws Exception {
         final NFNotaInfo info = DanfeFixtures.notaProcessada().getNota().getInfo();
         final NFNotaInfoLocal entrega = new NFNotaInfoLocal();

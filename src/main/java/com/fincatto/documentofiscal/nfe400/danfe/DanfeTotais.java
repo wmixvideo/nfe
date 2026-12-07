@@ -15,6 +15,7 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTransportador;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTransporte;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoVolume;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -190,7 +191,7 @@ final class DanfeTotais {
         titulo(canvas, titulo);
         linha(canvas, new float[]{56, 25.5f, 18.5f},
                 texto(ROTULO_NOME_RAZAO_SOCIAL, local.getNome()),
-                texto(ROTULO_CNPJ_CPF, DanfeFormatador.cnpjOuCpf(local.getCnpj() != null ? local.getCnpj() : local.getCpf())),
+                texto(ROTULO_CNPJ_CPF, DanfeFormatador.cnpjOuCpf(StringUtils.defaultIfBlank(local.getCnpj(), local.getCpf()))),
                 texto(ROTULO_INSCRICAO_ESTADUAL, local.getInscricaoEstadual()));
         linha(canvas, new float[]{46, 35.5f, 18.5f},
                 texto(ROTULO_ENDERECO, junta(local.getLogradouro(), local.getNumero(), local.getComplemento())),
