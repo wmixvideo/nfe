@@ -62,13 +62,15 @@ final class DanfeCancelamento {
         }
         final NFInfoEventoCancelamento evento = protocolo.getEvento().getInfoEvento();
         final NFInfoEventoRetorno retorno = protocolo.getInfoEventoRetorno().getInfoEventoRetorno();
-        if (!tipos.contains(evento.getCodigoEvento())) {
+        // chNFe e tpEvento sao opcionais no retEvento: so conferimos quando informados
+        final boolean retornoDeOutroTipo = retorno.getTipoEvento() != null && !retorno.getTipoEvento().equals(evento.getCodigoEvento());
+        if (!tipos.contains(evento.getCodigoEvento()) || retornoDeOutroTipo) {
             throw new IllegalArgumentException(naoECancelamento);
         }
         if (!STATUS_CANCELAMENTO.contains(retorno.getCodigoStatus())) {
             throw new IllegalArgumentException(MENSAGEM_CANCELAMENTO_NAO_HOMOLOGADO);
         }
-        if (!evento.getChave().equals(chaveNota)) {
+        if (!evento.getChave().equals(chaveNota) || (retorno.getChave() != null && !retorno.getChave().equals(chaveNota))) {
             throw new IllegalArgumentException(MENSAGEM_EVENTO_DE_OUTRA_NOTA);
         }
     }

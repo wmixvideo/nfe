@@ -333,6 +333,21 @@ class NFGeraDanfeTest {
     }
 
     @Test
+    void deveRecusarRetornoDeOutraChaveOuDeOutroTipo() {
+        final String xml = DanfeFixtures.xml();
+        final String outraChave = new StringBuilder(chave()).reverse().toString();
+        final String evento = xmlEvento(chave(), "110111", "135");
+        final String retornoChave = "<chNFe>" + chave() + "</chNFe><dhRegEvento>";
+        final String[] eventos = {
+                evento.replace(retornoChave, "<chNFe>" + outraChave + "</chNFe><dhRegEvento>"),
+                evento.replace(retornoChave, "<chNFe>" + chave() + "</chNFe><tpEvento>110110</tpEvento><dhRegEvento>")
+        };
+        for (final String adulterado : eventos) {
+            Assertions.assertThrows(IllegalArgumentException.class, () -> gerador.gerarCancelada(xml, adulterado, null, null), adulterado);
+        }
+    }
+
+    @Test
     void deveInformarQueCartaDeCorrecaoNaoECancelamento() {
         final String cartaDeCorrecao = xmlEvento(chave(), "110110", "135")
                 .replaceAll("<descEvento>.*</xJust>", "<descEvento>Carta de Correcao</descEvento><xCorrecao>Correcao de teste da carta</xCorrecao>");
