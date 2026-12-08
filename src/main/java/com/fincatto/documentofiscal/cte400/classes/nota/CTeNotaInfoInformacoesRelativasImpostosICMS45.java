@@ -2,7 +2,7 @@ package com.fincatto.documentofiscal.cte400.classes.nota;
 
 import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.cte.CTeConfig;
-import com.fincatto.documentofiscal.cte400.classes.CTCodigoSituacaoTributariaICMS;
+import com.fincatto.documentofiscal.cte300.classes.CTCodigoSituacaoTributariaICMS;
 import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 
 import java.math.BigDecimal;
