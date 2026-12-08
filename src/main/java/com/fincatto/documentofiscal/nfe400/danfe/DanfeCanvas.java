@@ -47,11 +47,8 @@ final class DanfeCanvas {
 
     static final float MM = 72f / 25.4f;
     static final float MARGEM = 8 * MM;
-    static final float LARGURA_UTIL = PDRectangle.A4.getWidth() - 2 * MARGEM;
 
     static final float ALTURA_TITULO = 8.5f;
-    /** Espaco vertical antes do titulo de cada bloco, como no modelo da NT 2026.010. */
-    static final float ESPACO_ENTRE_BLOCOS = 5f;
 
     private static final float TAMANHO_ROTULO = 5.5f;
     private static final float TAMANHO_TITULO = 6.5f;
@@ -60,6 +57,7 @@ final class DanfeCanvas {
     private static final float ALTURA_RODAPE = 10f;
     private static final float TAMANHO_VALOR = 6f;
     private static final float TAMANHO_MINIMO_VALOR = 4f;
+    private static final float ALTURA_CAIXA_BAIXA = 15f;
     private static final float ESPACO_LINHA = 1.2f;
 
     private final PDDocument documento;
@@ -68,7 +66,7 @@ final class DanfeCanvas {
     private final PDFont monoespacada;
     private PDPageContentStream conteudo;
     private float y;
-    private String marcaDagua;
+    private final List<String> marcasDagua = new ArrayList<>();
     private final DanfeCreditos creditos;
     private boolean paginar = true;
     private boolean encolherUltimaPagina;
@@ -79,6 +77,7 @@ final class DanfeCanvas {
     private final float margem;
     private final float margemEsquerda;
     private final float margemDireita;
+    private final DanfeLeiaute leiaute;
 
     DanfeCanvas(final PDDocument documento) {
         this(documento, null);
@@ -89,7 +88,16 @@ final class DanfeCanvas {
      * @param creditos rodape personalizado impresso em todas as paginas, ou null; quando informado, reserva a faixa inferior da pagina
      */
     DanfeCanvas(final PDDocument documento, final DanfeCreditos creditos) {
-        this(documento, PDRectangle.A4, MARGEM, MARGEM, MARGEM, creditos);
+        this(documento, DanfeLeiaute.RETRATO, creditos);
+    }
+
+    /**
+     * @param documento documento onde as paginas sao criadas
+     * @param leiaute medidas da orientacao: tamanho da pagina e margem da direita
+     * @param creditos rodape personalizado impresso em todas as paginas, ou null
+     */
+    DanfeCanvas(final PDDocument documento, final DanfeLeiaute leiaute, final DanfeCreditos creditos) {
+        this(documento, leiaute.pagina, MARGEM, MARGEM, leiaute.margemDireita, creditos, leiaute);
     }
 
     /**
@@ -98,7 +106,7 @@ final class DanfeCanvas {
      * @param margem margem das quatro bordas, em pontos
      */
     DanfeCanvas(final PDDocument documento, final PDRectangle pagina, final float margem) {
-        this(documento, pagina, margem, margem, margem, null);
+        this(documento, pagina, margem, margem, margem, null, DanfeLeiaute.RETRATO);
     }
 
     /**
@@ -109,16 +117,17 @@ final class DanfeCanvas {
      * @param margemDireita margem da direita, em pontos
      */
     DanfeCanvas(final PDDocument documento, final PDRectangle pagina, final float margem, final float margemEsquerda, final float margemDireita) {
-        this(documento, pagina, margem, margemEsquerda, margemDireita, null);
+        this(documento, pagina, margem, margemEsquerda, margemDireita, null, DanfeLeiaute.RETRATO);
     }
 
     private DanfeCanvas(final PDDocument documento, final PDRectangle pagina, final float margem, final float margemEsquerda, final float margemDireita,
-                        final DanfeCreditos creditos) {
+                        final DanfeCreditos creditos, final DanfeLeiaute leiaute) {
         this.documento = documento;
         this.pagina = pagina;
         this.margem = margem;
         this.margemEsquerda = margemEsquerda;
         this.margemDireita = margemDireita;
+        this.leiaute = leiaute;
         // sem nenhum texto nao ha o que imprimir, entao tambem nao reserva a faixa inferior
         this.creditos = creditos != null && (creditos.getEsquerda() != null || creditos.getDireita() != null) ? creditos : null;
         // fontes padrao do PDF, sem embutir: o WinAnsi delas cobre todo o Latin-1 que o XSD aceita nos textos da nota (TString)
@@ -219,6 +228,13 @@ final class DanfeCanvas {
     }
 
     /**
+     * @return medidas da orientacao das paginas
+     */
+    DanfeLeiaute leiaute() {
+        return this.leiaute;
+    }
+
+    /**
      * @return largura entre as margens esquerda e direita, em pontos
      */
     float larguraUtil() {
@@ -293,12 +309,12 @@ final class DanfeCanvas {
     }
 
     /**
-     * Define o texto da marca d'agua, aplicada em todas as paginas ao fechar o documento.
+     * Acrescenta uma linha a marca d'agua, aplicada em todas as paginas ao fechar o documento; a primeira linha fica em cima.
      *
      * @param texto texto da marca d'agua
      */
     void marcaDagua(final String texto) {
-        this.marcaDagua = texto;
+        this.marcasDagua.add(texto);
     }
 
     /**
@@ -655,6 +671,61 @@ final class DanfeCanvas {
     }
 
     /**
+     * Desenha uma linha vertical do cursor para baixo; nao move o cursor.
+     *
+     * @param x deslocamento horizontal a partir da margem, em pontos
+     * @param altura comprimento da linha, em pontos
+     * @param espessura espessura do traco, em pontos
+     * @param tracejada true para tracejada (3 pontos de traco e 2 de vazio), false para inteira
+     */
+    void linhaVertical(final float x, final float altura, final float espessura, final boolean tracejada) {
+        try {
+            this.conteudo.setStrokingColor(Color.BLACK);
+            this.conteudo.setLineWidth(espessura);
+            this.conteudo.setLineDashPattern(tracejada ? new float[]{3f, 2f} : new float[0], 0);
+            this.conteudo.moveTo(this.margemEsquerda + x, this.y);
+            this.conteudo.lineTo(this.margemEsquerda + x, this.y - altura);
+            this.conteudo.stroke();
+            this.conteudo.setLineDashPattern(new float[0], 0);
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Desenha texto girado em 90 graus, lido de baixo para cima, entre o cursor e a altura informada abaixo dele. O texto quebra
+     * pela altura, e as linhas seguintes ficam a direita da primeira. Nao move o cursor.
+     *
+     * @param x deslocamento horizontal da primeira linha a partir da margem, em pontos
+     * @param altura comprimento disponivel para cada linha, em pontos
+     * @param texto texto a desenhar
+     * @param tamanhoFonte tamanho da fonte, em pontos
+     * @param alinhamento alinhamento de cada linha na altura; {@code ESQUERDA} comeca embaixo
+     * @param negrito true para desenhar na fonte em negrito
+     * @param cor cor do texto
+     */
+    void textoVertical(final float x, final float altura, final String texto, final float tamanhoFonte, final Alinhamento alinhamento, final boolean negrito,
+                       final Color cor) {
+        final PDFont fonteDoTexto = negrito ? this.negrito : this.fonte;
+        final List<String> linhas = quebrar(fonteDoTexto, texto, altura, tamanhoFonte);
+        try {
+            for (int i = 0; i < linhas.size(); i++) {
+                final float sobra = Math.max(0f, altura - larguraNaFonte(fonteDoTexto, linhas.get(i), tamanhoFonte));
+                final float deslocamento = alinhamento == Alinhamento.DIREITA ? sobra : alinhamento == Alinhamento.CENTRO ? sobra / 2 : 0;
+                this.conteudo.beginText();
+                this.conteudo.setFont(fonteDoTexto, tamanhoFonte);
+                this.conteudo.setNonStrokingColor(cor);
+                this.conteudo.setTextMatrix(Matrix.getRotateInstance(Math.PI / 2,
+                        this.margemEsquerda + x + tamanhoFonte + i * alturaLinha(tamanhoFonte), this.y - altura + deslocamento));
+                this.conteudo.showText(linhas.get(i));
+                this.conteudo.endText();
+            }
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
      * Desenha um quadro com rotulo pequeno no topo e valor abaixo. O rotulo mais largo que a caixa e cortado; o valor primeiro
      * diminui de fonte, ate {@link #TAMANHO_MINIMO_VALOR}, e so e cortado se ainda assim nao couber.
      *
@@ -691,7 +762,10 @@ final class DanfeCanvas {
             throw new UncheckedIOException(e);
         }
         final float disponivel = largura - 4;
-        escrever(this.fonte, tamanhoRotulo, Color.GRAY, this.margemEsquerda + x + 2, this.y - 6.5f, cortar(limpar(rotulo), tamanhoRotulo, disponivel));
+        // nas caixas baixas (paisagem) o rotulo sobe e o valor desce, para a cedilha e os acentos nao encostarem
+        final boolean baixa = altura < ALTURA_CAIXA_BAIXA;
+        final float baseDoValor = baixa ? altura - 1.7f : Math.min(15.5f, altura - 2.5f);
+        escrever(this.fonte, tamanhoRotulo, Color.GRAY, this.margemEsquerda + x + 2, this.y - (baixa ? 5.4f : 6.5f), cortar(limpar(rotulo), tamanhoRotulo, disponivel));
         // diminuir a fonte antes de cortar evita perder digitos e casas decimais de valores grandes
         final String limpo = limpar(valor);
         float tamanhoValor = TAMANHO_VALOR;
@@ -701,7 +775,7 @@ final class DanfeCanvas {
         final String texto = cortar(limpo, tamanhoValor, disponivel);
         final float sobra = disponivel - larguraNaFonte(this.fonte, texto, tamanhoValor);
         final float deslocamento = alinhamento == Alinhamento.DIREITA ? sobra : alinhamento == Alinhamento.CENTRO ? sobra / 2 : 0;
-        escrever(this.fonte, tamanhoValor, Color.BLACK, this.margemEsquerda + x + 2 + deslocamento, this.y - Math.min(15.5f, altura - 2.5f), texto);
+        escrever(this.fonte, tamanhoValor, Color.BLACK, this.margemEsquerda + x + 2 + deslocamento, this.y - baseDoValor, texto);
     }
 
     /**
@@ -841,7 +915,7 @@ final class DanfeCanvas {
                 if (this.creditos != null) {
                     desenharRodape(pagina);
                 }
-                if (this.marcaDagua != null) {
+                if (!this.marcasDagua.isEmpty()) {
                     desenharMarcaDagua(pagina);
                 }
             }
@@ -869,9 +943,6 @@ final class DanfeCanvas {
     }
 
     /**
-     * Desenha a marca d'agua em diagonal, com transparencia, por cima do conteudo da pagina.
-     */
-    /**
      * Escreve o rodape personalizado na base da pagina: um texto em cada ponta, cortado para nao se encontrarem.
      */
     private void desenharRodape(final PDPage pagina) throws IOException {
@@ -896,23 +967,32 @@ final class DanfeCanvas {
         fluxo.endText();
     }
 
+    /**
+     * Desenha a marca d'agua em diagonal, com transparencia, por cima do conteudo da pagina. As linhas ficam empilhadas
+     * na perpendicular da diagonal, com o bloco centralizado na pagina.
+     */
     private void desenharMarcaDagua(final PDPage pagina) throws IOException {
-        final String texto = limpar(this.marcaDagua);
         final float tamanho = 56f;
-        final float largura = larguraNaFonte(this.negrito, texto, tamanho);
         final double angulo = Math.toRadians(45);
+        final float cosseno = (float) Math.cos(angulo);
+        final float seno = (float) Math.sin(angulo);
         final PDExtendedGraphicsState transparencia = new PDExtendedGraphicsState();
         transparencia.setNonStrokingAlphaConstant(0.15f);
         try (final PDPageContentStream fluxo = new PDPageContentStream(this.documento, pagina, PDPageContentStream.AppendMode.APPEND, true, true)) {
             fluxo.setGraphicsStateParameters(transparencia);
             fluxo.setNonStrokingColor(Color.GRAY);
-            fluxo.beginText();
-            fluxo.setFont(this.negrito, tamanho);
-            fluxo.setTextMatrix(Matrix.getRotateInstance(angulo,
-                    this.pagina.getWidth() / 2 - (float) (largura / 2 * Math.cos(angulo)),
-                    this.pagina.getHeight() / 2 - (float) (largura / 2 * Math.sin(angulo))));
-            fluxo.showText(texto);
-            fluxo.endText();
+            for (int i = 0; i < this.marcasDagua.size(); i++) {
+                final String texto = limpar(this.marcasDagua.get(i));
+                final float largura = larguraNaFonte(this.negrito, texto, tamanho);
+                final float deslocamento = ((this.marcasDagua.size() - 1) / 2f - i) * ESPACO_LINHA * tamanho;
+                fluxo.beginText();
+                fluxo.setFont(this.negrito, tamanho);
+                fluxo.setTextMatrix(Matrix.getRotateInstance(angulo,
+                        this.pagina.getWidth() / 2 - largura / 2 * cosseno - deslocamento * seno,
+                        this.pagina.getHeight() / 2 - largura / 2 * seno + deslocamento * cosseno));
+                fluxo.showText(texto);
+                fluxo.endText();
+            }
         }
     }
 }
