@@ -3,7 +3,6 @@ package com.fincatto.documentofiscal.cte400.classes.nota;
 import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.cte.CTeConfig;
 import com.fincatto.documentofiscal.cte400.classes.CTCodigoSituacaoTributariaICMS;
-import com.fincatto.documentofiscal.cte400.classes.CTeCodigoSituacaoTributariaICMS;
 import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Namespace;
@@ -21,7 +20,7 @@ public class CTeNotaInfoInformacoesRelativasImpostosICMS00 extends DFBase {
     private static final long serialVersionUID = 697998987953556318L;
 
     @Element(name = "CST")
-    private CTeCodigoSituacaoTributariaICMS codigoSituacaoTributaria;
+    private CTCodigoSituacaoTributariaICMS codigoSituacaoTributaria;
     
     @Element(name = "vBC")
     private String baseCalculoICMS;
@@ -32,7 +31,7 @@ public class CTeNotaInfoInformacoesRelativasImpostosICMS00 extends DFBase {
     @Element(name = "vICMS")
     private String valorICMS;
 
-    public CTeCodigoSituacaoTributariaICMS getCodigoSituacaoTributaria() {
+    public CTCodigoSituacaoTributariaICMS getCodigoSituacaoTributaria() {
         return this.codigoSituacaoTributaria;
     }
 
@@ -40,7 +39,7 @@ public class CTeNotaInfoInformacoesRelativasImpostosICMS00 extends DFBase {
      * classificação Tributária do Serviço<br>
      * 00 - tributação normal ICMS
      */
-    public void setCodigoSituacaoTributaria(final CTeCodigoSituacaoTributariaICMS codigoSituacaoTributaria) {
+    public void setCodigoSituacaoTributaria(final CTCodigoSituacaoTributariaICMS codigoSituacaoTributaria) {
         this.codigoSituacaoTributaria = codigoSituacaoTributaria;
     }
 
