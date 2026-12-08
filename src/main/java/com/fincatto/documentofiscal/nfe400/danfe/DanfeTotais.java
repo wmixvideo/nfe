@@ -9,11 +9,13 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoFatura;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoICMSTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIBSCBSTot;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoIdentificacao;
+import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoLocal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoParcela;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTotal;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTransportador;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoTransporte;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoVolume;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -22,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.ESQUERDA;
-import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL;
 
 /**
  * Destinatario, fatura, totais (produtos, ICMS/IPI, IBS/CBS/IS), ISSQN e transporte.
@@ -31,8 +32,20 @@ import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL
  */
 final class DanfeTotais {
 
-    // alturas, larguras e alinhamentos do modelo retrato da NT 2026.010
-    private static final float ALTURA_QUADRO = 17.5f;
+    // rotulos repetidos nos quadros de destinatario, locais de retirada/entrega e transportador
+    private static final String ROTULO_CNPJ_CPF = "CNPJ / CPF";
+    private static final String ROTULO_ENDERECO = "ENDERE\u00c7O";
+    private static final String ROTULO_MUNICIPIO = "MUNIC\u00cdPIO";
+    private static final String ROTULO_INSCRICAO_ESTADUAL = "INSCRI\u00c7\u00c3O ESTADUAL";
+    private static final String ROTULO_UF = "UF";
+    private static final String ROTULO_NOME_RAZAO_SOCIAL = "NOME / RAZ\u00c3O SOCIAL";
+    private static final String ROTULO_BAIRRO_DISTRITO = "BAIRRO / DISTRITO";
+    private static final String ROTULO_CEP = "CEP";
+    private static final String ROTULO_FONE_FAX = "FONE / FAX";
+    private static final String TITULO_LOCAL_DE_RETIRADA = "INFORMA\u00c7\u00d5ES DO LOCAL DE RETIRADA";
+    private static final String TITULO_LOCAL_DE_ENTREGA = "INFORMA\u00c7\u00d5ES DO LOCAL DE ENTREGA";
+
+    // larguras proporcionais e alinhamentos dos modelos da NT 2026.010; as alturas vem do DanfeLeiaute
     /** Inicio de cada grupo da fatura (e o fim do ultimo). */
     private static final float[] GRUPOS_FATURA = {0f, 0.315f, 0.657f, 1f};
     /** Larguras dos cinco quadros das primeiras linhas de "Total dos produtos" e "Total do ICMS/IPI". */
@@ -84,6 +97,8 @@ final class DanfeTotais {
      */
     static void desenhar(final DanfeCanvas canvas, final NFNotaInfo info) {
         destinatario(canvas, info);
+        local(canvas, TITULO_LOCAL_DE_RETIRADA, info.getRetirada());
+        local(canvas, TITULO_LOCAL_DE_ENTREGA, info.getEntrega());
         fatura(canvas, info.getCobranca());
         totalProdutos(canvas, info.getTotal());
         totalIcms(canvas, info.getTotal() == null ? null : info.getTotal().getIcmsTotal());
@@ -96,8 +111,8 @@ final class DanfeTotais {
      * Desenha o titulo do bloco depois do espaco entre blocos, abrindo nova pagina se nao couber o titulo e uma linha.
      */
     private static void titulo(final DanfeCanvas canvas, final String texto) {
-        canvas.garantir(DanfeCanvas.ESPACO_ENTRE_BLOCOS + DanfeCanvas.ALTURA_TITULO + ALTURA_QUADRO);
-        canvas.avancar(DanfeCanvas.ESPACO_ENTRE_BLOCOS);
+        canvas.garantir(canvas.leiaute().espacoEntreBlocos + DanfeCanvas.ALTURA_TITULO + canvas.leiaute().alturaQuadro);
+        canvas.avancar(canvas.leiaute().espacoEntreBlocos);
         canvas.titulo(texto);
         canvas.avancar(DanfeCanvas.ALTURA_TITULO);
     }
@@ -106,18 +121,18 @@ final class DanfeTotais {
      * Desenha uma linha de quadros com larguras proporcionais aos pesos.
      */
     private static void linha(final DanfeCanvas canvas, final float[] pesos, final Campo... campos) {
-        canvas.garantir(ALTURA_QUADRO);
+        canvas.garantir(canvas.leiaute().alturaQuadro);
         float soma = 0;
         for (final float peso : pesos) {
             soma += peso;
         }
         float x = 0;
         for (int i = 0; i < campos.length; i++) {
-            final float largura = LARGURA_UTIL * pesos[i] / soma;
-            canvas.caixa(x, largura, ALTURA_QUADRO, campos[i].rotulo, campos[i].valor, ESQUERDA);
+            final float largura = canvas.larguraUtil() * pesos[i] / soma;
+            canvas.caixa(x, largura, canvas.leiaute().alturaQuadro, campos[i].rotulo, campos[i].valor, ESQUERDA);
             x += largura;
         }
-        canvas.avancar(ALTURA_QUADRO);
+        canvas.avancar(canvas.leiaute().alturaQuadro);
     }
 
     /**
@@ -150,20 +165,42 @@ final class DanfeTotais {
         final NFEndereco endereco = destinatario == null ? null : destinatario.getEndereco();
         titulo(canvas, "DESTINAT\u00c1RIO / REMETENTE");
         linha(canvas, new float[]{56, 25.5f, 18.5f},
-                texto("NOME / RAZ\u00c3O SOCIAL", destinatario == null ? "" : destinatario.getRazaoSocial()),
-                texto("CNPJ / CPF", destinatario == null ? "" : DanfeFormatador.cnpjOuCpf(destinatario.getCpfj())),
+                texto(ROTULO_NOME_RAZAO_SOCIAL, destinatario == null ? "" : destinatario.getRazaoSocial()),
+                texto(ROTULO_CNPJ_CPF, destinatario == null ? "" : DanfeFormatador.cnpjOuCpf(destinatario.getCpfj())),
                 texto("DATA DE EMISS\u00c3O", identificacao == null ? "" : DanfeFormatador.data(identificacao.getDataHoraEmissao())));
         linha(canvas, new float[]{46, 24, 11.5f, 18.5f},
-                texto("ENDERE\u00c7O", endereco == null ? "" : junta(endereco.getLogradouro(), endereco.getNumero(), endereco.getComplemento())),
-                texto("BAIRRO / DISTRITO", endereco == null ? "" : endereco.getBairro()),
-                texto("CEP", endereco == null ? "" : DanfeFormatador.cep(endereco.getCep())),
+                texto(ROTULO_ENDERECO, endereco == null ? "" : junta(endereco.getLogradouro(), endereco.getNumero(), endereco.getComplemento())),
+                texto(ROTULO_BAIRRO_DISTRITO, endereco == null ? "" : endereco.getBairro()),
+                texto(ROTULO_CEP, endereco == null ? "" : DanfeFormatador.cep(endereco.getCep())),
                 texto("DATA DE ENTRADA / SA\u00cdDA", identificacao == null ? "" : DanfeFormatador.data(identificacao.getDataHoraSaidaOuEntrada())));
         linha(canvas, new float[]{30, 18, 8, 25.5f, 18.5f},
-                texto("MUNIC\u00cdPIO", endereco == null ? "" : endereco.getDescricaoMunicipio()),
-                texto("FONE / FAX", endereco == null ? "" : DanfeFormatador.telefone(endereco.getTelefone())),
-                texto("UF", endereco == null ? "" : endereco.getUf()),
-                texto("INSCRI\u00c7\u00c3O ESTADUAL", destinatario == null ? "" : destinatario.getInscricaoEstadual()),
+                texto(ROTULO_MUNICIPIO, endereco == null ? "" : endereco.getDescricaoMunicipio()),
+                texto(ROTULO_FONE_FAX, endereco == null ? "" : DanfeFormatador.telefone(endereco.getTelefone())),
+                texto(ROTULO_UF, endereco == null ? "" : endereco.getUf()),
+                texto(ROTULO_INSCRICAO_ESTADUAL, destinatario == null ? "" : destinatario.getInscricaoEstadual()),
                 texto("HORA DE SA\u00cdDA", identificacao == null ? "" : DanfeFormatador.hora(identificacao.getDataHoraSaidaOuEntrada())));
+    }
+
+    /**
+     * Desenha o quadro do local de retirada ou de entrega (NT 2018.005, itens 5.2 e 5.3), somente se o grupo existir no XML.
+     */
+    private static void local(final DanfeCanvas canvas, final String titulo, final NFNotaInfoLocal local) {
+        if (local == null) {
+            return;
+        }
+        titulo(canvas, titulo);
+        linha(canvas, new float[]{56, 25.5f, 18.5f},
+                texto(ROTULO_NOME_RAZAO_SOCIAL, local.getNome()),
+                texto(ROTULO_CNPJ_CPF, DanfeFormatador.cnpjOuCpf(StringUtils.defaultIfBlank(local.getCnpj(), local.getCpf()))),
+                texto(ROTULO_INSCRICAO_ESTADUAL, local.getInscricaoEstadual()));
+        linha(canvas, new float[]{46, 35.5f, 18.5f},
+                texto(ROTULO_ENDERECO, junta(local.getLogradouro(), local.getNumero(), local.getComplemento())),
+                texto(ROTULO_BAIRRO_DISTRITO, local.getBairro()),
+                texto(ROTULO_CEP, DanfeFormatador.cep(local.getCep())));
+        linha(canvas, new float[]{56, 8, 36},
+                texto(ROTULO_MUNICIPIO, local.getNomeMunicipio()),
+                texto(ROTULO_UF, local.getUf()),
+                texto(ROTULO_FONE_FAX, DanfeFormatador.telefone(local.getTelefone())));
     }
 
     /**
@@ -200,17 +237,17 @@ final class DanfeTotais {
         }
         final List<NFNotaInfoParcela> parcelas = cobranca.getParcelas();
         for (int i = 0; i < parcelas.size(); i += 3) {
-            canvas.garantir(ALTURA_QUADRO);
+            canvas.garantir(canvas.leiaute().alturaQuadro);
             for (int j = 0; j < 3 && i + j < parcelas.size(); j++) {
                 final NFNotaInfoParcela parcela = parcelas.get(i + j);
-                final float x = LARGURA_UTIL * GRUPOS_FATURA[j];
-                final float grupo = LARGURA_UTIL * (GRUPOS_FATURA[j + 1] - GRUPOS_FATURA[j]);
-                canvas.caixa(x, grupo * 0.42f, ALTURA_QUADRO, "FATURA/DUPLICATA", parcela.getNumeroParcela(), ESQUERDA);
-                canvas.caixa(x + grupo * 0.42f, grupo * 0.31f, ALTURA_QUADRO, "VENCIMENTO",
+                final float x = canvas.larguraUtil() * GRUPOS_FATURA[j];
+                final float grupo = canvas.larguraUtil() * (GRUPOS_FATURA[j + 1] - GRUPOS_FATURA[j]);
+                canvas.caixa(x, grupo * 0.42f, canvas.leiaute().alturaQuadro, "FATURA/DUPLICATA", parcela.getNumeroParcela(), ESQUERDA);
+                canvas.caixa(x + grupo * 0.42f, grupo * 0.31f, canvas.leiaute().alturaQuadro, "VENCIMENTO",
                         parcela.getDataVencimento() == null ? "" : VENCIMENTO.format(parcela.getDataVencimento()), ESQUERDA);
-                canvas.caixa(x + grupo * 0.73f, grupo * 0.27f, ALTURA_QUADRO, "VALOR", DanfeFormatador.valor(parcela.getValorParcela()), ESQUERDA);
+                canvas.caixa(x + grupo * 0.73f, grupo * 0.27f, canvas.leiaute().alturaQuadro, "VALOR", DanfeFormatador.valor(parcela.getValorParcela()), ESQUERDA);
             }
-            canvas.avancar(ALTURA_QUADRO);
+            canvas.avancar(canvas.leiaute().alturaQuadro);
         }
     }
 
@@ -307,13 +344,13 @@ final class DanfeTotais {
                 texto("FRETE POR CONTA", frete(transporte.getModalidadeFrete())),
                 texto("C\u00d3DIGO ANTT", transporte.getVeiculo() == null ? "" : transporte.getVeiculo().getRegistroNacionalTransportadorCarga()),
                 texto("PLACA DO VE\u00cdCULO", transporte.getVeiculo() == null ? "" : transporte.getVeiculo().getPlacaVeiculo()),
-                texto("UF", transporte.getVeiculo() == null ? "" : transporte.getVeiculo().getUf()),
-                texto("CNPJ / CPF", transportador == null ? "" : DanfeFormatador.cnpjOuCpf(transportador.getCnpj() != null ? transportador.getCnpj() : transportador.getCpf())));
+                texto(ROTULO_UF, transporte.getVeiculo() == null ? "" : transporte.getVeiculo().getUf()),
+                texto(ROTULO_CNPJ_CPF, transportador == null ? "" : DanfeFormatador.cnpjOuCpf(transportador.getCnpj() != null ? transportador.getCnpj() : transportador.getCpf())));
         linha(canvas, new float[]{40, 24, 8, 28},
-                texto("ENDERE\u00c7O", transportador == null ? "" : transportador.getEnderecoComplemento()),
-                texto("MUNIC\u00cdPIO", transportador == null ? "" : transportador.getNomeMunicipio()),
-                texto("UF", transportador == null ? "" : transportador.getUf()),
-                texto("INSCRI\u00c7\u00c3O ESTADUAL", transportador == null ? "" : transportador.getInscricaoEstadual()));
+                texto(ROTULO_ENDERECO, transportador == null ? "" : transportador.getEnderecoComplemento()),
+                texto(ROTULO_MUNICIPIO, transportador == null ? "" : transportador.getNomeMunicipio()),
+                texto(ROTULO_UF, transportador == null ? "" : transportador.getUf()),
+                texto(ROTULO_INSCRICAO_ESTADUAL, transportador == null ? "" : transportador.getInscricaoEstadual()));
         volumes(canvas, transporte.getVolumes());
     }
 

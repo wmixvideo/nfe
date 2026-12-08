@@ -76,7 +76,7 @@ class NFGeraDanfeCompletoTest {
      * XML so com os grupos e campos obrigatorios do leiaute: ide, emit, um det, total, transp, pag e o protocolo.
      * Nada de destinatario, cobranca, ISSQN, volumes ou informacoes adicionais.
      */
-    private static String xmlBasico() {
+    static String xmlBasico() {
         return "<nfeProc versao=\"4.00\" xmlns=\"http://www.portalfiscal.inf.br/nfe\">"
                 + "<NFe><infNFe Id=\"NFe" + CHAVE + "\" versao=\"4.00\">"
                 + "<ide><cUF>41</cUF><cNF>87654321</cNF><natOp>Venda de mercadoria</natOp><mod>55</mod><serie>1</serie><nNF>123456</nNF>"
@@ -187,5 +187,27 @@ class NFGeraDanfeCompletoTest {
         try (final PDDocument documento = Loader.loadPDF(gerador.gerar(nota, logotipo()))) {
             Assertions.assertTrue(documento.getNumberOfPages() >= 1);
         }
+    }
+
+    /** Posicoes do leiaute retrato: uma mudanca nelas deve ser intencional, e nao efeito colateral de mexer na paisagem. */
+    @Test
+    void deveManterAsPosicoesDoRetrato() throws Exception {
+        final java.util.Map<String, String> posicoes = new java.util.LinkedHashMap<>();
+        try (final PDDocument documento = Loader.loadPDF(gerador.gerar(xmlBasico(), null))) {
+            new PDFTextStripper() {
+                @Override
+                protected void writeString(final String texto, final List<org.apache.pdfbox.text.TextPosition> letras) {
+                    final org.apache.pdfbox.text.TextPosition letra = letras.get(0);
+                    posicoes.putIfAbsent(texto, Math.round(letra.getXDirAdj()) + "," + Math.round(letra.getYDirAdj()));
+                }
+            }.getText(documento);
+        }
+        final StringBuilder obtidas = new StringBuilder();
+        for (final String rotulo : new String[]{"CHAVE DE ACESSO", "NATUREZA DA OPERAÇÃO", "DESTINATÁRIO / REMETENTE", "TOTAL DO ICMS / IPI",
+                "DADOS DOS PRODUTOS / SERVIÇOS", "001 - Produto Exemplo", "DADOS ADICIONAIS"}) {
+            obtidas.append(rotulo).append('=').append(posicoes.get(rotulo)).append(';');
+        }
+        Assertions.assertEquals("CHAVE DE ACESSO=322,107;NATUREZA DA OPERAÇÃO=25,148;DESTINATÁRIO / REMETENTE=25,218;TOTAL DO ICMS / IPI=25,333;"
+                + "DADOS DOS PRODUTOS / SERVIÇOS=25,461;001 - Produto Exemplo=24,484;DADOS ADICIONAIS=25,515;", obtidas.toString());
     }
 }

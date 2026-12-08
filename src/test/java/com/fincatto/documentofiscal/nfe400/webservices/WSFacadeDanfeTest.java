@@ -13,6 +13,7 @@ import com.fincatto.documentofiscal.nfe400.NFeConfigFake;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaProcessada;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeCreditos;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeFixtures;
+import com.fincatto.documentofiscal.nfe400.danfe.DanfeOrientacao;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceFixtures;
 import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
@@ -36,6 +37,32 @@ class WSFacadeDanfeTest {
             final ByteArrayOutputStream logo = new ByteArrayOutputStream();
             ImageIO.write(new BufferedImage(4, 2, BufferedImage.TYPE_INT_RGB), "png", logo);
             Assertions.assertTrue(ehPdf(facade.geraDanfe(xml, logo.toByteArray())));
+        }
+    }
+
+    @Test
+    void deveGerarDanfeEmPaisagemQuandoInformado() throws Exception {
+        try (final WSFacade facade = new WSFacade(new NFeConfigFake())) {
+            final NFNotaProcessada nota = DanfeFixtures.notaProcessada();
+            final String xml = nota.toString();
+            final String chave = nota.getNota().getInfo().getChaveAcesso();
+            final String evento = "<procEventoNFe versao=\"1.00\" xmlns=\"http://www.portalfiscal.inf.br/nfe\">"
+                    + "<evento versao=\"1.00\"><infEvento Id=\"ID110111" + chave + "01\"><cOrgao>42</cOrgao><tpAmb>2</tpAmb>"
+                    + "<CNPJ>12345678901234</CNPJ><chNFe>" + chave + "</chNFe><dhEvento>2026-12-03T10:10:10-03:00</dhEvento>"
+                    + "<tpEvento>110111</tpEvento><nSeqEvento>1</nSeqEvento><verEvento>1.00</verEvento>"
+                    + "<detEvento versao=\"1.00\"><descEvento>Cancelamento</descEvento><nProt>123456789012345</nProt>"
+                    + "<xJust>Justificativa de teste do cancelamento</xJust></detEvento></infEvento></evento>"
+                    + "<retEvento versao=\"1.00\"><infEvento><tpAmb>2</tpAmb><verAplic>TESTE</verAplic><cOrgao>42</cOrgao>"
+                    + "<cStat>135</cStat><xMotivo>Evento registrado</xMotivo><chNFe>" + chave + "</chNFe>"
+                    + "<dhRegEvento>2026-12-03T10:11:00-03:00</dhRegEvento></infEvento></retEvento></procEventoNFe>";
+            for (final byte[] pdf : new byte[][]{
+                    facade.geraDanfe(xml, null, null, DanfeOrientacao.PAISAGEM),
+                    facade.geraDanfe(nota, null, null, DanfeOrientacao.PAISAGEM),
+                    facade.geraDanfeCancelada(xml, evento, null, null, DanfeOrientacao.PAISAGEM)}) {
+                try (final org.apache.pdfbox.pdmodel.PDDocument documento = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+                    Assertions.assertEquals(org.apache.pdfbox.pdmodel.common.PDRectangle.A4.getHeight(), documento.getPage(0).getMediaBox().getWidth(), 0.01f);
+                }
+            }
         }
     }
 

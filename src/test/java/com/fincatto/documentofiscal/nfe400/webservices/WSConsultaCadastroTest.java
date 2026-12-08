@@ -32,4 +32,9 @@ public class WSConsultaCadastroTest {
         Assertions.assertTrue(envelope.contains("<nfeDadosMsg xmlns=\"http://www.portalfiscal.inf.br/nfe/wsdl/CadConsultaCadastro4\">" + XML_CONSULTA + "</nfeDadosMsg>"));
         Assertions.assertFalse(envelope.contains("<consultaCadastro"));
     }
+
+    @Test
+    public void deveUsarActionConsultaCadastroSemNumero() {
+        Assertions.assertEquals("http://www.portalfiscal.inf.br/nfe/wsdl/CadConsultaCadastro4/consultaCadastro", WSConsultaCadastro.SOAP_ACTION);
+    }
 }

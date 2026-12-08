@@ -23,6 +23,7 @@ import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaobens.NFDetG
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocomb.NFDetGrupoConsumoCombustivel;
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocredito.NFDetGrupoCreditoPresumido;
 import com.fincatto.documentofiscal.nfe400.classes.evento.cartacorrecao.NFProtocoloEventoCartaCorrecao;
+import com.fincatto.documentofiscal.nfe400.classes.evento.conciliacaofinanceira.NFDetPagEconf;
 import com.fincatto.documentofiscal.nfe400.classes.evento.consumopessoal.NFDetGrupoConsumo;
 import com.fincatto.documentofiscal.nfe400.classes.evento.epec.NFEnviaEventoEpecRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.evento.imobilizacao.NFDetGrupoImobilizacao;
@@ -43,10 +44,11 @@ import com.fincatto.documentofiscal.nfe400.classes.nota.consulta.NFNotaConsultaR
 import com.fincatto.documentofiscal.nfe400.classes.nota.downloadxml.NFCeDownloadXMLRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.nota.listagemchaves.NFCeListagemChavesRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.statusservico.consulta.NFStatusServicoConsultaRetorno;
-import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfe;
-import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
-import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
 import com.fincatto.documentofiscal.nfe400.danfe.DanfeCreditos;
+import com.fincatto.documentofiscal.nfe400.danfe.DanfeNfceAnexo;
+import com.fincatto.documentofiscal.nfe400.danfe.DanfeOrientacao;
+import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfe;
+import com.fincatto.documentofiscal.nfe400.danfe.NFGeraDanfeNfce;
 import com.fincatto.documentofiscal.utils.DFHttpClient;
 import com.fincatto.documentofiscal.utils.DFSoapFaultException;
 import com.fincatto.documentofiscal.utils.DFSocketFactory;
@@ -83,6 +85,8 @@ public class WSFacade implements Closeable {
     private volatile WSAceiteDebitoApuracao wsAceiteDebitoAPuracao;
     private volatile WSCancelametoEvento wsCancelametoEvento;
     private volatile WSInfoEfetPagIntegral wsInfoEfetPagIntegral;
+    private volatile WSEconf wsEconf;
+    private volatile WSCancelamentoEconf wsCancelamentoEconf;
     private volatile WSSolicitacaoApropriacaoCreditoPresumido wsSolicitacaoApropriacaoCreditoPresumido;
     private volatile WSSolicitacaoApropriacaoCreditoCombustivel wsSolicitacaoApropriacaoCreditoCombustivel;
     private volatile WSRouboTransporteAdquirente wsRouboTransporteAdquirente;
@@ -108,7 +112,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF, sem logotipo.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF, sem logotipo.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @return bytes do PDF
@@ -119,7 +123,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -131,7 +135,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF, com rodape personalizado em todas as paginas.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF, com rodape personalizado em todas as paginas.
      *
      * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -144,7 +148,21 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada, sem logotipo.
+     * Gera o DANFE (NF-e modelo 55, A4) em PDF na orientacao informada, qualquer que seja o tpImp do XML.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp do XML
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML for invalido ou nao tiver o protocolo de autorizacao
+     */
+    public byte[] geraDanfe(final String xmlNfe, final byte[] logoImage, final DanfeCreditos creditos, final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerar(xmlNfe, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada, sem logotipo.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @return bytes do PDF
@@ -155,7 +173,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -167,7 +185,7 @@ public class WSFacade implements Closeable {
     }
 
     /**
-     * Gera o DANFE (NF-e modelo 55, A4 retrato) em PDF a partir da nota processada, com rodape personalizado em todas as paginas.
+     * Gera o DANFE (NF-e modelo 55, A4, na orientacao do tpImp) em PDF a partir da nota processada, com rodape personalizado em todas as paginas.
      *
      * @param nota nota processada (NF-e com o protocolo de autorizacao)
      * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
@@ -177,6 +195,50 @@ public class WSFacade implements Closeable {
      */
     public byte[] geraDanfe(final NFNotaProcessada nota, final byte[] logoImage, final DanfeCreditos creditos) {
         return new NFGeraDanfe().gerar(nota, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE (NF-e modelo 55, A4) em PDF a partir da nota processada, na orientacao informada.
+     *
+     * @param nota nota processada (NF-e com o protocolo de autorizacao)
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp da nota
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se a nota for nula, estiver incompleta ou sem o protocolo de autorizacao
+     */
+    public byte[] geraDanfe(final NFNotaProcessada nota, final byte[] logoImage, final DanfeCreditos creditos, final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerar(nota, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE de uma NF-e cancelada (modelo 55), com a marca d'agua "CANCELADA" em todas as paginas.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento dessa NF-e
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NF-e for invalido ou o evento nao comprovar o cancelamento dessa NF-e
+     */
+    public byte[] geraDanfeCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos) {
+        return new NFGeraDanfe().gerarCancelada(xmlNfe, xmlEventoCancelamento, logoImage, creditos);
+    }
+
+    /**
+     * Gera o DANFE de uma NF-e cancelada (modelo 55) na orientacao informada, com a marca d'agua "CANCELADA" em todas as paginas.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento dessa NF-e
+     * @param logoImage imagem do logotipo do emitente (PNG, JPEG etc.); se nula ou invalida o espaco fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @param orientacao retrato ou paisagem; se nula, segue o tpImp do XML
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NF-e for invalido ou o evento nao comprovar o cancelamento dessa NF-e
+     */
+    public byte[] geraDanfeCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos,
+                                     final DanfeOrientacao orientacao) {
+        return new NFGeraDanfe(orientacao).gerarCancelada(xmlNfe, xmlEventoCancelamento, logoImage, creditos);
     }
 
     /**
@@ -281,6 +343,34 @@ public class WSFacade implements Closeable {
      */
     public byte[] geraDanfeNfce(final NFNotaProcessada nota, final DanfeCreditos creditos, final List<DanfeNfceAnexo> anexos, final Float margemEsquerdaMm, final Float margemDireitaMm) {
         return new NFGeraDanfeNfce(margemEsquerdaMm, margemDireitaMm).gerar(nota, creditos, anexos);
+    }
+
+    /**
+     * Gera o cupom de uma NFC-e cancelada em PDF, com as margens laterais padrao.
+     *
+     * @param xmlNfe XML do nfeProc (NFC-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento (110111) ou do cancelamento por substituicao (110112)
+     * @param creditos creditos (textos do rodape); se nulo, o cupom sai sem rodape personalizado
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NFC-e for invalido ou o evento nao comprovar o cancelamento dela
+     */
+    public byte[] geraDanfeNfceCancelada(final String xmlNfe, final String xmlEventoCancelamento, final DanfeCreditos creditos) {
+        return new NFGeraDanfeNfce().gerarCancelada(xmlNfe, xmlEventoCancelamento, creditos);
+    }
+
+    /**
+     * Gera o cupom de uma NFC-e cancelada em PDF, com margens laterais personalizadas.
+     *
+     * @param xmlNfe XML do nfeProc (NFC-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento (110111) ou do cancelamento por substituicao (110112)
+     * @param creditos creditos (textos do rodape); se nulo, o cupom sai sem rodape personalizado
+     * @param margemEsquerdaMm margem da esquerda, em milimetros; veja {@link NFGeraDanfeNfce#NFGeraDanfeNfce(Float, Float)}
+     * @param margemDireitaMm margem da direita, em milimetros; veja {@link NFGeraDanfeNfce#NFGeraDanfeNfce(Float, Float)}
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NFC-e for invalido ou o evento nao comprovar o cancelamento dela
+     */
+    public byte[] geraDanfeNfceCancelada(final String xmlNfe, final String xmlEventoCancelamento, final DanfeCreditos creditos, final Float margemEsquerdaMm, final Float margemDireitaMm) {
+        return new NFGeraDanfeNfce(margemEsquerdaMm, margemDireitaMm).gerarCancelada(xmlNfe, xmlEventoCancelamento, creditos);
     }
 
     /**
@@ -772,6 +862,40 @@ public class WSFacade implements Closeable {
         return this.wsInfoEfetPagIntegral
                 .adicionarDadosEvento(chaveAcesso, ufEmitenteEvento, numeroSequencialEvento)
                 .gerarEnviarEvento();
+    }
+
+    /**
+     * Gera XML e faz envio do evento de conciliação financeira (ECONF), que informa à SEFAZ os pagamentos
+     * relacionados a uma NF-e. Suportado apenas para a NF-e (modelo 55).
+     *
+     * @param chaveAcesso chave de acesso da NF-e
+     * @param numeroSequencialEvento número sequencial do evento (1 a 99)
+     * @param pagamentos pagamentos a informar (1 a 100)
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaEconf(final String chaveAcesso, final int numeroSequencialEvento, final List<NFDetPagEconf> pagamentos) throws Exception {
+        if (this.wsEconf == null) {
+            this.wsEconf = new WSEconf(this.config, this.httpClient);
+        }
+        return this.wsEconf.enviaEvento(chaveAcesso, numeroSequencialEvento, pagamentos);
+    }
+
+    /**
+     * Gera XML e faz envio do cancelamento do evento de conciliação financeira (ECONF).
+     * Suportado apenas para a NF-e (modelo 55).
+     *
+     * @param chaveAcesso chave de acesso da NF-e
+     * @param numeroSequencialEvento número sequencial do evento (1 a 99)
+     * @param protocoloEconf número do protocolo de autorização do ECONF a cancelar (15 dígitos)
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaCancelamentoEconf(final String chaveAcesso, final int numeroSequencialEvento, final String protocoloEconf) throws Exception {
+        if (this.wsCancelamentoEconf == null) {
+            this.wsCancelamentoEconf = new WSCancelamentoEconf(this.config, this.httpClient);
+        }
+        return this.wsCancelamentoEconf.enviaEvento(chaveAcesso, numeroSequencialEvento, protocoloEconf);
     }
 
     /**
