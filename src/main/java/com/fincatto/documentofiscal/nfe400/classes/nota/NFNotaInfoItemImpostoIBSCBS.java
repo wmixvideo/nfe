@@ -59,7 +59,7 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
      * UB116 - Estorno de crédito
      */
     @Element(name = "gEstornoCred", required = false)
-    private NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito;
+    private NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito grupoEstornoCredito;
 
     // xs:choice: gCredPresOper e gCredPresIBSZFM são mutuamente exclusivos; informe apenas um.
     /**
@@ -143,8 +143,11 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
         return grupoEstornoCredito;
     }
 
+    /**
+     * Para informar o dPerda, passe um {@link NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito}; outra instância tem os valores copiados para ele.
+     */
     public void setGrupoEstornoCredito(NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito) {
-        this.grupoEstornoCredito = grupoEstornoCredito;
+        this.grupoEstornoCredito = NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito.de(grupoEstornoCredito);
     }
 
     public NFNotaInfoItemImpostoIBSCBSTribSN getGrupoTributacaoSimplesNacional() {

@@ -1,6 +1,7 @@
 package com.fincatto.documentofiscal.nfe400.classes.nota;
 
 import com.fincatto.documentofiscal.DFBase;
+import com.fincatto.documentofiscal.nfe400.classes.NFCodigoOperacaoContranota;
 import com.fincatto.documentofiscal.nfe400.classes.NFEndereco;
 import com.fincatto.documentofiscal.nfe400.classes.NFRegimeTributario;
 import com.fincatto.documentofiscal.nfe400.classes.NFTipoRegimeIBSCBS;
@@ -49,6 +50,12 @@ public class NFNotaInfoEmitente extends DFBase {
 
     @Element(name = "ISUFEmit", required = false)
     private String inscricaoSuframa;
+
+    @Element(name = "gIdentificacaoAdicional", required = false)
+    private NFNotaInfoIdentificacaoAdicional identificacaoAdicional;
+
+    @Element(name = "gContranotaPR", required = false)
+    private GrupoContranotaProdutorRural grupoContranotaProdutorRural;
 
     public void setCnpj(final String cnpj) {
         if (this.cpf != null && cnpj != null) {
@@ -187,5 +194,40 @@ public class NFNotaInfoEmitente extends DFBase {
     public void setInscricaoSuframa(final String inscricaoSuframa) {
         DFStringValidador.tamanho8a9N(inscricaoSuframa, "Inscricao Suframa Emitente");
         this.inscricaoSuframa = inscricaoSuframa;
+    }
+
+    public NFNotaInfoIdentificacaoAdicional getIdentificacaoAdicional() {
+        return this.identificacaoAdicional;
+    }
+
+    public void setIdentificacaoAdicional(final NFNotaInfoIdentificacaoAdicional identificacaoAdicional) {
+        this.identificacaoAdicional = identificacaoAdicional;
+    }
+
+    public GrupoContranotaProdutorRural getGrupoContranotaProdutorRural() {
+        return this.grupoContranotaProdutorRural;
+    }
+
+    public void setGrupoContranotaProdutorRural(final GrupoContranotaProdutorRural grupoContranotaProdutorRural) {
+        this.grupoContranotaProdutorRural = grupoContranotaProdutorRural;
+    }
+
+    /**
+     * gContranotaPR - Grupo de informações de Contranota de Produtor Rural
+     */
+    public static class GrupoContranotaProdutorRural extends DFBase {
+
+        private static final long serialVersionUID = -1583962870245517093L;
+
+        @Element(name = "cIndOpCN")
+        private NFCodigoOperacaoContranota codigoOperacao;
+
+        public NFCodigoOperacaoContranota getCodigoOperacao() {
+            return this.codigoOperacao;
+        }
+
+        public void setCodigoOperacao(final NFCodigoOperacaoContranota codigoOperacao) {
+            this.codigoOperacao = codigoOperacao;
+        }
     }
 }

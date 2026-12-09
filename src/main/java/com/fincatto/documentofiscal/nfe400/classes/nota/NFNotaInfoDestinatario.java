@@ -43,6 +43,12 @@ public class NFNotaInfoDestinatario extends DFBase {
     @Element(name = "email", required = false)
     private String email;
 
+    @Element(name = "cCIBObra", required = false)
+    private String codigoCIBObra;
+
+    @Element(name = "gIdentificacaoAdicional", required = false)
+    private NFNotaInfoIdentificacaoAdicional identificacaoAdicional;
+
     public String getCnpj() {
         return this.cnpj;
     }
@@ -152,5 +158,25 @@ public class NFNotaInfoDestinatario extends DFBase {
 
     public String getEmail() {
         return this.email;
+    }
+
+    public String getCodigoCIBObra() {
+        return this.codigoCIBObra;
+    }
+
+    /**
+     * cCIBObra - Código do CIB-Obras (Cadastro Imobiliário Brasileiro para Obras - Sinter) ou número do CNO
+     */
+    public void setCodigoCIBObra(final String codigoCIBObra) {
+        DFStringValidador.validador(codigoCIBObra, "Codigo CIB-Obras Destinatario", 12, true, false);
+        this.codigoCIBObra = codigoCIBObra;
+    }
+
+    public NFNotaInfoIdentificacaoAdicional getIdentificacaoAdicional() {
+        return this.identificacaoAdicional;
+    }
+
+    public void setIdentificacaoAdicional(final NFNotaInfoIdentificacaoAdicional identificacaoAdicional) {
+        this.identificacaoAdicional = identificacaoAdicional;
     }
 }

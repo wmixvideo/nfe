@@ -16,6 +16,13 @@ public class NFNotaInfoItemImpostoIBSCBSTIBS extends DFBase {
   @Element(required = true)
   private String vBC; // UB16
 
+  /**
+   * gRedBC - Redução da base de cálculo (arts. 406 e 407 da LC 214/25).
+   * Permitido somente com indBemMovelUsado 2 ou 3.
+   */
+  @Element(name = "gRedBC", required = false)
+  private GRedBC gRedBC;
+
   @Element(required = true)
   private GIBSUF gIBSUF; // UB17
 
@@ -88,6 +95,42 @@ public class NFNotaInfoItemImpostoIBSCBSTIBS extends DFBase {
 
   public void setVIBS(BigDecimal vIBS) {
     this.vIBS = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vIBS, "Valor IBS");
+  }
+
+  public GRedBC getGRedBC() {
+    return gRedBC;
+  }
+
+  public void setGRedBC(GRedBC gRedBC) {
+    this.gRedBC = gRedBC;
+  }
+
+  // gRedBC
+  public static class GRedBC extends DFBase {
+
+    private static final long serialVersionUID = 2954308167443129805L;
+
+    @Element(required = false)
+    private String vRedBCIBS;
+
+    @Element(required = false)
+    private String vRedBCCBS;
+
+    public String getVRedBCIBS() {
+      return vRedBCIBS;
+    }
+
+    public void setVRedBCIBS(BigDecimal vRedBCIBS) {
+      this.vRedBCIBS = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vRedBCIBS, "Valor da Redução da base de cálculo do IBS");
+    }
+
+    public String getVRedBCCBS() {
+      return vRedBCCBS;
+    }
+
+    public void setVRedBCCBS(BigDecimal vRedBCCBS) {
+      this.vRedBCCBS = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vRedBCCBS, "Valor da Redução da base de cálculo da CBS");
+    }
   }
 
   // UB17
@@ -222,6 +265,13 @@ public class NFNotaInfoItemImpostoIBSCBSTIBS extends DFBase {
     @Element(required = true)
     private String pCBS; // UB56
 
+    /**
+     * indTransicao408 - Indica que o fornecimento se enquadra no art. 408 da LC 214/25 (tributado pelo PIS e COFINS).
+     * Único valor aceito: "1".
+     */
+    @Element(name = "indTransicao408", required = false)
+    private String indicadorTransicao408;
+
     @Element(required = false)
     private GDif gDif; // UB59
 
@@ -240,6 +290,17 @@ public class NFNotaInfoItemImpostoIBSCBSTIBS extends DFBase {
 
     public void setPCBS(BigDecimal pCBS) {
       this.pCBS = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pCBS, "Alíquota da CBS");
+    }
+
+    public String getIndicadorTransicao408() {
+      return indicadorTransicao408;
+    }
+
+    public void setIndicadorTransicao408(String indicadorTransicao408) {
+      if (indicadorTransicao408 != null && !"1".equals(indicadorTransicao408)) {
+        throw new IllegalStateException(String.format("Indicador de Transicao art. 408 invalido (%s), use 1", indicadorTransicao408));
+      }
+      this.indicadorTransicao408 = indicadorTransicao408;
     }
 
     public GDif getGDif() {
