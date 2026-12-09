@@ -49,7 +49,7 @@ public class NFNotaInfoItemPagamentoAntecipado extends DFBase {
         }
 
         public void setChaveAcesso(final String chaveAcesso) {
-            DFStringValidador.exatamente44N(chaveAcesso, "Chave de Acesso da NF-e de Antecipacao de Pagamento");
+            DFStringValidador.exatamente44(chaveAcesso, "Chave de Acesso da NF-e de Antecipacao de Pagamento");
             this.chaveAcesso = chaveAcesso;
         }
     }

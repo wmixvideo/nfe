@@ -290,6 +290,17 @@ public class NFNotaPL010iXSDTest {
         return estorno;
     }
 
+    @Test
+    public void deveValidarPagamentoAntecipadoComChaveDeCNPJAlfanumericoContraXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        final NFNotaInfoItemPagamentoAntecipado pagamento = new NFNotaInfoItemPagamentoAntecipado();
+        pagamento.setReferencias(Collections.singletonList(new NFNotaInfoItemPagamentoAntecipado.ReferenciaNFe(NFNotaInfoItemPagamentoAntecipadoTest.CHAVE_CNPJ_ALFANUMERICO)));
+        nota.getInfo().getItens().get(0).setPagamentoAntecipado(pagamento);
+        final String xml = nota.toString();
+        Assertions.assertTrue(xml.contains("<gPagAntecipado><gRefNFe><refNFe>" + NFNotaInfoItemPagamentoAntecipadoTest.CHAVE_CNPJ_ALFANUMERICO + "</refNFe></gRefNFe></gPagAntecipado>"), xml);
+        validaApenasAusenciaDeAssinatura(xml);
+    }
+
     private static void validaApenasAusenciaDeAssinatura(final String xml) throws Exception {
         try {
             DFXMLValidador.validaNota400(xml);

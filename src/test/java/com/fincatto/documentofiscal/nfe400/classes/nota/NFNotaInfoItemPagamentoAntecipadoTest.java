@@ -10,10 +10,16 @@ import java.util.List;
 public class NFNotaInfoItemPagamentoAntecipadoTest {
 
     static final String CHAVE = "42150512345678901234550010000000011000000015";
+    static final String CHAVE_CNPJ_ALFANUMERICO = "421505AB345678CD0123550010000000011000000015";
 
     @Test
     public void naoDevePermitirChaveComTamanhoInvalido() {
         Assertions.assertThrows(IllegalStateException.class, () -> new NFNotaInfoItemPagamentoAntecipado.ReferenciaNFe("4215051234567890123455001000000001100000001"));
+    }
+
+    @Test
+    public void deveAceitarChaveComCNPJAlfanumerico() {
+        Assertions.assertEquals(CHAVE_CNPJ_ALFANUMERICO, new NFNotaInfoItemPagamentoAntecipado.ReferenciaNFe(CHAVE_CNPJ_ALFANUMERICO).getChaveAcesso());
     }
 
     @Test
