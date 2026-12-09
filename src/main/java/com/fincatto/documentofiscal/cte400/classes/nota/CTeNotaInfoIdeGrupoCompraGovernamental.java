@@ -15,6 +15,7 @@ import java.util.List;
 
 @Root(name = "gCompraGov")
 public class CTeNotaInfoIdeGrupoCompraGovernamental extends DFBase {
+
     private static final long serialVersionUID = 640403004263622161L;
 
     @Element(required = true, name = "tpEnteGov")
