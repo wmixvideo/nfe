@@ -6,7 +6,6 @@ import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 import org.simpleframework.xml.Element;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 /**
  * UB116 - gEstornoCred -Estorno de crédito &amp;
@@ -28,13 +27,6 @@ public class NFNotaInfoIBSCBSGrupoEstornoCredito extends DFBase {
     @Element(name = "vCBSEstCred", required = true)
     private String valorCbsEstornado;
 
-    /**
-     * dPerda - Data (atual ou retroativa) do perecimento, perda, roubo ou furto (AAAA-MM-DD).
-     * Existe apenas no gEstornoCred do item (UB116); não informar no grupo de totais (W59e).
-     */
-    @Element(name = "dPerda", required = false)
-    private LocalDate dataPerda;
-
     public String getValorIbsEstornado() {
         return valorIbsEstornado;
     }
@@ -55,13 +47,5 @@ public class NFNotaInfoIBSCBSGrupoEstornoCredito extends DFBase {
                 valorCbsEstornado,
                 "Valor do CBS a ser estornado"
         );
-    }
-
-    public LocalDate getDataPerda() {
-        return dataPerda;
-    }
-
-    public void setDataPerda(LocalDate dataPerda) {
-        this.dataPerda = dataPerda;
     }
 }

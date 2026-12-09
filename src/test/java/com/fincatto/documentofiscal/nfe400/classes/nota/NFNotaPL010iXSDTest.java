@@ -115,12 +115,40 @@ public class NFNotaPL010iXSDTest {
 
     @Test
     public void deveGerarDataPerdaNoEstornoDeCreditoApenasQuandoInformada() {
-        final NFNotaInfoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoIBSCBSGrupoEstornoCredito();
+        final NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito();
         estorno.setValorIbsEstornado(new BigDecimal("1"));
         estorno.setValorCbsEstornado(new BigDecimal("2"));
         Assertions.assertFalse(estorno.toString().contains("dPerda"));
         estorno.setDataPerda(LocalDate.of(2026, 11, 30));
-        Assertions.assertEquals("<NFNotaInfoIBSCBSGrupoEstornoCredito><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred><dPerda>2026-11-30</dPerda></NFNotaInfoIBSCBSGrupoEstornoCredito>", estorno.toString());
+        Assertions.assertEquals("<NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred><dPerda>2026-11-30</dPerda></NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito>", estorno.toString());
+    }
+
+    @Test
+    public void deveGerarDataPerdaNoGrupoIBSCBSDoItem() {
+        final NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito();
+        estorno.setValorIbsEstornado(new BigDecimal("1"));
+        estorno.setValorCbsEstornado(new BigDecimal("2"));
+        estorno.setDataPerda(LocalDate.of(2026, 11, 30));
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = new NFNotaInfoItemImpostoIBSCBS();
+        ibsCbs.setCst(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
+        ibsCbs.setcClassTrib("000001");
+        ibsCbs.setGrupoEstornoCredito(estorno);
+        Assertions.assertSame(estorno, ibsCbs.getGrupoEstornoCredito());
+        Assertions.assertTrue(ibsCbs.toString().contains("<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred><dPerda>2026-11-30</dPerda></gEstornoCred>"), ibsCbs.toString());
+    }
+
+    @Test
+    public void deveManterCompatibilidadeDoEstornoDeCreditoSemDataPerdaNoItem() {
+        final NFNotaInfoIBSCBSGrupoEstornoCredito estorno = getEstornoCredito();
+        final NFNotaInfoItemImpostoIBSCBS ibsCbs = new NFNotaInfoItemImpostoIBSCBS();
+        ibsCbs.setCst(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
+        ibsCbs.setcClassTrib("000001");
+        ibsCbs.setGrupoEstornoCredito(estorno);
+        Assertions.assertEquals("1.00", ibsCbs.getGrupoEstornoCredito().getValorIbsEstornado());
+        Assertions.assertEquals("2.00", ibsCbs.getGrupoEstornoCredito().getValorCbsEstornado());
+        Assertions.assertTrue(ibsCbs.toString().contains("<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred></gEstornoCred>"), ibsCbs.toString());
+        ibsCbs.setGrupoEstornoCredito(null);
+        Assertions.assertNull(ibsCbs.getGrupoEstornoCredito());
     }
 
     @Test
@@ -190,7 +218,7 @@ public class NFNotaPL010iXSDTest {
         ibsCbs.setCst(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
         ibsCbs.setcClassTrib("000001");
         ibsCbs.setGIBSCBS(getGrupoIBSCBS());
-        final NFNotaInfoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoIBSCBSGrupoEstornoCredito();
+        final NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito();
         estorno.setValorIbsEstornado(new BigDecimal("1"));
         estorno.setValorCbsEstornado(new BigDecimal("2"));
         estorno.setDataPerda(LocalDate.of(2026, 11, 30));
