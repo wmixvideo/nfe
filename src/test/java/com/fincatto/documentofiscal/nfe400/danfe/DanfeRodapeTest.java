@@ -95,4 +95,21 @@ class DanfeRodapeTest {
         nota.getInfo().setInformacoesAdicionais(null);
         Assertions.assertTrue(desenhar(nota, 0).texto.contains("DADOS ADICIONAIS"));
     }
+
+    @Test
+    void deveContinuarEmNovaPaginaEmPaisagemSemPerderTexto() throws Exception {
+        final String longo = "INICIODOTEXTO " + String.join(" ", java.util.Collections.nCopies(1200, "zzz")) + " FIMDOTEXTO";
+        try (final PDDocument documento = new PDDocument()) {
+            final DanfeCanvas canvas = new DanfeCanvas(documento, DanfeLeiaute.PAISAGEM, null);
+            canvas.avancar(canvas.restante() - 80);
+            DanfeRodape.desenhar(canvas, nota(longo, null));
+            canvas.fechar();
+            Assertions.assertEquals(2, documento.getNumberOfPages());
+            final String texto = new PDFTextStripper().getText(documento);
+            Assertions.assertTrue(texto.contains("(CONTINUAÇÃO)"));
+            Assertions.assertTrue(texto.contains("INICIODOTEXTO"));
+            Assertions.assertTrue(texto.contains("FIMDOTEXTO"));
+            Assertions.assertEquals(1200, org.apache.commons.lang3.StringUtils.countMatches(texto, "zzz"));
+        }
+    }
 }

@@ -138,6 +138,9 @@ public class CTeNotaInfoIdentificacao extends DFBase {
     @Element(name = "gPagAntecipado", required = false)
     private GrupoPagamentoAntecipado grupoPagamentoAntecipado;
 
+    @Element(name = "gMultaJuros", required = false)
+    private CTeNotaInfoIdeGrupoMultaJuros grupoMultaJuros;
+
     public DFUnidadeFederativa getCodigoUF() {
         return this.codigoUF;
     }
@@ -616,6 +619,18 @@ public class CTeNotaInfoIdentificacao extends DFBase {
      */
     public void setGPagAntecipado(final GrupoPagamentoAntecipado grupoPagamentoAntecipado) {
         this.grupoPagamentoAntecipado = grupoPagamentoAntecipado;
+    }
+
+    public CTeNotaInfoIdeGrupoMultaJuros getGrupoMultaJuros() {
+        return this.grupoMultaJuros;
+    }
+
+    /**
+     * NT 2026.004 v1.01 - Grupo de informacoes de multa e juros.<br>
+     * Informar quando o CT-e for de multa e juros referente a um CT-e emitido anteriormente.
+     */
+    public void setGrupoMultaJuros(final CTeNotaInfoIdeGrupoMultaJuros grupoMultaJuros) {
+        this.grupoMultaJuros = grupoMultaJuros;
     }
 
     /**
