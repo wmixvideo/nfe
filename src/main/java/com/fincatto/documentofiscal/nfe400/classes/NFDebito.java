@@ -9,7 +9,8 @@ public enum NFDebito {
   TRANSFERENCIA_CREDITO_SUCESSAO("05", "Transfer\u00eancia de cr\u00e9dito na sucess\u00e3o"),
   PAGAMENTO_ANTECIPADO("06", "Pagamento antecipado"),
   PERDA_ESTOQUE("07", "Perda em estoque"),
-  DESENQUADRAMENTO_SN("08", "Desenquadramento do SN");
+  DESENQUADRAMENTO_SN("08", "Desenquadramento do SN"),
+  RETORNO_RECUSA_PARCIAL_ENTREGA_DESTINATARIO("09", "Retorno por recusa parcial na entrega (emitida pelo Destinat\u00e1rio)");
 
   private final String codigo;
   private final String descricao;
