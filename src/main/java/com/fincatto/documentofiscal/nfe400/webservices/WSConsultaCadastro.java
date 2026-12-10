@@ -12,6 +12,7 @@ import com.fincatto.documentofiscal.utils.DFSoapEnvelope;
 import com.fincatto.documentofiscal.utils.DFSoapFaultException;
 
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 class WSConsultaCadastro implements DFLog {
 
@@ -19,6 +20,8 @@ class WSConsultaCadastro implements DFLog {
     private static final String VERSAO_SERVICO = "2.00";
     private static final String NAMESPACE_WSDL = "http://www.portalfiscal.inf.br/nfe/wsdl/CadConsultaCadastro4";
     static final String SOAP_ACTION = WSConsultaCadastro.NAMESPACE_WSDL + "/consultaCadastro";
+    // elemento raiz marcado com xsi:nil="true"
+    private static final Pattern RETORNO_NULO = Pattern.compile("^<[^>?!][^>]*\\s\\w+:nil=\"true\"");
     private final NFeConfig config;
     private final DFHttpClient httpClient;
 
@@ -34,6 +37,11 @@ class WSConsultaCadastro implements DFLog {
 
         final String xmlResultado = this.efetuaConsulta(uf, xmlConsulta);
         this.getLogger().debug(xmlResultado);
+
+        // a SEFAZ (MG, por exemplo) devolve o retorno nulo quando nao tem dados do contribuinte
+        if (WSConsultaCadastro.RETORNO_NULO.matcher(xmlResultado).find()) {
+            return null;
+        }
 
         return this.config.getPersister().read(NFRetornoConsultaCadastro.class, xmlResultado);
     }
