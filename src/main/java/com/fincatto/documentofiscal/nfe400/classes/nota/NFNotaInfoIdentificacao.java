@@ -108,6 +108,10 @@ public class NFNotaInfoIdentificacao extends DFBase {
     @Element(name = "gCompraGov", required = false)
     private NFNotaInfoIdentificacaoCompraGov gCompraGov; // B31
     
+    /**
+     * @deprecated Substituído pelo grupo VD01 do item ({@link NFNotaInfoItem#setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipado)}) na NT 2025.002 v1.60; mantido até a vigência da v1.60.
+     */
+    @Deprecated
     @Element(name = "gPagAntecipado", required = false)
     private NFNotaInfoIdentificacaoPagAntecipado gPagAntecipado; // BB01
 
@@ -182,6 +186,10 @@ public class NFNotaInfoIdentificacao extends DFBase {
         return gCompraGov;
     }
 
+    /**
+     * @deprecated Substituído pelo grupo VD01 do item ({@link NFNotaInfoItem#setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipado)}) na NT 2025.002 v1.60; mantido até a vigência da v1.60.
+     */
+    @Deprecated
     public NFNotaInfoIdentificacaoPagAntecipado getGPagAntecipado() {
        return gPagAntecipado;
     }
@@ -361,6 +369,10 @@ public class NFNotaInfoIdentificacao extends DFBase {
        this.gCompraGov = gCompraGov;
     }
     
+    /**
+     * @deprecated Substituído pelo grupo VD01 do item ({@link NFNotaInfoItem#setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipado)}) na NT 2025.002 v1.60; mantido até a vigência da v1.60.
+     */
+    @Deprecated
     public void setGPagAntecipado(NFNotaInfoIdentificacaoPagAntecipado gPagAntecipado) {
         this.gPagAntecipado = gPagAntecipado;
     }

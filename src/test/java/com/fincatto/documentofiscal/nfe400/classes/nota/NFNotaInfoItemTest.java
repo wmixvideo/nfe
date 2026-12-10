@@ -151,4 +151,19 @@ public class NFNotaInfoItemTest {
         Assertions.assertThrows(IllegalStateException.class, () -> new NFNotaInfoItem().setDFeReferenciados(referenciados));
         Assertions.assertDoesNotThrow(() -> new NFNotaInfoItem().setDFeReferenciados(referenciados.subList(0, 99)));
     }
+
+    @Test
+    public void deveGerarGPagAntecipadoAposDFeReferenciado() {
+        final NFNotaInfoItem item = FabricaDeObjetosFake.getNFNotaInfoItem();
+        item.setDFeReferenciados(Collections.singletonList(NFNotaInfoDFeReferenciadoTest.dfeReferenciado()));
+        item.setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipadoTest.pagamentoAntecipado());
+        final String xml = item.toString();
+        Assertions.assertTrue(xml.endsWith("</nItem></DFeReferenciado><gPagAntecipado><gRefNFe><refNFe>" + NFNotaInfoItemPagamentoAntecipadoTest.CHAVE_1 + "</refNFe></gRefNFe>"
+                + "<gRefNFe><refNFe>" + NFNotaInfoItemPagamentoAntecipadoTest.CHAVE_2 + "</refNFe></gRefNFe></gPagAntecipado></NFNotaInfoItem>"), xml);
+    }
+
+    @Test
+    public void naoDeveGerarGPagAntecipadoQuandoNulo() {
+        Assertions.assertFalse(FabricaDeObjetosFake.getNFNotaInfoItem().toString().contains("gPagAntecipado"));
+    }
 }

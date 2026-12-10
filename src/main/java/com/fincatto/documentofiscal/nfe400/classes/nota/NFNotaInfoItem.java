@@ -41,6 +41,9 @@ public class NFNotaInfoItem extends DFBase {
   @ElementList(entry = "DFeReferenciado", inline = true, required = false)
   private List<NFNotaInfoDFeReferenciado> dfeReferenciados; // VC01
 
+  @Element(name = "gPagAntecipado", required = false)
+  private NFNotaInfoItemPagamentoAntecipado pagamentoAntecipado; // VD01
+
   public void setNumeroItem(final Integer numeroItem) {
     DFIntegerValidador.tamanho3maximo990(numeroItem, "Numero do Item");
     this.numeroItem = numeroItem;
@@ -129,6 +132,17 @@ public class NFNotaInfoItem extends DFBase {
   @Deprecated
   public void setDFeReferenciado(NFNotaInfoDFeReferenciado dFeReferenciado) {
     this.dfeReferenciados = dFeReferenciado == null ? null : new ArrayList<>(Collections.singletonList(dFeReferenciado));
+  }
+
+  public NFNotaInfoItemPagamentoAntecipado getPagamentoAntecipado() {
+    return pagamentoAntecipado;
+  }
+
+  /**
+   * VD01 - Grupo de notas de antecipação de pagamento do item (NT 2025.002 v1.60).
+   */
+  public void setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipado pagamentoAntecipado) {
+    this.pagamentoAntecipado = pagamentoAntecipado;
   }
 
 }
