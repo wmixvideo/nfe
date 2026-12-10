@@ -42,6 +42,10 @@ public abstract class DFListValidador {
         DFListValidador.validaTamanho(lista, 5, info);
     }
 
+    public static <E> void tamanho99(final List<E> lista, final String info) {
+        DFListValidador.validaTamanho(lista, 99, info);
+    }
+
     public static <E> void tamanho100(final List<E> lista, final String info) {
         DFListValidador.validaTamanho(lista, 100, info);
     }

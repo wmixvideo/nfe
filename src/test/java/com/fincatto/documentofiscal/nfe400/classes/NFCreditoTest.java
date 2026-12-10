@@ -31,7 +31,7 @@ public class NFCreditoTest {
     	Assertions.assertEquals("Multa e juros", NFCredito.MULTA_JUROS.getDescricao());
     	Assertions.assertEquals("Apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25)", NFCredito.APROPRIACAO_CREDITO_PRESUMIDO_IBS_SALDO_DEVEDOR_ZFM.getDescricao());
     	Assertions.assertEquals("Retorno por recusa na entrega ou por não localização do destinatário na tentativa de entrega", NFCredito.RETORNO_RECUSA_ENTREGA_DESTINATARIO_NAO_LOCALIZADO.getDescricao());
-    	Assertions.assertEquals("Redução de valores", NFCredito.REDUCAO_VALORES.getDescricao());
+    	Assertions.assertEquals("Redução de valores ou quantidades", NFCredito.REDUCAO_VALORES.getDescricao());
     	Assertions.assertEquals("Transferência de crédito na sucessão", NFCredito.TRANSFERENCIA_CREDITO_SUCESSAO.getDescricao());
     }
 }
