@@ -8,8 +8,8 @@ import org.simpleframework.xml.Namespace;
 import org.simpleframework.xml.Root;
 
 /**
- * <h1>Informado conforme indicador no cClassTrib</h1>
- * Grupo {@code gEstornoCred} da NFCom.
+ * <h1>Estorno de crédito</h1>
+ * Grupo {@code gEstornoCred} da NFCom, usado no item (informado conforme indicador no cClassTrib) e na totalização.
  */
 @Root(name = "gEstornoCred")
 @Namespace(reference = "http://www.portalfiscal.inf.br/nfcom")
@@ -28,11 +28,11 @@ public class NFComEstornoCredito extends DFBase {
     }
 
     /**
-     * Valor do IBS a ser estornado
+     * Valor do IBS estornado
      * <p>Tag {@code vIBSEstCred}.</p>
      */
     public void setValorIBSEstornado(final BigDecimal valorIBSEstornado) {
-        this.valorIBSEstornado = DFBigDecimalValidador.tamanho15Com2CasasDecimais(valorIBSEstornado, "Valor do IBS a ser estornado");
+        this.valorIBSEstornado = DFBigDecimalValidador.tamanho15Com2CasasDecimais(valorIBSEstornado, "Valor do IBS estornado");
     }
 
     public String getValorCBSEstornado() {
@@ -40,11 +40,11 @@ public class NFComEstornoCredito extends DFBase {
     }
 
     /**
-     * Valor da CBS a ser estornada
+     * Valor da CBS estornada
      * <p>Tag {@code vCBSEstCred}.</p>
      */
     public void setValorCBSEstornado(final BigDecimal valorCBSEstornado) {
-        this.valorCBSEstornado = DFBigDecimalValidador.tamanho15Com2CasasDecimais(valorCBSEstornado, "Valor da CBS a ser estornada");
+        this.valorCBSEstornado = DFBigDecimalValidador.tamanho15Com2CasasDecimais(valorCBSEstornado, "Valor da CBS estornada");
     }
 
 }

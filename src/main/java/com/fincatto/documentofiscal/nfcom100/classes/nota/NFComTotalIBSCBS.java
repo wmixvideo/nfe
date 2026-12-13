@@ -30,7 +30,7 @@ public class NFComTotalIBSCBS extends DFBase {
     private NFComTotalSimplesNacional simplesNacional; // gTribSN
 
     @Element(name = "gEstornoCred", required = false)
-    private NFComTotalEstornoCredito estornoCredito; // gEstornoCred
+    private NFComEstornoCredito estornoCredito; // gEstornoCred
 
     public String getValorBaseCalculo() {
         return this.valorBaseCalculo;
@@ -80,7 +80,7 @@ public class NFComTotalIBSCBS extends DFBase {
         this.simplesNacional = simplesNacional;
     }
 
-    public NFComTotalEstornoCredito getEstornoCredito() {
+    public NFComEstornoCredito getEstornoCredito() {
         return this.estornoCredito;
     }
 
@@ -88,7 +88,7 @@ public class NFComTotalIBSCBS extends DFBase {
      * Totalização do estorno de crédito
      * <p>Tag {@code gEstornoCred}.</p>
      */
-    public void setEstornoCredito(final NFComTotalEstornoCredito estornoCredito) {
+    public void setEstornoCredito(final NFComEstornoCredito estornoCredito) {
         this.estornoCredito = estornoCredito;
     }
 

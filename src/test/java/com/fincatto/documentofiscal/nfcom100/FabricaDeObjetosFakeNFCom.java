@@ -97,7 +97,6 @@ import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComProcessado;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComReducaoAliquota;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComResponsavelTecnico;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComTotalCBS;
-import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComTotalEstornoCredito;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComTotalIBS;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComTotalIBSCBS;
 import com.fincatto.documentofiscal.nfcom100.classes.nota.NFComTotalIBSMunicipio;
@@ -862,13 +861,6 @@ public class FabricaDeObjetosFakeNFCom {
         return objeto;
     }
 
-    public static NFComTotalEstornoCredito getNFComTotalEstornoCredito() {
-        final NFComTotalEstornoCredito objeto = new NFComTotalEstornoCredito();
-        objeto.setValorIBSEstornado(new BigDecimal("100.00"));
-        objeto.setValorCBSEstornado(new BigDecimal("100.00"));
-        return objeto;
-    }
-
     public static NFComTotalIBS getNFComTotalIBS() {
         final NFComTotalIBS objeto = new NFComTotalIBS();
         objeto.setIbsUF(FabricaDeObjetosFakeNFCom.getNFComTotalIBSUF());
@@ -883,7 +875,7 @@ public class FabricaDeObjetosFakeNFCom {
         objeto.setIbs(FabricaDeObjetosFakeNFCom.getNFComTotalIBS());
         objeto.setCbs(FabricaDeObjetosFakeNFCom.getNFComTotalCBS());
         objeto.setSimplesNacional(FabricaDeObjetosFakeNFCom.getNFComTotalSimplesNacional());
-        objeto.setEstornoCredito(FabricaDeObjetosFakeNFCom.getNFComTotalEstornoCredito());
+        objeto.setEstornoCredito(FabricaDeObjetosFakeNFCom.getNFComEstornoCredito());
         return objeto;
     }
 

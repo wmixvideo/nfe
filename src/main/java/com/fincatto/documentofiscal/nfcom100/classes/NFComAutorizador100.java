@@ -9,158 +9,85 @@ import java.util.Arrays;
  * <h1>Autorizadores da NFCom</h1>
  * URLs publicadas no Portal Nacional da NFCom (https://dfe-portal.svrs.rs.gov.br/NFCom/Servicos).
  * MG, MS e MT possuem autorizador proprio; as demais UFs usam a SVRS.
+ * Os enderecos dos webservices seguem um modelo por ambiente, em que {@code %1$s} e o nome do servico
+ * (NFComRecepcao, NFComConsulta, NFComRecepcaoEvento e NFComStatusServico).
  */
 public enum NFComAutorizador100 {
 
-    MG {
-        @Override
-        public String getNFComRecepcao(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hnfcom.fazenda.mg.gov.br/nfcom/services/NFComRecepcao" : "https://nfcom.fazenda.mg.gov.br/nfcom/services/NFComRecepcao";
-        }
+    /**
+     * O portal nacional publica apenas o endereco de producao para o QR Code de MG.
+     */
+    MG("https://hnfcom.fazenda.mg.gov.br/nfcom/services/%1$s",
+            "https://nfcom.fazenda.mg.gov.br/nfcom/services/%1$s",
+            "https://portalnfcom.fazenda.mg.gov.br/qrcode",
+            "https://portalnfcom.fazenda.mg.gov.br/qrcode",
+            DFUnidadeFederativa.MG),
 
-        @Override
-        public String getNFComConsulta(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hnfcom.fazenda.mg.gov.br/nfcom/services/NFComConsulta" : "https://nfcom.fazenda.mg.gov.br/nfcom/services/NFComConsulta";
-        }
+    MS("https://hom.nfcom.sefaz.ms.gov.br/ws/%1$s",
+            "https://nfcom.sefaz.ms.gov.br/ws/%1$s",
+            "https://www.dfe.ms.gov.br/nfcom/qrcode",
+            "https://www.dfe.ms.gov.br/nfcom/qrcode",
+            DFUnidadeFederativa.MS),
 
-        @Override
-        public String getNFComRecepcaoEvento(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hnfcom.fazenda.mg.gov.br/nfcom/services/NFComRecepcaoEvento" : "https://nfcom.fazenda.mg.gov.br/nfcom/services/NFComRecepcaoEvento";
-        }
+    MT("https://homologacao.sefaz.mt.gov.br/nfcom/services/%1$s",
+            "https://www.sefaz.mt.gov.br/nfcom/services/%1$s",
+            "https://homologacao.sefaz.mt.gov.br/nfcom-ext-fe/qrcode",
+            "https://www.sefaz.mt.gov.br/nfcom-ext-fe/qrcode",
+            DFUnidadeFederativa.MT),
 
-        @Override
-        public String getNFComStatusServico(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hnfcom.fazenda.mg.gov.br/nfcom/services/NFComStatusServico" : "https://nfcom.fazenda.mg.gov.br/nfcom/services/NFComStatusServico";
-        }
+    SVRS("https://nfcom-homologacao.svrs.rs.gov.br/WS/%1$s/%1$s.asmx",
+            "https://nfcom.svrs.rs.gov.br/WS/%1$s/%1$s.asmx",
+            "https://dfe-portal.svrs.rs.gov.br/nfcom/qrCode",
+            "https://dfe-portal.svrs.rs.gov.br/nfcom/qrCode");
 
-        /**
-         * O portal nacional publica apenas o endereco de producao para o QR Code de MG.
-         */
-        @Override
-        public String getQRCode(final DFAmbiente ambiente) {
-            return "https://portalnfcom.fazenda.mg.gov.br/qrcode";
-        }
+    private final String modeloUrlHomologacao;
+    private final String modeloUrlProducao;
+    private final String qrCodeHomologacao;
+    private final String qrCodeProducao;
+    private final DFUnidadeFederativa[] ufs;
 
-        @Override
-        public DFUnidadeFederativa[] getUFs() {
-            return new DFUnidadeFederativa[]{DFUnidadeFederativa.MG};
-        }
-    },
+    NFComAutorizador100(final String modeloUrlHomologacao, final String modeloUrlProducao, final String qrCodeHomologacao, final String qrCodeProducao, final DFUnidadeFederativa... ufs) {
+        this.modeloUrlHomologacao = modeloUrlHomologacao;
+        this.modeloUrlProducao = modeloUrlProducao;
+        this.qrCodeHomologacao = qrCodeHomologacao;
+        this.qrCodeProducao = qrCodeProducao;
+        this.ufs = ufs;
+    }
 
-    MS {
-        @Override
-        public String getNFComRecepcao(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hom.nfcom.sefaz.ms.gov.br/ws/NFComRecepcao" : "https://nfcom.sefaz.ms.gov.br/ws/NFComRecepcao";
-        }
+    private String getUrl(final DFAmbiente ambiente, final String servico) {
+        return String.format(DFAmbiente.HOMOLOGACAO.equals(ambiente) ? this.modeloUrlHomologacao : this.modeloUrlProducao, servico);
+    }
 
-        @Override
-        public String getNFComConsulta(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hom.nfcom.sefaz.ms.gov.br/ws/NFComConsulta" : "https://nfcom.sefaz.ms.gov.br/ws/NFComConsulta";
-        }
+    public String getNFComRecepcao(final DFAmbiente ambiente) {
+        return this.getUrl(ambiente, "NFComRecepcao");
+    }
 
-        @Override
-        public String getNFComRecepcaoEvento(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hom.nfcom.sefaz.ms.gov.br/ws/NFComRecepcaoEvento" : "https://nfcom.sefaz.ms.gov.br/ws/NFComRecepcaoEvento";
-        }
+    public String getNFComConsulta(final DFAmbiente ambiente) {
+        return this.getUrl(ambiente, "NFComConsulta");
+    }
 
-        @Override
-        public String getNFComStatusServico(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://hom.nfcom.sefaz.ms.gov.br/ws/NFComStatusServico" : "https://nfcom.sefaz.ms.gov.br/ws/NFComStatusServico";
-        }
+    public String getNFComRecepcaoEvento(final DFAmbiente ambiente) {
+        return this.getUrl(ambiente, "NFComRecepcaoEvento");
+    }
 
-        @Override
-        public String getQRCode(final DFAmbiente ambiente) {
-            return "https://www.dfe.ms.gov.br/nfcom/qrcode";
-        }
+    public String getNFComStatusServico(final DFAmbiente ambiente) {
+        return this.getUrl(ambiente, "NFComStatusServico");
+    }
 
-        @Override
-        public DFUnidadeFederativa[] getUFs() {
-            return new DFUnidadeFederativa[]{DFUnidadeFederativa.MS};
-        }
-    },
+    public String getQRCode(final DFAmbiente ambiente) {
+        return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? this.qrCodeHomologacao : this.qrCodeProducao;
+    }
 
-    MT {
-        @Override
-        public String getNFComRecepcao(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://homologacao.sefaz.mt.gov.br/nfcom/services/NFComRecepcao" : "https://www.sefaz.mt.gov.br/nfcom/services/NFComRecepcao";
-        }
-
-        @Override
-        public String getNFComConsulta(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://homologacao.sefaz.mt.gov.br/nfcom/services/NFComConsulta" : "https://www.sefaz.mt.gov.br/nfcom/services/NFComConsulta";
-        }
-
-        @Override
-        public String getNFComRecepcaoEvento(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://homologacao.sefaz.mt.gov.br/nfcom/services/NFComRecepcaoEvento" : "https://www.sefaz.mt.gov.br/nfcom/services/NFComRecepcaoEvento";
-        }
-
-        @Override
-        public String getNFComStatusServico(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://homologacao.sefaz.mt.gov.br/nfcom/services/NFComStatusServico" : "https://www.sefaz.mt.gov.br/nfcom/services/NFComStatusServico";
-        }
-
-        @Override
-        public String getQRCode(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://homologacao.sefaz.mt.gov.br/nfcom-ext-fe/qrcode" : "https://www.sefaz.mt.gov.br/nfcom-ext-fe/qrcode";
-        }
-
-        @Override
-        public DFUnidadeFederativa[] getUFs() {
-            return new DFUnidadeFederativa[]{DFUnidadeFederativa.MT};
-        }
-    },
-
-    SVRS {
-        @Override
-        public String getNFComRecepcao(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://nfcom-homologacao.svrs.rs.gov.br/WS/NFComRecepcao/NFComRecepcao.asmx" : "https://nfcom.svrs.rs.gov.br/WS/NFComRecepcao/NFComRecepcao.asmx";
-        }
-
-        @Override
-        public String getNFComConsulta(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://nfcom-homologacao.svrs.rs.gov.br/WS/NFComConsulta/NFComConsulta.asmx" : "https://nfcom.svrs.rs.gov.br/WS/NFComConsulta/NFComConsulta.asmx";
-        }
-
-        @Override
-        public String getNFComRecepcaoEvento(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://nfcom-homologacao.svrs.rs.gov.br/WS/NFComRecepcaoEvento/NFComRecepcaoEvento.asmx" : "https://nfcom.svrs.rs.gov.br/WS/NFComRecepcaoEvento/NFComRecepcaoEvento.asmx";
-        }
-
-        @Override
-        public String getNFComStatusServico(final DFAmbiente ambiente) {
-            return DFAmbiente.HOMOLOGACAO.equals(ambiente) ? "https://nfcom-homologacao.svrs.rs.gov.br/WS/NFComStatusServico/NFComStatusServico.asmx" : "https://nfcom.svrs.rs.gov.br/WS/NFComStatusServico/NFComStatusServico.asmx";
-        }
-
-        @Override
-        public String getQRCode(final DFAmbiente ambiente) {
-            return "https://dfe-portal.svrs.rs.gov.br/nfcom/qrCode";
-        }
-
-        @Override
-        public DFUnidadeFederativa[] getUFs() {
-            return new DFUnidadeFederativa[0];
-        }
-    };
-
-    public abstract String getNFComRecepcao(final DFAmbiente ambiente);
-
-    public abstract String getNFComConsulta(final DFAmbiente ambiente);
-
-    public abstract String getNFComRecepcaoEvento(final DFAmbiente ambiente);
-
-    public abstract String getNFComStatusServico(final DFAmbiente ambiente);
-
-    public abstract String getQRCode(final DFAmbiente ambiente);
-
-    public abstract DFUnidadeFederativa[] getUFs();
+    public DFUnidadeFederativa[] getUFs() {
+        return this.ufs.clone();
+    }
 
     /**
      * Retorna o autorizador da UF ou a SVRS, que atende as UFs sem autorizador proprio.
      */
     public static NFComAutorizador100 valueOfCodigoUF(final DFUnidadeFederativa uf) {
         for (final NFComAutorizador100 autorizador : NFComAutorizador100.values()) {
-            if (Arrays.asList(autorizador.getUFs()).contains(uf)) {
+            if (Arrays.asList(autorizador.ufs).contains(uf)) {
                 return autorizador;
             }
         }

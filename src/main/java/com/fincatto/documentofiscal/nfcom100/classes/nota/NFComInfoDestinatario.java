@@ -1,10 +1,10 @@
 package com.fincatto.documentofiscal.nfcom100.classes.nota;
 
-import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.nfcom100.classes.def.NFComIndicadorIEDestinatario;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Namespace;
+import org.simpleframework.xml.Order;
 import org.simpleframework.xml.Root;
 
 /**
@@ -13,18 +13,13 @@ import org.simpleframework.xml.Root;
  */
 @Root(name = "dest")
 @Namespace(reference = "http://www.portalfiscal.inf.br/nfcom")
-public class NFComInfoDestinatario extends DFBase {
+@Order(elements = {"xNome", "CNPJ", "CPF", "idOutros", "indIEDest", "IE", "IM", "enderDest"})
+public class NFComInfoDestinatario extends AbstractNFComCnpjCpf {
 
     private static final long serialVersionUID = 762994780787819945L;
 
     @Element(name = "xNome")
     private String razaoSocial; // xNome
-
-    @Element(name = "CNPJ", required = false)
-    private String cnpj; // CNPJ
-
-    @Element(name = "CPF", required = false)
-    private String cpf; // CPF
 
     @Element(name = "idOutros", required = false)
     private String identificacaoOutros; // idOutros
@@ -52,32 +47,6 @@ public class NFComInfoDestinatario extends DFBase {
     public void setRazaoSocial(final String razaoSocial) {
         DFStringValidador.validaIntervalo(razaoSocial, 2, 60, "Razão social ou Nome do destinatário");
         this.razaoSocial = razaoSocial;
-    }
-
-    public String getCnpj() {
-        return this.cnpj;
-    }
-
-    /**
-     * Número do CNPJ Informar os zeros não significativos.
-     * <p>Tag {@code CNPJ}.</p>
-     */
-    public void setCnpj(final String cnpj) {
-        DFStringValidador.cnpj(cnpj, "Número do CNPJ");
-        this.cnpj = cnpj;
-    }
-
-    public String getCpf() {
-        return this.cpf;
-    }
-
-    /**
-     * Número do CPF Informar os zeros não significativos.
-     * <p>Tag {@code CPF}.</p>
-     */
-    public void setCpf(final String cpf) {
-        DFStringValidador.cpf(cpf, "Número do CPF");
-        this.cpf = cpf;
     }
 
     public String getIdentificacaoOutros() {
