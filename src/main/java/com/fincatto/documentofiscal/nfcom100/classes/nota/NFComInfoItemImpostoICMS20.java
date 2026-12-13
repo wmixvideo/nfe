@@ -1,8 +1,8 @@
 package com.fincatto.documentofiscal.nfcom100.classes.nota;
 
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComSituacaoTributariaICMS;
 import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
-import com.fincatto.documentofiscal.nfcom100.classes.def.NFComSituacaoTributariaICMS;
 import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Namespace;
 import org.simpleframework.xml.Order;

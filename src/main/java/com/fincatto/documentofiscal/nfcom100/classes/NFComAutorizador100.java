@@ -14,9 +14,6 @@ import java.util.Arrays;
  */
 public enum NFComAutorizador100 {
 
-    /**
-     * O portal nacional publica apenas o endereco de producao para o QR Code de MG.
-     */
     MG("https://hnfcom.fazenda.mg.gov.br/nfcom/services/%1$s",
             "https://nfcom.fazenda.mg.gov.br/nfcom/services/%1$s",
             "https://portalnfcom.fazenda.mg.gov.br/qrcode",
