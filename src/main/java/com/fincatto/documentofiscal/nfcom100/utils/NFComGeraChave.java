@@ -14,6 +14,8 @@ import java.time.format.DateTimeFormatter;
  */
 public class NFComGeraChave {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final NFCom nfcom;
 
     public NFComGeraChave(final NFCom nfcom) {
@@ -24,7 +26,7 @@ public class NFComGeraChave {
      * Gera um codigo numerico aleatorio de 7 digitos para o campo cNF.
      */
     public String geraCodigoRandomico() {
-        return StringUtils.leftPad(String.valueOf(new SecureRandom().nextInt(10000000)), 7, "0");
+        return StringUtils.leftPad(String.valueOf(RANDOM.nextInt(10000000)), 7, "0");
     }
 
     public String getChaveAcesso() {
