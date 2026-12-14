@@ -8,7 +8,6 @@ import java.util.List;
 
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.CENTRO;
 import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.Alinhamento.ESQUERDA;
-import static com.fincatto.documentofiscal.nfe400.danfe.DanfeCanvas.LARGURA_UTIL;
 
 /**
  * Dados adicionais (informacoes complementares e reservado ao fisco) e QR Code; o texto longo continua em novas paginas.
@@ -23,8 +22,6 @@ final class DanfeRodape {
     private static final float ALTURA_ROTULO = 10f;
     private static final float ALTURA_MINIMA = 61f;
     private static final float LADO_QR_CODE = 52f;
-    /** Parte da largura util ocupada pelos dados adicionais quando ha QR Code. */
-    private static final float LARGURA_DADOS_COM_QR_CODE = 0.783f;
     /** Parte dos dados adicionais ocupada pelas informacoes complementares; o resto e do fisco. */
     private static final float LARGURA_COMPLEMENTARES = 0.571f;
     /** Espaco entre os dados adicionais e o quadro do QR Code. */
@@ -47,17 +44,17 @@ final class DanfeRodape {
         final NFNotaInfoSuplementar suplementar = nota.getInfoSuplementar();
         final String qrCode = suplementar == null ? null : suplementar.getQrCode();
 
-        final float larguraDados = qrCode == null ? LARGURA_UTIL : LARGURA_UTIL * LARGURA_DADOS_COM_QR_CODE;
+        final float larguraDados = qrCode == null ? canvas.larguraUtil() : canvas.larguraUtil() * canvas.leiaute().parteDadosComQrCode;
         final float larguraComplementares = larguraDados * LARGURA_COMPLEMENTARES;
         final float larguraFisco = larguraDados - larguraComplementares;
         final List<String> complementares = canvas.quebrar(adicionais == null ? null : adicionais.getInformacoesComplementaresInteresseContribuinte(), larguraComplementares - 4, TAMANHO_FONTE);
         final List<String> fisco = canvas.quebrar(adicionais == null ? null : adicionais.getInformacoesAdicionaisInteresseFisco(), larguraFisco - 4, TAMANHO_FONTE);
 
-        canvas.garantir(DanfeCanvas.ESPACO_ENTRE_BLOCOS + DanfeCanvas.ALTURA_TITULO + ALTURA_MINIMA);
-        canvas.avancar(DanfeCanvas.ESPACO_ENTRE_BLOCOS);
+        canvas.garantir(canvas.leiaute().espacoEntreBlocos + DanfeCanvas.ALTURA_TITULO + ALTURA_MINIMA);
+        canvas.avancar(canvas.leiaute().espacoEntreBlocos);
         canvas.titulo(0, larguraDados, "DADOS ADICIONAIS", ESQUERDA);
         if (qrCode != null) {
-            canvas.titulo(larguraDados + ESPACO_QR_CODE, LARGURA_UTIL - larguraDados - ESPACO_QR_CODE, "QR CODE", CENTRO);
+            canvas.titulo(larguraDados + ESPACO_QR_CODE, canvas.larguraUtil() - larguraDados - ESPACO_QR_CODE, "QR CODE", CENTRO);
         }
         canvas.avancar(DanfeCanvas.ALTURA_TITULO);
 
@@ -69,7 +66,7 @@ final class DanfeRodape {
         if (qrCode != null) {
             // quadro proprio, separado dos dados adicionais, com o QR Code centralizado
             final float x = larguraDados + ESPACO_QR_CODE;
-            final float largura = LARGURA_UTIL - x;
+            final float largura = canvas.larguraUtil() - x;
             final float lado = Math.min(LADO_QR_CODE, Math.min(altura - 4, largura - 8));
             canvas.caixa(x, largura, altura, "", "", ESQUERDA);
             canvas.avancar((altura - lado) / 2);
@@ -106,12 +103,12 @@ final class DanfeRodape {
         int desenhadas = primeiraCapacidade;
         while (desenhadas < linhas.size()) {
             canvas.novaPagina();
-            canvas.avancar(DanfeCanvas.ESPACO_ENTRE_BLOCOS);
+            canvas.avancar(canvas.leiaute().espacoEntreBlocos);
             canvas.titulo("DADOS ADICIONAIS (CONTINUA\u00c7\u00c3O)");
             canvas.avancar(DanfeCanvas.ALTURA_TITULO);
             final float altura = Math.min(canvas.restante(), (linhas.size() - desenhadas) * canvas.alturaLinha(TAMANHO_FONTE) + ALTURA_ROTULO);
             final int capacidade = capacidade(canvas, altura);
-            quadroDeTexto(canvas, 0, LARGURA_UTIL, altura, rotulo + " (CONTINUA\u00c7\u00c3O)", linhas.subList(desenhadas, linhas.size()), capacidade);
+            quadroDeTexto(canvas, 0, canvas.larguraUtil(), altura, rotulo + " (CONTINUA\u00c7\u00c3O)", linhas.subList(desenhadas, linhas.size()), capacidade);
             canvas.avancar(altura);
             desenhadas += capacidade;
         }

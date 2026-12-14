@@ -18,6 +18,7 @@ public class NFDebitoTest {
         Assertions.assertEquals("06", NFDebito.PAGAMENTO_ANTECIPADO.getCodigo());
         Assertions.assertEquals("07", NFDebito.PERDA_ESTOQUE.getCodigo());
         Assertions.assertEquals("08", NFDebito.DESENQUADRAMENTO_SN.getCodigo());
+        Assertions.assertEquals("09", NFDebito.RETORNO_RECUSA_PARCIAL_ENTREGA.getCodigo());
     }
     
     @Test
@@ -30,6 +31,7 @@ public class NFDebitoTest {
         Assertions.assertEquals(NFDebito.PAGAMENTO_ANTECIPADO, NFDebito.valueOfCodigo("06"));
         Assertions.assertEquals(NFDebito.PERDA_ESTOQUE, NFDebito.valueOfCodigo("07"));
         Assertions.assertEquals(NFDebito.DESENQUADRAMENTO_SN, NFDebito.valueOfCodigo("08"));
+        Assertions.assertEquals(NFDebito.RETORNO_RECUSA_PARCIAL_ENTREGA, NFDebito.valueOfCodigo("09"));
     }
     
     @Test
@@ -42,5 +44,6 @@ public class NFDebitoTest {
     	Assertions.assertEquals("Pagamento antecipado", NFDebito.PAGAMENTO_ANTECIPADO.getDescricao());
     	Assertions.assertEquals("Perda em estoque", NFDebito.PERDA_ESTOQUE.getDescricao());
     	Assertions.assertEquals("Desenquadramento do SN", NFDebito.DESENQUADRAMENTO_SN.getDescricao());
+    	Assertions.assertEquals("Retorno por recusa parcial na entrega (emitida pelo Destinatário)", NFDebito.RETORNO_RECUSA_PARCIAL_ENTREGA.getDescricao());
     }
 }

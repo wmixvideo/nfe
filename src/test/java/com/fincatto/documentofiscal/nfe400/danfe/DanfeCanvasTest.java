@@ -231,6 +231,17 @@ class DanfeCanvasTest {
     }
 
     @Test
+    void marcasDaguaDevemSerAcumuladas() throws Exception {
+        final byte[] pdf = pdf(canvas -> {
+            canvas.marcaDagua("CANCELADA");
+            canvas.marcaDagua("SEM VALOR FISCAL");
+        });
+        final String texto = texto(pdf, 1).replaceAll("\\s", "");
+        Assertions.assertTrue(texto.contains("CANCELADA"), texto);
+        Assertions.assertTrue(texto.contains("SEMVALORFISCAL"), texto);
+    }
+
+    @Test
     void deveEscreverAFolhaComOTotalDePaginasConhecidoAoFechar() throws Exception {
         final byte[] pdf = pdf(canvas -> {
             canvas.folha(0, 200f, "SERIE 001   ", 6.5f);
@@ -420,5 +431,50 @@ class DanfeCanvasTest {
         final byte[] pdf = pdf(canvas -> altura[0] = canvas.textoPreformatado(0, 100f, longa.toString(), 7f));
         Assertions.assertTrue(altura[0] >= 4 * 7f * 1.2f);
         Assertions.assertEquals(100, texto(pdf, 1).replaceAll("\\s", "").length());
+    }
+
+    @Test
+    void textoVerticalNaoDeveMoverOCursor() throws Exception {
+        try (final PDDocument documento = new PDDocument()) {
+            final DanfeCanvas canvas = new DanfeCanvas(documento);
+            final float y = canvas.y();
+            canvas.textoVertical(10, 200, "CANHOTO", 7, DanfeCanvas.Alinhamento.ESQUERDA, false, java.awt.Color.BLACK);
+            Assertions.assertEquals(y, canvas.y(), 0.001f);
+            canvas.fechar();
+            final StringBuilder girado = new StringBuilder();
+            new org.apache.pdfbox.text.PDFTextStripper() {
+                @Override
+                protected void processTextPosition(final org.apache.pdfbox.text.TextPosition letra) {
+                    if (letra.getDir() == 90) {
+                        girado.append(letra.getUnicode());
+                    }
+                }
+            }.getText(documento);
+            Assertions.assertEquals("CANHOTO", girado.toString());
+        }
+    }
+
+    /** Distancia entre as linhas de base do rotulo e do valor de uma caixa da altura informada. */
+    private static float distanciaEntreRotuloEValor(final float altura) throws Exception {
+        try (final PDDocument documento = new PDDocument()) {
+            final DanfeCanvas canvas = new DanfeCanvas(documento);
+            canvas.caixa(0, 100, altura, "R", "V", DanfeCanvas.Alinhamento.ESQUERDA);
+            canvas.fechar();
+            final java.util.Map<String, Float> bases = new java.util.HashMap<>();
+            new org.apache.pdfbox.text.PDFTextStripper() {
+                @Override
+                protected void processTextPosition(final org.apache.pdfbox.text.TextPosition letra) {
+                    bases.put(letra.getUnicode(), letra.getTextMatrix().getTranslateY());
+                }
+            }.getText(documento);
+            return bases.get("R") - bases.get("V");
+        }
+    }
+
+    @Test
+    void caixaBaixaDeveAfastarOValorDoRotulo() throws Exception {
+        // a cedilha do rotulo e o acento do valor precisam de ao menos 7 pt entre as linhas de base
+        Assertions.assertTrue(distanciaEntreRotuloEValor(14.3f) >= 7f, "paisagem " + distanciaEntreRotuloEValor(14.3f));
+        Assertions.assertEquals(8.5f, distanciaEntreRotuloEValor(17.5f), 0.01f, "retrato não muda");
     }
 }

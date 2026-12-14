@@ -56,6 +56,7 @@ final class DanfeNfceCorpo {
      * entre duas paginas. As informacoes complementares e os creditos, de tamanho livre, sao paginados linha a linha.
      */
     private static final float RESERVA_FIM_DO_CUPOM = 4000f;
+    private static final float TAMANHO_INVALIDO = 16f;
     private static final String TITULO_CODIGO = "CÓDIGO";
     private static final String TITULO_DESCRICAO = "DESCRIÇÃO";
     private static final String TITULO_QUANTIDADE = "QTDE";
@@ -76,11 +77,18 @@ final class DanfeNfceCorpo {
      * @param nota nota processada (NFC-e)
      * @param creditos rodape personalizado, ou null
      * @param anexos anexos impressos depois do cupom, cada um depois de uma linha de corte
+     * @param cancelada true para avisar, abaixo do titulo e acima do QR Code, que o documento e invalido
      */
-    static void desenhar(final DanfeCanvas canvas, final NFNotaProcessada nota, final DanfeCreditos creditos, final List<DanfeNfceAnexo> anexos) {
+    static void desenhar(final DanfeCanvas canvas, final NFNotaProcessada nota, final DanfeCreditos creditos, final List<DanfeNfceAnexo> anexos,
+                         final boolean cancelada) {
         final NFNotaInfo info = nota.getNota().getInfo();
         cabecalho(canvas, info.getEmitente());
         titulo(canvas);
+        if (cancelada) {
+            centralizado(canvas, "NOTA CANCELADA PELO EMITENTE", TAMANHO_TOTAL, true);
+            centralizado(canvas, "DOCUMENTO INV\u00c1LIDO - SEM VALOR FISCAL", TAMANHO_TOTAL, true);
+            canvas.avancar(ESPACO_SECAO);
+        }
         itens(canvas, info.getItens());
         final NFNotaInfoICMSTotal total = info.getTotal() == null ? null : info.getTotal().getIcmsTotal();
         final String vNFTot = info.getTotal() == null ? null : info.getTotal().getVNFTot();
@@ -95,6 +103,9 @@ final class DanfeNfceCorpo {
         consulta(canvas, suplementar, info.getChaveAcesso());
         consumidor(canvas, info.getDestinatario());
         identificacao(canvas, identificacao, contingencia || nota.getProtocolo() == null ? null : nota.getProtocolo().getProtocoloInfo());
+        if (cancelada) {
+            centralizado(canvas, "I N V \u00c1 L I D O", TAMANHO_INVALIDO, true);
+        }
         qrCode(canvas, suplementar);
         complementares(canvas, adicionais == null ? null : adicionais.getInformacoesComplementaresInteresseContribuinte());
         creditos(canvas, creditos);

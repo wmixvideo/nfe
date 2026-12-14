@@ -2,6 +2,7 @@ package com.fincatto.documentofiscal.nfe400.danfe;
 
 import com.fincatto.documentofiscal.nfe400.FabricaDeObjetosFake;
 import com.fincatto.documentofiscal.nfe400.classes.NFNotaInfoImpostoTributacaoIBSCBS;
+import com.fincatto.documentofiscal.nfe400.classes.NFTipoImpressao;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfo;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItem;
 import com.fincatto.documentofiscal.nfe400.classes.nota.NFNotaInfoItemImpostoIBSCBS;
@@ -27,6 +28,8 @@ public final class DanfeFixtures {
         final NFNotaProcessada nota = FabricaDeObjetosFake.getNFNotaProcessada();
         nota.getNota().getInfo().setPagamento(FabricaDeObjetosFake.getNFNotaInfoPagamento());
         nota.getProtocolo().getProtocoloInfo().setStatus("100");
+        // a fabrica usa tpImp=2 (paisagem); os testes do DANFE partem do retrato
+        nota.getNota().getInfo().getIdentificacao().setTipoImpressao(NFTipoImpressao.DANFE_NORMAL_RETRATO);
         return nota;
     }
 

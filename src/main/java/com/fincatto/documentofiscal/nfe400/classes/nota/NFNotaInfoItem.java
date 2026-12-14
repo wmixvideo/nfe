@@ -3,10 +3,14 @@ package com.fincatto.documentofiscal.nfe400.classes.nota;
 import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 import com.fincatto.documentofiscal.validadores.DFIntegerValidador;
+import com.fincatto.documentofiscal.validadores.DFListValidador;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
 import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
 import org.simpleframework.xml.Attribute;
 import org.simpleframework.xml.Element;
+import org.simpleframework.xml.ElementList;
 
 public class NFNotaInfoItem extends DFBase {
 
@@ -33,8 +37,11 @@ public class NFNotaInfoItem extends DFBase {
   @Element(name = "vItem", required = false)
   private String vItem; // VB01
 
-  @Element(name = "DFeReferenciado", required = false)
-  private NFNotaInfoDFeReferenciado dfeReferenciado; // VC01
+  @ElementList(entry = "DFeReferenciado", inline = true, required = false)
+  private List<NFNotaInfoDFeReferenciado> dfeReferenciados; // VC01
+
+  @Element(name = "gPagAntecipado", required = false)
+  private NFNotaInfoItemPagamentoAntecipado pagamentoAntecipado;
 
   public void setNumeroItem(final Integer numeroItem) {
     DFIntegerValidador.tamanho3maximo990(numeroItem, "Numero do Item");
@@ -95,12 +102,37 @@ public class NFNotaInfoItem extends DFBase {
     this.vItem = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vItem, "Valor do Item do DFe Referenciado");
   }
 
+  /**
+   * @deprecated o leiaute permite ate 99 ocorrencias; use {@link #getDFeReferenciados()}. Retorna a primeira.
+   */
+  @Deprecated
   public NFNotaInfoDFeReferenciado getDFeReferenciado() {
-    return dfeReferenciado;
+    return dfeReferenciados == null || dfeReferenciados.isEmpty() ? null : dfeReferenciados.get(0);
   }
 
+  /**
+   * @deprecated o leiaute permite ate 99 ocorrencias; use {@link #setDFeReferenciados(List)}.
+   */
+  @Deprecated
   public void setDFeReferenciado(NFNotaInfoDFeReferenciado dFeReferenciado) {
-    this.dfeReferenciado = dFeReferenciado;
+    this.dfeReferenciados = dFeReferenciado == null ? null : Collections.singletonList(dFeReferenciado);
+  }
+
+  public List<NFNotaInfoDFeReferenciado> getDFeReferenciados() {
+    return dfeReferenciados;
+  }
+
+  public void setDFeReferenciados(List<NFNotaInfoDFeReferenciado> dfeReferenciados) {
+    DFListValidador.validaListaNaoObrigatoria(dfeReferenciados, 99, "DFe Referenciados do Item");
+    this.dfeReferenciados = dfeReferenciados;
+  }
+
+  public NFNotaInfoItemPagamentoAntecipado getPagamentoAntecipado() {
+    return pagamentoAntecipado;
+  }
+
+  public void setPagamentoAntecipado(NFNotaInfoItemPagamentoAntecipado pagamentoAntecipado) {
+    this.pagamentoAntecipado = pagamentoAntecipado;
   }
 
 }
