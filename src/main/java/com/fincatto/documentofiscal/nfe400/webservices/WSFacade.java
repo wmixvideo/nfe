@@ -687,7 +687,8 @@ public class WSFacade implements Closeable {
      *
      * @param cnpj CNPJ da pessoa juridica
      * @param uf UF da pessoa juridica
-     * @return dados da consulta da pessoa juridica retornado pelo webservice
+     * @return dados da consulta da pessoa juridica retornado pelo webservice, ou {@code null} quando a SEFAZ
+     * devolve o retorno vazio ({@code xsi:nil="true"}), como faz a de MG quando nao tem dados do contribuinte
      * @throws Exception caso nao consiga gerar o xml ou problema de conexao com
      * o sefaz
      */

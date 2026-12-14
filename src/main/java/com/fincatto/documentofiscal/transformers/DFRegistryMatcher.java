@@ -298,6 +298,9 @@ public class DFRegistryMatcher extends RegistryMatcher {
     super.bind(com.fincatto.documentofiscal.nfe400.classes.NFNotaInfoImpostoTributacaoIBSCBS.class, new com.fincatto.documentofiscal.nfe400.transformers.NFNotaInfoImpostoTributacaoIBSCBSTransformer());
     super.bind(com.fincatto.documentofiscal.nfe400.classes.NFDebito.class, new com.fincatto.documentofiscal.nfe400.transformers.NFDebitoTransformer());
     super.bind(com.fincatto.documentofiscal.nfe400.classes.NFCredito.class, new com.fincatto.documentofiscal.nfe400.transformers.NFCreditoTransformer());
+    super.bind(com.fincatto.documentofiscal.nfe400.classes.NFCodigoOperacaoContranota.class, new com.fincatto.documentofiscal.nfe400.transformers.NFCodigoOperacaoContranotaTransformer());
+    super.bind(com.fincatto.documentofiscal.nfe400.classes.NFTipoIdentificacaoProduto.class, new com.fincatto.documentofiscal.nfe400.transformers.NFTipoIdentificacaoProdutoTransformer());
+    super.bind(com.fincatto.documentofiscal.nfe400.classes.NFIndicadorTributoEstornoPerda.class, new com.fincatto.documentofiscal.nfe400.transformers.NFIndicadorTributoEstornoPerdaTransformer());
 
     // CTe
     super.bind(CTModal.class, new CTModalTransformer());
