@@ -131,7 +131,7 @@ public class NFComEnderecoDestinatarioTest {
 
     @Test
     public void deveGerarXMLDeAcordoComOPadraoEstabelecido() {
-        final String xmlEsperado = "<enderDest xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><xLgr>ABCDEFGH</xLgr><nro>ABCDEFGH</nro><xCpl>ABCDEFGH</xCpl><xBairro>ABCDEFGH</xBairro><cMun>1234567</cMun><xMun>ABCDEFGH</xMun><CEP>12345678</CEP><UF>AB</UF><cPais>1234</cPais><xPais>ABCDEFGH</xPais><fone>5132101000</fone><email>fiscal@empresa.com.br</email></enderDest>";
+        final String xmlEsperado = "<enderDest xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><xLgr>ABCDEFGH</xLgr><nro>ABCDEFGH</nro><xCpl>ABCDEFGH</xCpl><xBairro>ABCDEFGH</xBairro><cMun>1234567</cMun><xMun>ABCDEFGH</xMun><CEP>12345678</CEP><UF>RS</UF><cPais>1234</cPais><xPais>ABCDEFGH</xPais><fone>5132101000</fone><email>fiscal@empresa.com.br</email></enderDest>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComEnderecoDestinatario().toString());
     }
 }

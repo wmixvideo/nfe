@@ -56,7 +56,7 @@ public class NFComInfoFatura extends DFBase {
      * <p>Tag {@code CompetFat}.</p>
      */
     public void setCompetencia(final String competencia) {
-        DFStringValidador.validaIntervalo(competencia, 1, 6, "Ano e mês referência do faturamento (AAAAMM)", true);
+        DFStringValidador.exatamente6N(competencia, "Ano e mês referência do faturamento (AAAAMM)");
         this.competencia = competencia;
     }
 

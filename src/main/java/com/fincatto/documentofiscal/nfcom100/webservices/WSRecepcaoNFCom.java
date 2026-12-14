@@ -18,9 +18,14 @@ import com.fincatto.documentofiscal.utils.DFSoapEnvelope;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.Signature;
+import java.security.SignatureException;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
 import java.util.Base64;
 import java.util.zip.GZIPOutputStream;
 
@@ -127,7 +132,7 @@ class WSRecepcaoNFCom implements DFLog {
             throw new IllegalArgumentException("O QR Code deve trazer a assinatura (sign) apenas na emissao em contingencia");
         }
         if (NFComTipoEmissao.CONTINGENCIA.equals(identificacao.getTipoEmissao())) {
-            this.validaAssinaturaQRCode(qrCode, chaveAcesso);
+            WSRecepcaoNFCom.validaAssinaturaQRCode(qrCode, chaveAcesso, nfcom.getAssinatura().getKeyInfo().getData().getX509certificate());
         }
         WSRecepcaoNFCom.validaContingencia(identificacao);
         if (identificacao.getCodigoUF() != this.config.getCUF()) {
@@ -140,15 +145,24 @@ class WSRecepcaoNFCom implements DFLog {
 
     /**
      * Confere o parametro {@code sign} do QR Code da contingencia: assinatura RSA-SHA1 (Base64) da chave de acesso
-     * feita com o certificado da configuracao (MOC, QR Code e Consulta Publica). A assinatura RSA (PKCS#1 v1.5) e
-     * deterministica: a chave e assinada de novo com o {@link DFAssinaturaDigital#assinarString(String)}, o mesmo
-     * usado na geracao do QR Code, e o resultado precisa ser igual ao {@code sign}.
+     * (MOC, QR Code e Consulta Publica). A conferencia usa o certificado que assinou o XML, e nao o da configuracao,
+     * para aceitar a nota emitida offline e transmitida depois da troca do certificado.
      */
-    private void validaAssinaturaQRCode(final String qrCode, final String chaveAcesso) throws Exception {
+    private static void validaAssinaturaQRCode(final String qrCode, final String chaveAcesso, final String certificadoBase64) throws Exception {
         final String parametroSign = qrCode.substring(qrCode.indexOf("&sign=") + "&sign=".length());
         final String sign = parametroSign.contains("&") ? parametroSign.substring(0, parametroSign.indexOf('&')) : parametroSign;
-        if (!new DFAssinaturaDigital(this.config).assinarString(chaveAcesso).equals(sign)) {
-            throw new IllegalArgumentException("O sign do QR Code nao e a assinatura da chave de acesso com o certificado da configuracao");
+        final Certificate certificado = CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(Base64.getMimeDecoder().decode(certificadoBase64)));
+        final Signature verificador = Signature.getInstance("SHA1withRSA");
+        verificador.initVerify(certificado.getPublicKey());
+        verificador.update(chaveAcesso.getBytes(StandardCharsets.UTF_8));
+        boolean assinaturaValida;
+        try {
+            assinaturaValida = verificador.verify(Base64.getDecoder().decode(sign));
+        } catch (final IllegalArgumentException | SignatureException e) {
+            assinaturaValida = false;
+        }
+        if (!assinaturaValida) {
+            throw new IllegalArgumentException("O sign do QR Code nao e a assinatura da chave de acesso com o certificado que assinou a NFCom");
         }
     }
 

@@ -439,7 +439,7 @@ public class FabricaDeObjetosFakeNFCom {
         objeto.setCodigoMunicipio("1234567");
         objeto.setDescricaoMunicipio("ABCDEFGH");
         objeto.setCep("12345678");
-        objeto.setUf("AB");
+        objeto.setUf("RS");
         objeto.setCodigoPais("1234");
         objeto.setDescricaoPais("ABCDEFGH");
         objeto.setTelefone("5132101000");
@@ -568,7 +568,7 @@ public class FabricaDeObjetosFakeNFCom {
         objeto.setIcmsSimplesNacional(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoICMSSN());
         objeto.setIcmsPrevistoPagamentoAntecipado(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoICMSPrevistoPagamentoAntecipado());
         objeto.setIcmsUFDestino(Collections.singletonList(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoICMSUFDestino()));
-        objeto.setIndicadorSemCST("A");
+        objeto.setIndicadorSemCST("1");
         objeto.setPis(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoPIS());
         objeto.setCofins(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoCOFINS());
         objeto.setFust(FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoFUST());
@@ -666,7 +666,7 @@ public class FabricaDeObjetosFakeNFCom {
     public static NFComInfoItemImpostoICMSSN getNFComInfoItemImpostoICMSSN() {
         final NFComInfoItemImpostoICMSSN objeto = new NFComInfoItemImpostoICMSSN();
         objeto.setSituacaoTributaria(NFComSituacaoTributariaICMS.CST_90);
-        objeto.setIndicadorSimplesNacional("A");
+        objeto.setIndicadorSimplesNacional("1");
         return objeto;
     }
 
@@ -723,7 +723,7 @@ public class FabricaDeObjetosFakeNFCom {
         objeto.setValorProduto(new BigDecimal("1.2345"));
         objeto.setValorDesconto(new BigDecimal("100.00"));
         objeto.setValorOutros(new BigDecimal("100.00"));
-        objeto.setIndicadorDevolucao("A");
+        objeto.setIndicadorDevolucao("1");
         objeto.setValorBaseCalculo(new BigDecimal("100.00"));
         objeto.setAliquotaICMS(new BigDecimal("10.00"));
         objeto.setValorICMS(new BigDecimal("100.00"));
@@ -760,7 +760,7 @@ public class FabricaDeObjetosFakeNFCom {
         objeto.setValorItemLiquido(new BigDecimal("1.2345"));
         objeto.setValorProdutoLiquido(new BigDecimal("1.2345"));
         objeto.setDataExpiracao(LocalDate.of(2026, 1, 15));
-        objeto.setIndicadorDevolucao("A");
+        objeto.setIndicadorDevolucao("1");
         objeto.setCnpjCobrancaTerceiro("12345678000195");
         objeto.setPagamentoAntecipado(FabricaDeObjetosFakeNFCom.getNFComInfoItemPagamentoAntecipado());
         return objeto;
@@ -917,7 +917,7 @@ public class FabricaDeObjetosFakeNFCom {
         final NFComTributacaoIBSCBS objeto = new NFComTributacaoIBSCBS();
         objeto.setSituacaoTributaria(NFNotaInfoImpostoTributacaoIBSCBS.CST_000);
         objeto.setClassificacaoTributaria("123456");
-        objeto.setIndicadorDoacao("A");
+        objeto.setIndicadorDoacao("1");
         objeto.setIbsCbs(FabricaDeObjetosFakeNFCom.getNFComIBSCBS());
         objeto.setSimplesNacional(FabricaDeObjetosFakeNFCom.getNFComTributacaoSimplesNacional());
         objeto.setEstornoCredito(FabricaDeObjetosFakeNFCom.getNFComEstornoCredito());

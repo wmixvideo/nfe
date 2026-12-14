@@ -1,5 +1,6 @@
 package com.fincatto.documentofiscal.nfcom100.classes.nota;
 
+import java.util.ArrayList;
 import com.fincatto.documentofiscal.nfcom100.FabricaDeObjetosFakeNFCom;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Assertions;
@@ -110,7 +111,13 @@ public class NFComInfoItemProcessoReferenciadoTest {
 
     @Test
     public void deveGerarXMLDeAcordoComOPadraoEstabelecido() {
-        final String xmlEsperado = "<gProcRef xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><vItem>1.2345</vItem><qFaturada>1.2345</qFaturada><vProd>1.2345</vProd><vDesc>100.00</vDesc><vOutro>100.00</vOutro><indDevolucao>A</indDevolucao><vBC>100.00</vBC><pICMS>10.00</pICMS><vICMS>100.00</vICMS><vPIS>100.00</vPIS><vCOFINS>100.00</vCOFINS><vFCP>100.00</vFCP><gIBSCBS><vBC>100.00</vBC><vIBSUF>100.00</vIBSUF><vIBSMun>100.00</vIBSMun><vCBS>100.00</vCBS></gIBSCBS><gProc><tpProc>0</tpProc><nProcesso>ABCDEFGH</nProcesso></gProc></gProcRef>";
+        final String xmlEsperado = "<gProcRef xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><vItem>1.2345</vItem><qFaturada>1.2345</qFaturada><vProd>1.2345</vProd><vDesc>100.00</vDesc><vOutro>100.00</vOutro><indDevolucao>1</indDevolucao><vBC>100.00</vBC><pICMS>10.00</pICMS><vICMS>100.00</vICMS><vPIS>100.00</vPIS><vCOFINS>100.00</vCOFINS><vFCP>100.00</vFCP><gIBSCBS><vBC>100.00</vBC><vIBSUF>100.00</vIBSUF><vIBSMun>100.00</vIBSMun><vCBS>100.00</vCBS></gIBSCBS><gProc><tpProc>0</tpProc><nProcesso>ABCDEFGH</nProcesso></gProc></gProcRef>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoItemProcessoReferenciado().toString());
+    }
+
+    @Test
+    public void naoDevePermitirListaDeProcessosVaziaOuIndicadorDiferenteDeUm() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemProcessoReferenciado().setProcessos(new ArrayList<>()));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemProcessoReferenciado().setIndicadorDevolucao("0"));
     }
 }

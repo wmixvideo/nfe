@@ -70,7 +70,9 @@ public class NFComTributacaoIBSCBS extends DFBase {
      * <p>Tag {@code indDoacao}.</p>
      */
     public void setIndicadorDoacao(final String indicadorDoacao) {
-        DFStringValidador.validaIntervalo(indicadorDoacao, 1, 1, "Indica se a operação é de doação");
+        if (indicadorDoacao != null) {
+            DFStringValidador.equals("1", indicadorDoacao);
+        }
         this.indicadorDoacao = indicadorDoacao;
     }
 

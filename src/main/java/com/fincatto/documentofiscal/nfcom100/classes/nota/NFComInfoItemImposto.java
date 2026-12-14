@@ -174,7 +174,9 @@ public class NFComInfoItemImposto extends DFBase {
      * <p>Tag {@code indSemCST}.</p>
      */
     public void setIndicadorSemCST(final String indicadorSemCST) {
-        DFStringValidador.validaIntervalo(indicadorSemCST, 1, 1, "Sem Situação Tributária para o ICMS");
+        if (indicadorSemCST != null) {
+            DFStringValidador.equals("1", indicadorSemCST);
+        }
         this.indicadorSemCST = indicadorSemCST;
     }
 

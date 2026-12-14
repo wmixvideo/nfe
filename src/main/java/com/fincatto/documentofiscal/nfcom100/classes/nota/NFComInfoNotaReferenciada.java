@@ -83,6 +83,9 @@ public class NFComInfoNotaReferenciada extends DFBase {
      */
     public void setNumero(final String numero) {
         DFStringValidador.validaIntervalo(numero, 1, 9, "Número do documento fiscal", true);
+        if (numero != null && !numero.matches("[1-9][0-9]{0,8}")) {
+            throw new IllegalStateException(String.format("Número do documento fiscal (%s) fora do padrao do XSD", numero));
+        }
         this.numero = numero;
     }
 
@@ -95,7 +98,7 @@ public class NFComInfoNotaReferenciada extends DFBase {
      * <p>Tag {@code CompetEmis}.</p>
      */
     public void setCompetenciaEmissao(final String competenciaEmissao) {
-        DFStringValidador.validaIntervalo(competenciaEmissao, 1, 6, "Ano e mês da emissão da NF (AAAAMM)", true);
+        DFStringValidador.exatamente6N(competenciaEmissao, "Ano e mês da emissão da NF (AAAAMM)");
         this.competenciaEmissao = competenciaEmissao;
     }
 

@@ -133,7 +133,9 @@ public class NFComInfoItemProcessoReferenciado extends DFBase {
      * <p>Tag {@code indDevolucao}.</p>
      */
     public void setIndicadorDevolucao(final String indicadorDevolucao) {
-        DFStringValidador.validaIntervalo(indicadorDevolucao, 1, 1, "Indicador de devolução do valor do item");
+        if (indicadorDevolucao != null) {
+            DFStringValidador.equals("1", indicadorDevolucao);
+        }
         this.indicadorDevolucao = indicadorDevolucao;
     }
 
@@ -231,7 +233,7 @@ public class NFComInfoItemProcessoReferenciado extends DFBase {
      * <p>Tag {@code gProc}.</p>
      */
     public void setProcessos(final List<NFComInfoItemProcesso> processos) {
-        this.processos = DFListValidador.validaListaNaoObrigatoria(processos, 10, "Processos");
+        this.processos = DFListValidador.validaListaObrigatoria(processos, 10, "Processos");
     }
 
 }

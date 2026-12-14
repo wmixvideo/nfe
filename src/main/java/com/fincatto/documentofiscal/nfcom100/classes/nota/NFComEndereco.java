@@ -147,7 +147,9 @@ public class NFComEndereco extends DFBase {
      * <p>Tag {@code UF}.</p>
      */
     public void setUf(final String uf) {
-        DFStringValidador.validaIntervalo(uf, 2, 2, "Sigla da UF");
+        if (uf != null && !uf.matches("AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO|EX")) {
+            throw new IllegalStateException(String.format("Sigla da UF (%s) fora do padrao do XSD", uf));
+        }
         this.uf = uf;
     }
 

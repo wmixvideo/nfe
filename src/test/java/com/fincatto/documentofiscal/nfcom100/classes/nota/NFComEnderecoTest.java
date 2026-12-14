@@ -124,4 +124,10 @@ public class NFComEnderecoTest {
         final String xmlEsperado = "<enderEmit xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><xLgr>Rua dos Andradas</xLgr><nro>1000</nro><xBairro>Centro Historico</xBairro><cMun>4314902</cMun><xMun>Porto Alegre</xMun><CEP>90020000</CEP><UF>RS</UF><fone>5132101000</fone><email>fiscal@empresa.com.br</email></enderEmit>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComEndereco().toString());
     }
+
+    @Test
+    public void naoDevePermitirUfInexistente() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComEndereco().setUf("XX"));
+        new NFComEndereco().setUf("EX");
+    }
 }

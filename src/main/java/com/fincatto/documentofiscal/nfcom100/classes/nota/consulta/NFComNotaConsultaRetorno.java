@@ -22,7 +22,7 @@ public class NFComNotaConsultaRetorno extends DFBase {
 
     private static final long serialVersionUID = 3787562490844268952L;
 
-    @Attribute(name = "versao", required = false)
+    @Attribute(name = "versao")
     private String versao; // versao
 
     @Element(name = "tpAmb")

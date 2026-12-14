@@ -97,4 +97,11 @@ public class NFComInfoItemImpostoICMS20Test {
         final String xmlEsperado = "<ICMS20 xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><CST>20</CST><pRedBC>10.00</pRedBC><vBC>100.00</vBC><pICMS>10.00</pICMS><vICMS>100.00</vICMS><vICMSDeson>100.00</vICMSDeson><cBenef>ABCDEFGH</cBenef><pFCP>17.50</pFCP><vFCP>100.00</vFCP></ICMS20>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoICMS20().toString());
     }
+
+    @Test
+    public void devePermitirCodigoBeneficioFiscalSomenteCom8Ou10Caracteres() {
+        new NFComInfoItemImpostoICMS20().setCodigoBeneficioFiscal("RS123456");
+        new NFComInfoItemImpostoICMS20().setCodigoBeneficioFiscal("RS12345678");
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemImpostoICMS20().setCodigoBeneficioFiscal("RS1234567"));
+    }
 }

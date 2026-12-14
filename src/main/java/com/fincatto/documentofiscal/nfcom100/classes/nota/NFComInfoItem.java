@@ -116,6 +116,9 @@ public class NFComInfoItem extends DFBase {
      */
     public void setNumeroItem(final String numeroItem) {
         DFStringValidador.validaIntervalo(numeroItem, 1, 4, "Número do item da NFCom", true);
+        if (numeroItem != null && !numeroItem.matches("[1-9][0-9]{0,3}")) {
+            throw new IllegalStateException(String.format("Número do item da NFCom (%s) fora do padrao do XSD", numeroItem));
+        }
         this.numeroItem = numeroItem;
     }
 
@@ -157,7 +160,9 @@ public class NFComInfoItem extends DFBase {
      * <p>Tag {@code indNFComAntPapelFatCentral}.</p>
      */
     public void setIndicadorNFComAnteriorFaturamentoCentralizado(final String indicadorNFComAnteriorFaturamentoCentralizado) {
-        DFStringValidador.validaIntervalo(indicadorNFComAnteriorFaturamentoCentralizado, 1, 1, "Indicador de Nota anterior em papel no faturamento centralizado");
+        if (indicadorNFComAnteriorFaturamentoCentralizado != null) {
+            DFStringValidador.equals("1", indicadorNFComAnteriorFaturamentoCentralizado);
+        }
         this.indicadorNFComAnteriorFaturamentoCentralizado = indicadorNFComAnteriorFaturamentoCentralizado;
     }
 

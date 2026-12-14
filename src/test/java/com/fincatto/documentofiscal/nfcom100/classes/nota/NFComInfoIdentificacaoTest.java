@@ -1,5 +1,6 @@
 package com.fincatto.documentofiscal.nfcom100.classes.nota;
 
+import com.fincatto.documentofiscal.DFModelo;
 import com.fincatto.documentofiscal.nfcom100.FabricaDeObjetosFakeNFCom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -173,5 +174,14 @@ public class NFComInfoIdentificacaoTest {
     public void deveGerarXMLDeAcordoComOPadraoEstabelecido() {
         final String xmlEsperado = "<ide xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><cUF>43</cUF><tpAmb>2</tpAmb><mod>62</mod><serie>1</serie><nNF>123</nNF><cNF>1234567</cNF><cDV>4</cDV><dhEmi>2026-05-10T10:30:00-03:00</dhEmi><tpEmis>1</tpEmis><nSiteAutoriz>0</nSiteAutoriz><cMunFG>4314902</cMunFG><finNFCom>0</finNFCom><tpFat>0</tpFat><verProc>java-nfe-1.0</verProc></ide>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoIdentificacao().toString());
+    }
+
+    @Test
+    public void naoDevePermitirValoresForaDoPadraoDoXSD() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoIdentificacao().setNumero(0));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new NFComInfoIdentificacao().setModelo(DFModelo.NFE));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoIdentificacao().setIndicadorPrePago("2"));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoIdentificacao().setIndicadorCessaoMeiosRede("0"));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoIdentificacao().setIndicadorNotaEntrada("A"));
     }
 }

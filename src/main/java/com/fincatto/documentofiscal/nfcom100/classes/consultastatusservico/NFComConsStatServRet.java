@@ -20,7 +20,7 @@ public class NFComConsStatServRet extends DFBase {
 
     private static final long serialVersionUID = 5473753368912417610L;
 
-    @Attribute(name = "versao", required = false)
+    @Attribute(name = "versao")
     private String versao; // versao
 
     @Element(name = "tpAmb")

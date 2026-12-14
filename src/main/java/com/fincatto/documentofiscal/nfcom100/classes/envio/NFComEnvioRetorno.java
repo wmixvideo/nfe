@@ -20,7 +20,7 @@ public class NFComEnvioRetorno extends DFBase {
 
     private static final long serialVersionUID = 1447690539933062361L;
 
-    @Attribute(name = "versao", required = false)
+    @Attribute(name = "versao")
     private String versao; // versao
 
     @Element(name = "tpAmb")

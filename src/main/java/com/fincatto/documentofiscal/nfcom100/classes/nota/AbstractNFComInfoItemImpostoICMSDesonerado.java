@@ -46,7 +46,9 @@ public abstract class AbstractNFComInfoItemImpostoICMSDesonerado extends Abstrac
      * <p>Tag {@code cBenef}.</p>
      */
     public void setCodigoBeneficioFiscal(final String codigoBeneficioFiscal) {
-        DFStringValidador.validaIntervalo(codigoBeneficioFiscal, 1, 10, "Código de Benefício Fiscal na UF aplicado ao item");
+        if (codigoBeneficioFiscal != null && !codigoBeneficioFiscal.matches("[!-\u00ff]{8}|[!-\u00ff]{10}")) {
+            throw new IllegalStateException(String.format("Código de Benefício Fiscal na UF aplicado ao item (%s) fora do padrao do XSD", codigoBeneficioFiscal));
+        }
         this.codigoBeneficioFiscal = codigoBeneficioFiscal;
     }
 }

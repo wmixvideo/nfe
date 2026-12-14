@@ -49,7 +49,9 @@ public class NFComInfoItemImpostoICMSSN extends DFBase {
      * <p>Tag {@code indSN}.</p>
      */
     public void setIndicadorSimplesNacional(final String indicadorSimplesNacional) {
-        DFStringValidador.validaIntervalo(indicadorSimplesNacional, 1, 1, "Indica se o contribuinte é Simples Nacional 1=Sim");
+        if (indicadorSimplesNacional != null) {
+            DFStringValidador.equals("1", indicadorSimplesNacional);
+        }
         this.indicadorSimplesNacional = indicadorSimplesNacional;
     }
 

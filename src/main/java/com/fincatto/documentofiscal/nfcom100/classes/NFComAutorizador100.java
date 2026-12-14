@@ -81,8 +81,12 @@ public enum NFComAutorizador100 {
 
     /**
      * Retorna o autorizador da UF ou a SVRS, que atende as UFs sem autorizador proprio.
+     * @throws IllegalArgumentException se a UF for nula ou nao for estadual (Nacional, RFB, BRId e Exterior)
      */
     public static NFComAutorizador100 valueOfCodigoUF(final DFUnidadeFederativa uf) {
+        if (uf == null || Integer.parseInt(uf.getCodigoIbge()) >= 90) {
+            throw new IllegalArgumentException("A NFCom nao possui autorizador para a UF " + uf);
+        }
         for (final NFComAutorizador100 autorizador : NFComAutorizador100.values()) {
             if (Arrays.asList(autorizador.ufs).contains(uf)) {
                 return autorizador;

@@ -122,6 +122,9 @@ public class NFComInfoIdentificacao extends DFBase {
      * <p>Tag {@code mod}.</p>
      */
     public void setModelo(final DFModelo modelo) {
+        if (modelo != null && modelo != DFModelo.NFCOM) {
+            throw new IllegalArgumentException("O modelo da NFCom deve ser 62, mas foi informado " + modelo.getCodigo());
+        }
         this.modelo = modelo;
     }
 
@@ -148,6 +151,9 @@ public class NFComInfoIdentificacao extends DFBase {
      */
     public void setNumero(final Integer numero) {
         DFIntegerValidador.tamanho9(numero, "Número");
+        if (numero != null && numero < 1) {
+            throw new IllegalStateException("Número deve ser maior que zero");
+        }
         this.numero = numero;
     }
 
@@ -281,7 +287,9 @@ public class NFComInfoIdentificacao extends DFBase {
      * <p>Tag {@code indPrePago}.</p>
      */
     public void setIndicadorPrePago(final String indicadorPrePago) {
-        DFStringValidador.validaIntervalo(indicadorPrePago, 1, 1, "Indicador de serviço pré-pago");
+        if (indicadorPrePago != null) {
+            DFStringValidador.equals("1", indicadorPrePago);
+        }
         this.indicadorPrePago = indicadorPrePago;
     }
 
@@ -296,7 +304,9 @@ public class NFComInfoIdentificacao extends DFBase {
      * <p>Tag {@code indCessaoMeiosRede}.</p>
      */
     public void setIndicadorCessaoMeiosRede(final String indicadorCessaoMeiosRede) {
-        DFStringValidador.validaIntervalo(indicadorCessaoMeiosRede, 1, 1, "Indicador de Sessão de Meios de Rede");
+        if (indicadorCessaoMeiosRede != null) {
+            DFStringValidador.equals("1", indicadorCessaoMeiosRede);
+        }
         this.indicadorCessaoMeiosRede = indicadorCessaoMeiosRede;
     }
 
@@ -310,7 +320,9 @@ public class NFComInfoIdentificacao extends DFBase {
      * <p>Tag {@code indNotaEntrada}.</p>
      */
     public void setIndicadorNotaEntrada(final String indicadorNotaEntrada) {
-        DFStringValidador.validaIntervalo(indicadorNotaEntrada, 1, 1, "Indicador de nota de entrada");
+        if (indicadorNotaEntrada != null) {
+            DFStringValidador.equals("1", indicadorNotaEntrada);
+        }
         this.indicadorNotaEntrada = indicadorNotaEntrada;
     }
 

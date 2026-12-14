@@ -77,4 +77,11 @@ public class NFComAutorizador100Test {
         Assertions.assertEquals(NFComAutorizador100.MS, NFComAutorizador100.valueOfCodigoUF(DFUnidadeFederativa.MS));
         Assertions.assertEquals(NFComAutorizador100.MT, NFComAutorizador100.valueOfCodigoUF(DFUnidadeFederativa.MT));
     }
+
+    @Test
+    public void naoDeveRetornarAutorizadorParaUFNulaOuNaoEstadual() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> NFComAutorizador100.valueOfCodigoUF(null));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> NFComAutorizador100.valueOfCodigoUF(DFUnidadeFederativa.RFB));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> NFComAutorizador100.valueOfCodigoUF(DFUnidadeFederativa.EX));
+    }
 }

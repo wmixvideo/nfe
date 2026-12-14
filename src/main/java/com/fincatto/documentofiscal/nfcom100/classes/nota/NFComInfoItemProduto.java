@@ -119,7 +119,9 @@ public class NFComInfoItemProduto extends DFBase {
      * <p>Tag {@code CFOP}.</p>
      */
     public void setCfop(final String cfop) {
-        DFStringValidador.validaIntervalo(cfop, 4, 4, "CFOP", true);
+        if (cfop != null && !cfop.matches("[123567][0-9]([0-9][1-9]|[1-9][0-9])")) {
+            throw new IllegalStateException(String.format("CFOP (%s) fora do padrao do XSD", cfop));
+        }
         this.cfop = cfop;
     }
 
@@ -255,7 +257,9 @@ public class NFComInfoItemProduto extends DFBase {
      * <p>Tag {@code indDevolucao}.</p>
      */
     public void setIndicadorDevolucao(final String indicadorDevolucao) {
-        DFStringValidador.validaIntervalo(indicadorDevolucao, 1, 1, "Indicador de devolução do valor do item");
+        if (indicadorDevolucao != null) {
+            DFStringValidador.equals("1", indicadorDevolucao);
+        }
         this.indicadorDevolucao = indicadorDevolucao;
     }
 

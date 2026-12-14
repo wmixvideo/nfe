@@ -63,4 +63,9 @@ public class NFComInfoFaturaTest {
         final String xmlEsperado = "<gFat xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><CompetFat>202605</CompetFat><dVencFat>2026-06-10</dVencFat><dPerUsoIni>2026-04-01</dPerUsoIni><dPerUsoFim>2026-04-30</dPerUsoFim><codBarras>23790000000000000000000000000000000000000000</codBarras></gFat>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoFatura().toString());
     }
+
+    @Test
+    public void naoDevePermitirCompetenciaSemSeisDigitos() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoFatura().setCompetencia("20261"));
+    }
 }

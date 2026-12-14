@@ -121,6 +121,10 @@ abstract class WSRecepcaoEvento implements DFLog {
         }
         final NFComChaveParser chaveParser = new NFComChaveParser(chaveAcesso);
         chaveParser.validaChaveNFCom();
+        final String cnpjEmitente = chaveParser.getCnpjEmitente();
+        if (cnpjEmitente == null) {
+            throw new IllegalArgumentException(String.format("O CNPJ do emitente na chave de acesso (%s) e invalido", chaveParser.getChave()));
+        }
 
         final NFComDetalhamentoEvento detalhamentoEvento = new NFComDetalhamentoEvento();
         detalhamentoEvento.setVersaoEvento(NFComConfig.VERSAO);
@@ -130,7 +134,7 @@ abstract class WSRecepcaoEvento implements DFLog {
         infoEvento.setIdentificador(String.format("ID%s%s%03d", codigoEvento, chaveParser.getChave(), sequencialEvento));
         infoEvento.setOrgao(chaveParser.getNFUnidadeFederativa());
         infoEvento.setAmbiente(this.config.getAmbiente());
-        infoEvento.setCnpj(chaveParser.getCnpjEmitente());
+        infoEvento.setCnpj(cnpjEmitente);
         infoEvento.setChave(chaveParser.getChave());
         infoEvento.setDataHoraEvento(ZonedDateTime.now(this.config.getTimeZone().toZoneId()));
         infoEvento.setCodigoEvento(codigoEvento);

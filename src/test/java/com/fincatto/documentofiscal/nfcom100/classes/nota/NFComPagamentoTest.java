@@ -81,4 +81,11 @@ public class NFComPagamentoTest {
         final String xmlEsperado = "<pgto nPag=\"12\" idTransacao=\"ABCDEFGH\" xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><tpMeioPgto>12</tpMeioPgto><CNPJReceb>12345678000195</CNPJReceb><CNPJBasePSP>ABCDEFGH</CNPJBasePSP></pgto>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComPagamento().toString());
     }
+
+    @Test
+    public void naoDevePermitirNumeroPagamentoForaDoPadrao() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComPagamento().setNumeroPagamento("0"));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComPagamento().setNumeroPagamento("991"));
+        new NFComPagamento().setNumeroPagamento("990");
+    }
 }

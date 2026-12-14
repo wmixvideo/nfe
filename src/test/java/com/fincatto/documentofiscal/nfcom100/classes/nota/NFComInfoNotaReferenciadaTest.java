@@ -76,4 +76,10 @@ public class NFComInfoNotaReferenciadaTest {
         final String xmlEsperado = "<gNF xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><CNPJ>12345678000195</CNPJ><mod>21</mod><serie>ABC</serie><nNF>12345678</nNF><CompetEmis>123456</CompetEmis><hash115>aWV4ZW1wbG9kZWhhc2gxMjM0NTY3OA==</hash115></gNF>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoNotaReferenciada().toString());
     }
+
+    @Test
+    public void naoDevePermitirNumeroZeroOuCompetenciaSemSeisDigitos() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoNotaReferenciada().setNumero("0"));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoNotaReferenciada().setCompetenciaEmissao("20261"));
+    }
 }

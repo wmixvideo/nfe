@@ -81,6 +81,9 @@ public class NFComPagamento extends DFBase {
      */
     public void setNumeroPagamento(final String numeroPagamento) {
         DFStringValidador.validaIntervalo(numeroPagamento, 1, 3, "Número sequencial do pagamento", true);
+        if (numeroPagamento != null && !numeroPagamento.matches("[1-9][0-9]{0,1}|[1-8][0-9]{2}|9[0-8][0-9]|990")) {
+            throw new IllegalStateException(String.format("Número sequencial do pagamento (%s) fora do padrao do XSD", numeroPagamento));
+        }
         this.numeroPagamento = numeroPagamento;
     }
 

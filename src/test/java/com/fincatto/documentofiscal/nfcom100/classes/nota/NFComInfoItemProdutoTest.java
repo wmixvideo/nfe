@@ -142,7 +142,13 @@ public class NFComInfoItemProdutoTest {
 
     @Test
     public void deveGerarXMLDeAcordoComOPadraoEstabelecido() {
-        final String xmlEsperado = "<prod xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><cProd>ABCDEFGH</cProd><xProd>ABCDEFGH</xProd><cClass>1234567</cClass><CFOP>1234</CFOP><CNPJLD>12345678000195</CNPJLD><uMed>1</uMed><qFaturada>1.2345</qFaturada><vItem>1.2345</vItem><vDesc>100.00</vDesc><vOutro>100.00</vOutro><vProd>1.2345</vProd><vItemLiq>1.2345</vItemLiq><vProdLiq>1.2345</vProdLiq><dExpiracao>2026-01-15</dExpiracao><indDevolucao>A</indDevolucao><CNPJCobrTerc>12345678000195</CNPJCobrTerc><gPagAntecipado><chDFePagAnt>ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCD</chDFePagAnt><nItemPagAnt>ABC</nItemPagAnt></gPagAntecipado></prod>";
+        final String xmlEsperado = "<prod xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><cProd>ABCDEFGH</cProd><xProd>ABCDEFGH</xProd><cClass>1234567</cClass><CFOP>1234</CFOP><CNPJLD>12345678000195</CNPJLD><uMed>1</uMed><qFaturada>1.2345</qFaturada><vItem>1.2345</vItem><vDesc>100.00</vDesc><vOutro>100.00</vOutro><vProd>1.2345</vProd><vItemLiq>1.2345</vItemLiq><vProdLiq>1.2345</vProdLiq><dExpiracao>2026-01-15</dExpiracao><indDevolucao>1</indDevolucao><CNPJCobrTerc>12345678000195</CNPJCobrTerc><gPagAntecipado><chDFePagAnt>ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCD</chDFePagAnt><nItemPagAnt>ABC</nItemPagAnt></gPagAntecipado></prod>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoItemProduto().toString());
+    }
+
+    @Test
+    public void naoDevePermitirCfopForaDoPadrao() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemProduto().setCfop("0000"));
+        new NFComInfoItemProduto().setCfop("5301");
     }
 }
