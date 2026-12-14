@@ -1,6 +1,7 @@
 package com.fincatto.documentofiscal.nfe400.classes.nota;
 
 import com.fincatto.documentofiscal.DFBase;
+import com.fincatto.documentofiscal.nfe400.classes.NFIndicadorTributoEstornoPerda;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
 import org.simpleframework.xml.Element;
 
@@ -19,6 +20,9 @@ public class NFNotaInfoDFeReferenciado extends DFBase {
     @Element(required = false)
     private Integer nItem; // VC03
 
+    @Element(name = "indRefPerda", required = false)
+    private NFIndicadorTributoEstornoPerda indicadorTributoEstornoPerda;
+
     public String getChaveAcesso() {
         return chaveAcesso;
     }
@@ -34,6 +38,14 @@ public class NFNotaInfoDFeReferenciado extends DFBase {
 
     public void setNItem(Integer nItem) {
         this.nItem = nItem;
+    }
+
+    public NFIndicadorTributoEstornoPerda getIndicadorTributoEstornoPerda() {
+        return indicadorTributoEstornoPerda;
+    }
+
+    public void setIndicadorTributoEstornoPerda(NFIndicadorTributoEstornoPerda indicadorTributoEstornoPerda) {
+        this.indicadorTributoEstornoPerda = indicadorTributoEstornoPerda;
     }
 
 }
