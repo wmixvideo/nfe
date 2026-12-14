@@ -1,7 +1,7 @@
 package com.fincatto.documentofiscal.nfe400.webservices;
 
 import com.fincatto.documentofiscal.DFUnidadeFederativa;
-import com.fincatto.documentofiscal.nfe310.NFeConfigFake;
+import com.fincatto.documentofiscal.nfe400.NFeConfigFake;
 import com.fincatto.documentofiscal.nfe400.classes.cadastro.NFRetornoConsultaCadastro;
 import com.fincatto.documentofiscal.utils.DFHttpClient;
 import org.junit.jupiter.api.Assertions;
