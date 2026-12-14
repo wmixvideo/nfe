@@ -101,7 +101,7 @@ class DanfeCabecalhoTest {
     void deveCentralizarOEmitenteNoQuadroSemLogotipo() throws Exception {
         final byte[] pdf = gerador.gerar(notaComEmitenteCurto(), null);
         Assertions.assertFalse(temImagem(pdf));
-        final float centroDoQuadro = DanfeCanvas.MARGEM + DanfeCabecalho.LARGURA_EMITENTE / 2;
+        final float centroDoQuadro = DanfeCanvas.MARGEM + DanfeLeiaute.RETRATO.larguraEmitente / 2;
         final TextPosition[] razaoSocial = letras(pdf, "Empresa Exemplo Ltda");
         Assertions.assertEquals(centroDoQuadro, centro(razaoSocial), 0.5f, "razão social centralizada");
         Assertions.assertTrue(razaoSocial[0].getFont().getName().contains("Bold"), "razão social em negrito");
@@ -182,5 +182,26 @@ class DanfeCabecalhoTest {
                 .replaceAll("(?s)<CNAE>.*?</CNAE>", "");
         Assertions.assertFalse(xml.contains("<IEST>"));
         Assertions.assertTrue(texto(gerador.gerar(xml, null)).contains("DANFE"));
+    }
+
+    @Test
+    void naoDeveCortarOEnderecoDoEmitenteComTextosNoTamanhoMaximoELogotipo() throws Exception {
+        final NFNotaProcessada nota = DanfeFixtures.notaProcessada();
+        final String sessenta = "AVENIDA DAS INDUSTRIAS DE TRANSFORMACAO E COMERCIO EXTERIOR";
+        nota.getNota().getInfo().getEmitente().setRazaoSocial("EMPRESA DE NOME MUITO COMPRIDO COMERCIO E INDUSTRIA LTDA ME");
+        final com.fincatto.documentofiscal.nfe400.classes.NFEndereco endereco = nota.getNota().getInfo().getEmitente().getEndereco();
+        endereco.setLogradouro(sessenta);
+        endereco.setComplemento(sessenta);
+        endereco.setBairro(sessenta);
+        endereco.setDescricaoMunicipio("VILA BELA DA SANTISSIMA TRINDADE DOS CAMPOS GERAIS");
+        final java.io.ByteArrayOutputStream logo = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4, 2, java.awt.image.BufferedImage.TYPE_INT_RGB), "png", logo);
+        for (final DanfeOrientacao orientacao : DanfeOrientacao.values()) {
+            try (final org.apache.pdfbox.pdmodel.PDDocument documento = org.apache.pdfbox.Loader.loadPDF(new NFGeraDanfe(orientacao).gerar(nota, logo.toByteArray()))) {
+                final String texto = new org.apache.pdfbox.text.PDFTextStripper().getText(documento).replaceAll("\\s", "");
+                Assertions.assertTrue(texto.contains("CEP" + DanfeFormatador.cep(endereco.getCep())), "CEP em " + orientacao);
+                Assertions.assertTrue(texto.contains("Fone:" + DanfeFormatador.telefone(endereco.getTelefone()).replace(" ", "")), "fone em " + orientacao);
+            }
+        }
     }
 }

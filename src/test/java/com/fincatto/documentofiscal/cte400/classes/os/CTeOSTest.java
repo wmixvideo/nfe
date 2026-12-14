@@ -13,6 +13,7 @@ import com.fincatto.documentofiscal.cte400.classes.CTProcessoEmissao;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoImpressao;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeTributario;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoServicoOS;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoIdeGrupoMultaJuros;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosICMSPrevistoPagtoAntecip;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
@@ -49,6 +50,39 @@ public class CTeOSTest {
         identificacao.setJustificativa("Justificativa de contingencia");
         final String xml = identificacao.toString();
         Assertions.assertTrue(xml.endsWith("<xJust>Justificativa de contingencia</xJust><gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>10.00</pRedutor><tpOperGov>2</tpOperGov><refDFeAnt>12345678901234567890123456789012345678901234</refDFeAnt></gCompraGov></ide>"), xml);
+    }
+
+    @Test
+    public void deveGerarGrupoMultaJurosNoFimDaIdentificacao() {
+        final CTeOSInfoIdentificacao identificacao = identificacao();
+        identificacao.setGrupoMultaJuros(grupoMultaJuros());
+        final String xml = identificacao.toString();
+        Assertions.assertTrue(xml.endsWith("</gCompraGov><gMultaJuros><chCTeRef>42180112345678000190570010000001231234567890</chCTeRef></gMultaJuros></ide>"), xml);
+    }
+
+    @Test
+    public void naoDeveGerarGrupoMultaJurosQuandoNulo() {
+        Assertions.assertFalse(identificacao().toString().contains("gMultaJuros"));
+    }
+
+    @Test
+    public void deveValidarGrupoMultaJurosContraXSD() throws Exception {
+        final CTeOS cteOS = new CTeOS();
+        cteOS.setVersao("4.00");
+        cteOS.setInfo(info());
+        cteOS.getInfo().getIdentificacao().setGrupoMultaJuros(grupoMultaJuros());
+        try {
+            DFXMLValidador.validaNotaCTeOS400(cteOS.toString());
+            Assertions.fail("Esperava falha de validacao apenas pela ausencia da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
+    }
+
+    private CTeNotaInfoIdeGrupoMultaJuros grupoMultaJuros() {
+        final CTeNotaInfoIdeGrupoMultaJuros grupo = new CTeNotaInfoIdeGrupoMultaJuros();
+        grupo.setChaveCTeReferenciado("42180112345678000190570010000001231234567890");
+        return grupo;
     }
 
     @Test
