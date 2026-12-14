@@ -152,7 +152,7 @@ class WSRecepcaoNFCom implements DFLog {
         final String parametroSign = qrCode.substring(qrCode.indexOf("&sign=") + "&sign=".length());
         final String sign = parametroSign.contains("&") ? parametroSign.substring(0, parametroSign.indexOf('&')) : parametroSign;
         final Certificate certificado = CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(Base64.getMimeDecoder().decode(certificadoBase64)));
-        final Signature verificador = Signature.getInstance("SHA1withRSA");
+        final Signature verificador = Signature.getInstance("SHA1withRSA"); // NOSONAR: o leiaute do QR Code da NFCom exige RSA-SHA1 no sign
         verificador.initVerify(certificado.getPublicKey());
         verificador.update(chaveAcesso.getBytes(StandardCharsets.UTF_8));
         boolean assinaturaValida;
