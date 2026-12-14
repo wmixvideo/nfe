@@ -1,22 +1,15 @@
 package com.fincatto.documentofiscal.nfe400.classes.nota;
 
+import com.fincatto.documentofiscal.nfe400.FabricaDeObjetosFake;
 import com.fincatto.documentofiscal.nfe400.classes.NFNotaInfoImpostoTributacaoIS;
+import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXParseException;
 
-import javax.xml.XMLConstants;
-import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.SchemaFactory;
-import java.io.StringReader;
 import java.math.BigDecimal;
 
 public class NFNotaInfoItemImpostoISTest {
-
-    // TIS nao e elemento raiz no XSD: o wrapper inclui os tipos do pacote ativo e declara a raiz
-    private static final String XSD_WRAPPER = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" elementFormDefault=\"qualified\">"
-            + "<xs:include schemaLocation=\"DFeTiposBasicos_v1.00.xsd\"/>"
-            + "<xs:element name=\"NFNotaInfoItemImpostoIS\" type=\"TIS\"/>"
-            + "</xs:schema>";
 
     @Test
     public void naoDevePermitirAdRemISComTamanhoInvalido() {
@@ -50,14 +43,25 @@ public class NFNotaInfoItemImpostoISTest {
     }
 
     @Test
-    public void deveGerarXMLDeAcordoComOPadraoEstabelecido() throws Exception {
+    public void deveGerarXMLDeAcordoComOPadraoEstabelecido() {
         final String xmlEsperado = "<NFNotaInfoItemImpostoIS><CSTIS>000</CSTIS><cClassTribIS>000001</cClassTribIS><vBCIS>1000.00</vBCIS><pIS>10.00</pIS><adRemIS>2.50</adRemIS><uTrib>UN</uTrib><qTrib>3.0000</qTrib><vIS>107.50</vIS></NFNotaInfoItemImpostoIS>";
-        final String xml = getISCompleto().toString();
-        Assertions.assertEquals(xmlEsperado, xml);
+        Assertions.assertEquals(xmlEsperado, getISCompleto().toString());
+    }
 
-        final StreamSource xsd = new StreamSource(new StringReader(XSD_WRAPPER),
-                getClass().getClassLoader().getResource("schemas/PL_010g_v1.03/").toString() + "wrapper.xsd");
-        SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI).newSchema(xsd).newValidator().validate(new StreamSource(new StringReader(xml)));
+    @Test
+    public void deveValidarNotaComImpostoSeletivoNoXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        for (final NFNotaInfoItem item : nota.getInfo().getItens()) {
+            item.getImposto().setIs(getISCompleto());
+        }
+        final String xml = nota.toString();
+        Assertions.assertTrue(xml.contains("<adRemIS>2.50</adRemIS>"), xml);
+        try {
+            DFXMLValidador.validaNota400(xml);
+            Assertions.fail("Esperava falha de validacao apenas pela ausencia da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
     }
 
     private static NFNotaInfoItemImpostoIS getISCompleto() {
