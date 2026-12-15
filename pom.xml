@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.github.wmixvideo</groupId>
     <artifactId>nfe</artifactId>
-    <version>5.1.15-SNAPSHOT</version>
+    <version>5.1.17-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>nfe</name>
     <description>Biblioteca de comunicacao de nota fiscal eletronica brasileira</description>
@@ -39,7 +39,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <simple-xml.version>2.7.1</simple-xml.version>
-		<httpclient5.version>5.6.5</httpclient5.version>
+		<httpclient5.version>5.6.6</httpclient5.version>
     </properties>
 
     <dependencies>
@@ -170,7 +170,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.7.0</version>
             </plugin>
 
             <!-- Cobertura de testes -->
@@ -334,7 +334,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
-                        <version>3.6.1</version>
+                        <version>3.7.0</version>
                     </plugin>
                 </plugins>
             </build>

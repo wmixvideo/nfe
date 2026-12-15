@@ -10,6 +10,7 @@ import com.fincatto.documentofiscal.cte400.classes.*;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoCTeNormalInfoCarga;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoCTeNormalInfoCargaInformacoesQuantidadeCarga;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoCTeNormalInfoModal;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoIdeGrupoMultaJuros;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosIBSCBS;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
@@ -52,6 +53,9 @@ public class CTeNotaSimpTest {
         final CTeNotaSimp cteSimp = novoCTeSimpRodoviario();
         final CTeNotaSimpInfo info = cteSimp.getInfCte();
         info.getIde().setGrupoCompraGovernamental(FabricaDeObjetosFake.getGrupoCompraGovernamental());
+        final CTeNotaInfoIdeGrupoMultaJuros grupoMultaJuros = new CTeNotaInfoIdeGrupoMultaJuros();
+        grupoMultaJuros.setChaveCTeReferenciado(CHAVE_44);
+        info.getIde().setGrupoMultaJuros(grupoMultaJuros);
         final CTeNotaSimpInfoDet det = info.getDet().get(0);
         det.setVPrestLiq(new BigDecimal("90.00"));
         det.setIbsCbs(ibsCbs());
@@ -61,6 +65,7 @@ public class CTeNotaSimpTest {
         final String xml = cteSimp.toString();
         Assertions.assertTrue(xml.contains("<vPrest>100.00</vPrest><vPrestLiq>90.00</vPrestLiq><vRec>100.00</vRec><IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib></IBSCBS><infNFe>"), xml);
         Assertions.assertFalse(xml.contains("<imp><IBSCBS>"), xml);
+        Assertions.assertTrue(xml.contains("</gCompraGov><gMultaJuros><chCTeRef>" + CHAVE_44 + "</chCTeRef></gMultaJuros></ide>"), xml);
         try {
             DFXMLValidador.validaNotaCteSimp400(xml);
             Assertions.fail("Esperava falha de validacao apenas pela ausencia da assinatura (Signature)");

@@ -535,6 +535,92 @@ class NFGeraDanfeNfceTest {
     }
 
     @Test
+    void deveImprimirOsTitulosDosItensEmUmaLinhaSoComValoresComuns() throws Exception {
+        Assertions.assertTrue(textoDe(DanfeNfceFixtures.nfce().build()).contains("CÓDIGO DESCRIÇÃO QTDE UN VL UNIT VL TOTAL"));
+    }
+
+    @Test
+    void deveImprimirOEanNaColunaCodigoQuandoInformado() throws Exception {
+        final String texto = textoDe(DanfeNfceFixtures.nfce().ean("7891234567895").item("PROD001", "ITEM COM EAN", "1.0000", "UN", "10.00", "10.00").build());
+        Assertions.assertTrue(texto.contains("7891234567895 ITEM COM EAN"), texto);
+        Assertions.assertFalse(texto.contains("PROD001"), texto);
+    }
+
+    @Test
+    void deveImprimirOCodigoDoProdutoNaColunaCodigoQuandoSemGtin() throws Exception {
+        final String texto = textoDe(DanfeNfceFixtures.nfce().ean("SEM GTIN").item("PROD001", "ITEM SEM EAN", "1.0000", "UN", "10.00", "10.00").build());
+        Assertions.assertTrue(texto.contains("PROD001 ITEM SEM EAN"), texto);
+        Assertions.assertFalse(texto.contains("SEM GTIN"), texto);
+    }
+
+    @Test
+    void deveManterOsItensNaAreaUtilComCodigoMaximoEValoresLongos() throws Exception {
+        final String codigo = String.join("", java.util.Collections.nCopies(60, "C"));
+        final String xml = DanfeNfceFixtures.nfce()
+                .item(codigo, "DESCRICAO", "1234567890.1234", "UNIDADE", "1234567890.1234567890", "999999999999.99").build();
+        final float[] limites = limitesHorizontais(gerador.gerar(xml, null));
+        final float margem = NFGeraDanfeNfce.MARGEM_LATERAL_MM * PONTOS_POR_MM;
+        Assertions.assertTrue(limites[0] >= margem - 0.5f, "texto invade a margem esquerda: " + limites[0]);
+        Assertions.assertTrue(limites[1] <= NFGeraDanfeNfce.LARGURA_80_MM * PONTOS_POR_MM - margem + 0.5f, "texto invade a margem direita: " + limites[1]);
+        final String texto = textoDe(xml);
+        Assertions.assertTrue(texto.contains("DESCRIÇÃO"), "o titulo da descricao deve caber inteiro");
+    }
+
+    @Test
+    void deveImprimirSemQuebrarOsValoresAteOLimiteDoCupomComCodigoMaximo() throws Exception {
+        // 200.000,00 e o valor maximo de uma NFC-e; vUnCom com 10 casas decimais e qCom com 4
+        final String codigo = String.join("", java.util.Collections.nCopies(60, "C"));
+        final String xml = DanfeNfceFixtures.nfce().desconto("")
+                .item(codigo, "ITEM NO LIMITE", "1234.5678", "UNIDAD", "161.9999999999", "200000.00").build();
+        final String texto = textoDe(xml);
+        Assertions.assertTrue(texto.contains("1.234,5678 UNIDAD 161,9999999999 200.000,00"), texto);
+    }
+
+    private static String eventoNfce(final String tipo, final String status) {
+        return NFGeraDanfeTest.xmlEvento(DanfeNfceFixtures.CHAVE, tipo, status);
+    }
+
+    @Test
+    void deveIndicarQueANfceEstaCancelada() throws Exception {
+        for (final String tipo : new String[]{"110111", "110112"}) {
+            try (final org.apache.pdfbox.pdmodel.PDDocument documento = org.apache.pdfbox.Loader.loadPDF(
+                    gerador.gerarCancelada(DanfeNfceFixtures.xml(), eventoNfce(tipo, "135"), null))) {
+                final String texto = new org.apache.pdfbox.text.PDFTextStripper().getText(documento);
+                final int aviso = texto.indexOf("NOTA CANCELADA PELO EMITENTE");
+                final int invalido = texto.indexOf("I N V Á L I D O");
+                Assertions.assertTrue(aviso >= 0 && aviso < texto.indexOf("QTDE"), texto);
+                Assertions.assertTrue(texto.contains("DOCUMENTO INVÁLIDO - SEM VALOR FISCAL"), texto);
+                Assertions.assertTrue(invalido > texto.indexOf("EMISSÃO:"), texto);
+            }
+        }
+    }
+
+    @Test
+    void naoDeveIndicarCancelamentoNoCupomComum() throws Exception {
+        final String texto = textoDe(DanfeNfceFixtures.xml());
+        Assertions.assertFalse(texto.contains("CANCELADA"), texto);
+        Assertions.assertFalse(texto.contains("I N V Á L I D O"), texto);
+    }
+
+    @Test
+    void deveRecusarEventoQueNaoComprovaOCancelamentoDaNfce() {
+        final String xml = DanfeNfceFixtures.xml();
+        final String outraChave = new StringBuilder(DanfeNfceFixtures.CHAVE).reverse().toString();
+        for (final String evento : new String[]{null, "", "<procEventoNFe", eventoNfce("110110", "135"), eventoNfce("110111", "136"),
+                NFGeraDanfeTest.xmlEvento(outraChave, "110111", "135")}) {
+            Assertions.assertThrows(IllegalArgumentException.class, () -> gerador.gerarCancelada(xml, evento, null), String.valueOf(evento));
+        }
+    }
+
+    @Test
+    void deveExigirProtocoloNoCupomCanceladoMesmoEmContingencia() {
+        final String xml = DanfeNfceFixtures.nfce().tipoEmissao("9").semProtocolo().build();
+        final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                () -> gerador.gerarCancelada(xml, eventoNfce("110111", "135"), null));
+        Assertions.assertTrue(e.getMessage().contains("protocolo"), e.getMessage());
+    }
+
+    @Test
     void deveLevarParaAPaginaSeguinteOItemQueNaoCabeNoFimDaPagina() throws Exception {
         final DanfeNfceFixtures.Builder nfce = DanfeNfceFixtures.nfce();
         final String codigo = String.join("", java.util.Collections.nCopies(60, "C"));
