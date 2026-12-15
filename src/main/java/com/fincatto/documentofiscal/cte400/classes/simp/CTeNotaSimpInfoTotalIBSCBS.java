@@ -11,7 +11,8 @@ import org.simpleframework.xml.Root;
 import java.math.BigDecimal;
 
 /**
- * Totais do IBS e da CBS do CT-e Simplificado (grupo IBSCBSTot, tipo TIBSCBSTot), incluído pela NT 2026.004.
+ * Totais do IBS e da CBS do CT-e Simplificado (grupo IBSCBSTot, tipo TIBSCBSTot), incluído pela NT 2026.004.<br>
+ * O grupo gTribSN foi incluído pela NT 2026.005.
  */
 @Root(name = "IBSCBSTot")
 @Namespace(reference = CTeConfig.NAMESPACE)
@@ -26,6 +27,9 @@ public class CTeNotaSimpInfoTotalIBSCBS extends DFBase {
 
     @Element(name = "gCBS")
     private GCBS gCBS;
+
+    @Element(name = "gTribSN", required = false)
+    private GTribSN gTribSN;
 
     @Element(name = "gEstornoCred", required = false)
     private CTeTTribEstornoCred gEstornoCred;
@@ -55,6 +59,17 @@ public class CTeNotaSimpInfoTotalIBSCBS extends DFBase {
 
     public void setGCBS(final GCBS gCBS) {
         this.gCBS = gCBS;
+    }
+
+    public GTribSN getGTribSN() {
+        return this.gTribSN;
+    }
+
+    /**
+     * Totais do IBS e da CBS do Simples Nacional (gTribSN), incluído pela NT 2026.005
+     */
+    public void setGTribSN(final GTribSN gTribSN) {
+        this.gTribSN = gTribSN;
     }
 
     public CTeTTribEstornoCred getGEstornoCred() {
@@ -255,6 +270,41 @@ public class CTeNotaSimpInfoTotalIBSCBS extends DFBase {
          */
         public void setVCBS(final BigDecimal vCBS) {
             this.vCBS = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vCBS, "Valor total da CBS");
+        }
+    }
+
+    /**
+     * Totais do IBS e da CBS do Simples Nacional (gTribSN), incluído pela NT 2026.005
+     */
+    public static class GTribSN extends DFBase {
+        private static final long serialVersionUID = -2716385013472059143L;
+
+        @Element(name = "vIBSSN")
+        private String vIBSSN;
+
+        @Element(name = "vCBSSN")
+        private String vCBSSN;
+
+        public String getVIBSSN() {
+            return this.vIBSSN;
+        }
+
+        /**
+         * Valor total do IBS do Simples Nacional
+         */
+        public void setVIBSSN(final BigDecimal vIBSSN) {
+            this.vIBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vIBSSN, "Valor total do IBS do Simples Nacional");
+        }
+
+        public String getVCBSSN() {
+            return this.vCBSSN;
+        }
+
+        /**
+         * Valor total da CBS do Simples Nacional
+         */
+        public void setVCBSSN(final BigDecimal vCBSSN) {
+            this.vCBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vCBSSN, "Valor total da CBS do Simples Nacional");
         }
     }
 }

@@ -12,6 +12,9 @@ import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoCTeNormalInfo
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoCTeNormalInfoModal;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoIdeGrupoMultaJuros;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosIBSCBS;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeTTribSN;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeTTribSNCBS;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeTTribSNIBS;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -72,6 +75,53 @@ public class CTeNotaSimpTest {
         } catch (final SAXParseException e) {
             Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
         }
+    }
+
+    /**
+     * Preenche os campos da NT 2026.005 no CT-e Simplificado (tpRegimeIBSCBS no emit, gTribSN no IBSCBS do det
+     * e gTribSN no IBSCBSTot) e valida contra o cteSimp_v4.00.xsd.
+     */
+    @Test
+    public void deveValidarGruposDaNT2026005ContraXSD() throws Exception {
+        final CTeNotaSimp cteSimp = novoCTeSimpRodoviario();
+        final CTeNotaSimpInfo info = cteSimp.getInfCte();
+        info.getEmit().setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_SEM_REGIME_REGULAR);
+        final CTeNotaInfoInformacoesRelativasImpostosIBSCBS ibsCbs = ibsCbs();
+        ibsCbs.setGTribSN(tribSN());
+        final CTeNotaSimpInfoDet det = info.getDet().get(0);
+        det.setVPrestLiq(new BigDecimal("90.00"));
+        det.setIbsCbs(ibsCbs);
+        final CTeNotaSimpInfoTotalIBSCBS ibsCbsTot = CTeNotaSimpInfoTotalIBSCBSTest.getIbsCbsTot();
+        final CTeNotaSimpInfoTotalIBSCBS.GTribSN tribSNTot = new CTeNotaSimpInfoTotalIBSCBS.GTribSN();
+        tribSNTot.setVIBSSN(new BigDecimal("1.50"));
+        tribSNTot.setVCBSSN(new BigDecimal("2.50"));
+        ibsCbsTot.setGTribSN(tribSNTot);
+        info.getTotal().setVTPrestLiq(new BigDecimal("90.00"));
+        info.getTotal().setIbsCbsTot(ibsCbsTot);
+        info.getTotal().setVTotDFe(new BigDecimal("100.00"));
+        final String xml = cteSimp.toString();
+        Assertions.assertTrue(xml.contains("<CRT>3</CRT><tpRegimeIBSCBS>2</tpRegimeIBSCBS></emit>"), xml);
+        Assertions.assertTrue(xml.contains("<gTribSN><gIBSSN><pIBSSN>1.2345</pIBSSN><vIBSSN>1.50</vIBSSN></gIBSSN><gCBSSN><pCBSSN>2.50</pCBSSN><vCBSSN>2.50</vCBSSN></gCBSSN></gTribSN></IBSCBS>"), xml);
+        Assertions.assertTrue(xml.contains("</gCBS><gTribSN><vIBSSN>1.50</vIBSSN><vCBSSN>2.50</vCBSSN></gTribSN></IBSCBSTot>"), xml);
+        try {
+            DFXMLValidador.validaNotaCteSimp400(xml);
+            Assertions.fail("Esperava falha de validação apenas pela ausência da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
+    }
+
+    private CTeTTribSN tribSN() {
+        final CTeTTribSNIBS gIBSSN = new CTeTTribSNIBS();
+        gIBSSN.setPIBSSN(new BigDecimal("1.2345"));
+        gIBSSN.setVIBSSN(new BigDecimal("1.50"));
+        final CTeTTribSNCBS gCBSSN = new CTeTTribSNCBS();
+        gCBSSN.setPCBSSN(new BigDecimal("2.50"));
+        gCBSSN.setVCBSSN(new BigDecimal("2.50"));
+        final CTeTTribSN tribSN = new CTeTTribSN();
+        tribSN.setGIBSSN(gIBSSN);
+        tribSN.setGCBSSN(gCBSSN);
+        return tribSN;
     }
 
     private CTeNotaInfoInformacoesRelativasImpostosIBSCBS ibsCbs() {
