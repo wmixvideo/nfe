@@ -1,6 +1,6 @@
 Nota Fiscal Eletrônica
 ===
-Biblioteca Java para gerar, assinar, validar e transmitir documentos fiscais eletrônicos para os webservices da SEFAZ: **NF-e**, **NFC-e**, **CT-e** e **MDF-e**.
+Biblioteca Java para gerar, assinar, validar e transmitir documentos fiscais eletrônicos para os webservices da SEFAZ: **NF-e**, **NFC-e**, **CT-e**, **MDF-e** e **NFCom**.
 
 [![Java CI](https://github.com/wmixvideo/nfe/actions/workflows/maven.yml/badge.svg)](https://github.com/wmixvideo/nfe/actions/workflows/maven.yml)
 [![Coverage Status](https://coveralls.io/repos/github/wmixvideo/nfe/badge.svg?branch=master)](https://coveralls.io/github/wmixvideo/nfe?branch=master)
@@ -16,6 +16,7 @@ A documentação oficial é a melhor fonte de informação:
 - NF-e e NFC-e: [Portal Nacional da NF-e](https://www.nfe.fazenda.gov.br/portal/principal.aspx)
 - CT-e: [Portal Nacional do CT-e](https://www.cte.fazenda.gov.br/portal/)
 - MDF-e: [Portal do MDF-e](https://dfe-portal.svrs.rs.gov.br/Mdfe)
+- NFCom: [Portal da NFCom](https://dfe-portal.svrs.rs.gov.br/NFCom)
 
 Veja também as [dúvidas comuns de quem está começando](docs/mais_info.md).
 
@@ -47,8 +48,8 @@ mvn clean install
 ## Como funciona
 O uso segue sempre o mesmo caminho:
 
-1. **Configuração:** você estende `NFeConfig` (ou `CTeConfig`, `MDFeConfig`) informando UF, ambiente, certificado e cadeia de certificados.
-2. **Documento:** você monta o documento com as classes Java da biblioteca, que espelham o XML oficial (`NFNota`, `CTeNota`, `MDFe`...).
+1. **Configuração:** você estende `NFeConfig` (ou `CTeConfig`, `MDFeConfig`, `NFComConfig`) informando UF, ambiente, certificado e cadeia de certificados.
+2. **Documento:** você monta o documento com as classes Java da biblioteca, que espelham o XML oficial (`NFNota`, `CTeNota`, `MDFe`, `NFCom`...).
 3. **Envio:** o `WSFacade` assina, valida contra o XSD e transmite para a SEFAZ, devolvendo a resposta já convertida em objetos Java.
 
 Cada documento tem o seu `WSFacade`, no pacote da versão vigente:
@@ -58,6 +59,7 @@ Cada documento tem o seu `WSFacade`, no pacote da versão vigente:
 | NF-e / NFC-e | `com.fincatto.documentofiscal.nfe.NFeConfig` | `com.fincatto.documentofiscal.nfe400.webservices.WSFacade` |
 | CT-e | `com.fincatto.documentofiscal.cte.CTeConfig` | `com.fincatto.documentofiscal.cte400.webservices.WSFacade` |
 | MDF-e | `com.fincatto.documentofiscal.mdfe3.MDFeConfig` | `com.fincatto.documentofiscal.mdfe3.webservices.WSFacade` |
+| NFCom | `com.fincatto.documentofiscal.nfcom100.NFComConfig` | `com.fincatto.documentofiscal.nfcom100.webservices.WSFacade` |
 
 ## Configuração
 Crie uma classe que estenda `NFeConfig`. Os métodos obrigatórios são os da UF, do certificado e da cadeia de certificados; os demais têm valores padrão que você pode sobrescrever.
@@ -123,7 +125,7 @@ Outros métodos que você pode sobrescrever:
 | Método | Para que serve | Padrão |
 |---|---|---|
 | `getAmbiente()` | Homologação ou produção | `HOMOLOGACAO` |
-| `getTipoEmissao()` | Emissão normal ou contingência | `EMISSAO_NORMAL` |
+| `getTipoEmissao()` | Emissão normal ou contingência (não existe na NFCom, que usa o `tpEmis` da nota) | `EMISSAO_NORMAL` |
 | `getCertificadoAlias()` | Alias do certificado dentro do KeyStore | primeiro alias encontrado |
 | `getCodigoSegurancaContribuinte()` e `getCodigoSegurancaContribuinteID()` | CSC e seu ID, obrigatórios para NFC-e | `null` |
 | `getTimeZone()` | Fuso horário usado nas datas | fuso horário da JVM |
@@ -582,6 +584,30 @@ try (WSFacade facade = new WSFacade(configMDFe)) {
 
 Também estão disponíveis cancelamento, inclusão de condutor, inclusão de DF-e, pagamento do transporte e distribuição.
 
+## NFCom
+A Nota Fiscal Fatura de Serviço de Comunicação Eletrônica (modelo 62) usa `NFComConfig` e o facade do pacote `nfcom100`. Na assinatura, o facade calcula a chave de acesso, o dígito verificador e o QR Code a partir dos dados da nota (o `cNF` informado é mantido; se vier vazio, é sorteado):
+
+```java
+try (WSFacade facade = new WSFacade(configNFCom)) {
+    NFComConsStatServRet status = facade.consultaStatus(DFUnidadeFederativa.SC);
+
+    NFComEnvioRetornoDados envio = facade.enviaNFCom(nfcom);
+    NFComEnvioRetorno retorno = envio.getRetorno();
+    if (!"100".equals(retorno.getStatus())) {
+        // rejeicao: o protocolo nao vem
+        throw new IllegalStateException(retorno.getStatus() + " - " + retorno.getMotivo());
+    }
+    String chaveDeAcesso = envio.getNfcomAssinada().getInfo().getChaveAcesso();
+    String numeroProtocolo = retorno.getProtocolo().getProtocoloInfo().getNumeroProtocolo();
+
+    NFComNotaConsultaRetorno consulta = facade.consultaNota(chaveDeAcesso);
+
+    NFComEventoRetorno cancelamento = facade.cancelaNota(chaveDeAcesso, numeroProtocolo, "Motivo do cancelamento com pelo menos 15 caracteres");
+}
+```
+
+O envio é síncrono: quando a nota é autorizada, o retorno já traz o protocolo. Na emissão em contingência off-line, assine a nota com `getNFComAssinada(nfcom)`, guarde o XML e transmita depois com `enviaNFComAssinada(xmlAssinado)`; o mesmo método serve para notas assinadas com certificado A3. Também estão disponíveis a vinculação de pagamento e o seu cancelamento (`vinculaPagamento`, `cancelaVinculacaoPagamento`). Os eventos de tributação do Simples Nacional são gerados pela própria administração tributária e chegam na consulta da nota, em `getProtocoloEvento()`.
+
 ## Erros comuns
 Os problemas aparecem em momentos diferentes, e saber onde ocorreu já indica a causa:
 
@@ -651,7 +677,7 @@ Para validar um XML contra os schemas oficiais sem enviá-lo, use `DFXMLValidado
 - Validação de tamanho e formato dos campos já no momento em que são preenchidos.
 - Validação do XML contra os schemas (XSD) oficiais antes do envio.
 - Assinatura digital automática com certificado A1, e métodos que aceitam XML já assinado para A3.
-- Geração automática do QR Code da NFC-e.
+- Geração automática do QR Code da NFC-e e da NFCom.
 - Geração do DANFE da NF-e em PDF, em retrato ou paisagem, nos leiautes da NT 2026.010, com logotipo, créditos opcionais, identificação e numeração em todas as folhas e marca d'água de cancelamento.
 - Geração do cupom DANFE da NFC-e em PDF (80 mm), com créditos e anexos opcionais, como o comprovante do TEF, e versão com avisos de cancelamento.
 - Geração da cadeia de certificados da SEFAZ.
@@ -660,25 +686,26 @@ Para validar um XML contra os schemas oficiais sem enviá-lo, use `DFXMLValidado
 
 ## Serviços disponíveis
 
-| Serviço | NF-e / NFC-e | CT-e | MDF-e |
-|---|:---:|:---:|:---:|
-| Envio | ✔ | ✔ | ✔ |
-| Consulta de recibo (lote) | ✔ |  | ✔ |
-| Consulta de status do serviço | ✔ | ✔ | ✔ |
-| Consulta por chave de acesso | ✔ | ✔ | ✔ |
-| Cancelamento | ✔ | ✔ | ✔ |
-| Carta de correção | ✔ | ✔ |  |
-| Inutilização | ✔ |  |  |
-| Consulta de cadastro | ✔ |  |  |
-| Manifestação do destinatário | ✔ |  |  |
-| Distribuição DF-e | ✔ | ✔ | ✔ |
-| EPEC | ✔ | ✔ |  |
-| Encerramento e inclusão de condutor |  |  | ✔ |
+| Serviço | NF-e / NFC-e | CT-e | MDF-e | NFCom |
+|---|:---:|:---:|:---:|:---:|
+| Envio | ✔ | ✔ | ✔ | ✔ |
+| Consulta de recibo (lote) | ✔ |  | ✔ |  |
+| Consulta de status do serviço | ✔ | ✔ | ✔ | ✔ |
+| Consulta por chave de acesso | ✔ | ✔ | ✔ | ✔ |
+| Cancelamento | ✔ | ✔ | ✔ | ✔ |
+| Carta de correção | ✔ | ✔ |  |  |
+| Inutilização | ✔ |  |  |  |
+| Consulta de cadastro | ✔ |  |  |  |
+| Manifestação do destinatário | ✔ |  |  |  |
+| Distribuição DF-e | ✔ | ✔ | ✔ |  |
+| EPEC | ✔ | ✔ |  |  |
+| Encerramento e inclusão de condutor |  |  | ✔ |  |
+| Vinculação de pagamento |  |  |  | ✔ |
 
 ## Contribuindo
 Contribuições são bem-vindas. Antes de abrir um pull request:
 
-- Siga a estrutura e o estilo do código existente. Código novo vai no pacote da versão vigente (`nfe400`, `cte400`, `mdfe3`).
+- Siga a estrutura e o estilo do código existente. Código novo vai no pacote da versão vigente (`nfe400`, `cte400`, `mdfe3`, `nfcom100`).
 - Ao implementar uma Nota Técnica, use o XSD oficial como referência e informe no PR a NT e a versão.
 - Inclua testes unitários que mostrem que a funcionalidade funciona como esperado.
 - Garanta que o build passa com `mvn clean package`.

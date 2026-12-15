@@ -16,6 +16,7 @@ public final class DFXMLValidador {
     private static final String PACOTE_NFE310 = "schemas/PL_008i2";
     private static final String PACOTE_NFE400 = "schemas/PL_010i_v1.02";
     private static final String PACOTE_MDFE300 = "schemas/PL_MDFe_300b_NT012025_1.03";
+    private static final String PACOTE_NFCOM100 = "schemas/PL_NFCOM_100_NT2026.005_RTC_SN_1.01";
     private static final String PACOTE_CTE300 = "schemas/PL_CTe_300a_NT2022.001";
     private static final String PACOTE_CTE400 = "schemas/PL_CTe_400_NT2026.004_RTC_1.01";
     private static final String PACOTE_NFE_DIST_DFE = "schemas/PL_NFeDistDFe_102";
@@ -134,6 +135,45 @@ public final class DFXMLValidador {
 
     public static boolean validaEventoPagamentoOperacaoMDFe(final String xml) throws Exception {
         return DFXMLValidador.validaMDF(xml, "evPagtoOperMDFe_v3.00.xsd");
+    }
+
+    /**
+     * Valida NFCom (modelo 62), schema PL_NFCOM_1.00 NT 2026.005 RTC SN 1.01.
+     */
+    private static boolean validaNFComXsd(final String xml, final String xsd) throws IOException, SAXException {
+        return DFXMLValidador.valida(xml, DFXMLValidador.PACOTE_NFCOM100, xsd);
+    }
+
+    public static boolean validaNFCom(final String arquivoXML) throws Exception {
+        return DFXMLValidador.validaNFComXsd(arquivoXML, "nfcom_v1.00.xsd");
+    }
+
+    public static boolean validaNFComProcessado(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "procNFCom_v1.00.xsd");
+    }
+
+    public static boolean validaEventoNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "eventoNFCom_v1.00.xsd");
+    }
+
+    public static boolean validaEventoCancelamentoNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "evCancNFCom_v1.00.xsd");
+    }
+
+    public static boolean validaEventoVinculacaoPagamentoNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "evVincPgto_v1.00.xsd");
+    }
+
+    public static boolean validaEventoCancelamentoVinculacaoPagamentoNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "evCancVincPgto_v1.00.xsd");
+    }
+
+    public static boolean validaEventoTributacaoSimplesNacionalNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "evTributacaoSN_v1.00.xsd");
+    }
+
+    public static boolean validaEventoCancelamentoTributacaoSimplesNacionalNFCom(final String xml) throws Exception {
+        return DFXMLValidador.validaNFComXsd(xml, "evCancTributacaoSN_v1.00.xsd");
     }
 
     private static boolean validaCTe(final String xml, final String xsd) throws IOException, SAXException {

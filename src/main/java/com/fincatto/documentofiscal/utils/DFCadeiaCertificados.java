@@ -20,6 +20,7 @@ import com.fincatto.documentofiscal.DFLog;
 import com.fincatto.documentofiscal.cte300.classes.CTAutorizador31;
 import com.fincatto.documentofiscal.cte400.classes.CTAutorizador400;
 import com.fincatto.documentofiscal.mdfe3.classes.MDFAutorizador3;
+import com.fincatto.documentofiscal.nfcom100.classes.NFComAutorizador100;
 import com.fincatto.documentofiscal.nfe400.classes.NFAutorizador400;
 
 /**
@@ -119,6 +120,15 @@ public abstract class DFCadeiaCertificados implements DFLog {
                 }
             }
     
+            // NFCom
+            for (final NFComAutorizador100 aut : NFComAutorizador100.values()) {
+                final String urlNFCom = aut.getNFComStatusServico(ambiente);
+                if (StringUtils.isNotBlank(urlNFCom)) {
+                    final String host = new URI(urlNFCom).getHost();
+                    DFCadeiaCertificados.get(keyStore, host);
+                }
+            }
+
             keyStore.store(out, senha.toCharArray());
             return out.toByteArray();
         }

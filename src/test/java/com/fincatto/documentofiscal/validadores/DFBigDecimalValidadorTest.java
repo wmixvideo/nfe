@@ -172,4 +172,24 @@ public class DFBigDecimalValidadorTest {
         
         DFBigDecimalValidador.validaTamanho(new BigDecimal("99999.99999"), "", 11, 5, false);
     }
+
+    @Test
+    public void tamanho11ComDe2Ate4CasasDecimais() {
+        Assertions.assertNull(DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(null, ""));
+        Assertions.assertEquals("1.00", DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(new BigDecimal("1"), ""));
+        Assertions.assertEquals("1.123", DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(new BigDecimal("1.123"), ""));
+        Assertions.assertEquals("99999999999.9999", DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(new BigDecimal("99999999999.9999"), ""));
+        Assertions.assertThrows(NumberFormatException.class, () -> DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(new BigDecimal("999999999999"), ""));
+        Assertions.assertThrows(NumberFormatException.class, () -> DFBigDecimalValidador.tamanho11ComDe2Ate4CasasDecimais(new BigDecimal("1.12345"), ""));
+    }
+
+    @Test
+    public void tamanho13ComDe2Ate8CasasDecimais() {
+        Assertions.assertNull(DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(null, ""));
+        Assertions.assertEquals("1.00", DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(new BigDecimal("1"), ""));
+        Assertions.assertEquals("0.12345678", DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(new BigDecimal("0.12345678"), ""));
+        Assertions.assertEquals("9999999999999.99999999", DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(new BigDecimal("9999999999999.99999999"), ""));
+        Assertions.assertThrows(NumberFormatException.class, () -> DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(new BigDecimal("99999999999999"), ""));
+        Assertions.assertThrows(NumberFormatException.class, () -> DFBigDecimalValidador.tamanho13ComDe2Ate8CasasDecimais(new BigDecimal("1.123456789"), ""));
+    }
 }

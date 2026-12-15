@@ -177,6 +177,44 @@ import com.fincatto.documentofiscal.nfe310.transformers.NFTipoTransformer;
 import com.fincatto.documentofiscal.nfe310.transformers.NFViaTransporteInternacionalTransformer;
 import com.fincatto.documentofiscal.nfe310.transformers.NFnotaInfoItemModalidadeBCICMSSTTransformer;
 
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComFinalidade;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComFinalidadeTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComIndicadorIEDestinatario;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComIndicadorIEDestinatarioTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComModeloNotaReferenciada;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComModeloNotaReferenciadaTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComMotivoSubstituicao;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComMotivoSubstituicaoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComRegimeIBSCBS;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComRegimeIBSCBSTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComRegimeTributario;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComRegimeTributarioTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoAssinante;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoAssinanteTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoEmissao;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComSituacaoTributariaICMS;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComSituacaoTributariaICMSTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComSituacaoTributariaPISCOFINS;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComSituacaoTributariaPISCOFINSTransformer;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoEmissaoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoEnteGovernamental;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoEnteGovernamentalTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoFaturamento;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoFaturamentoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoOperacaoCompraGovernamental;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoOperacaoCompraGovernamentalTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoPagamentoAntecipado;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoPagamentoAntecipadoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoProcesso;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoProcessoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoReceitaBrutaSimplesNacional;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoRessarcimento;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoReceitaBrutaSimplesNacionalTransformer;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoRessarcimentoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComTipoServicoUtilizado;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComTipoServicoUtilizadoTransformer;
+import com.fincatto.documentofiscal.nfcom100.classes.def.NFComUnidadeMedida;
+import com.fincatto.documentofiscal.nfcom100.transformers.NFComUnidadeMedidaTransformer;
 public class DFRegistryMatcher extends RegistryMatcher {
 
   public DFRegistryMatcher() {
@@ -415,5 +453,26 @@ public class DFRegistryMatcher extends RegistryMatcher {
 
     // Eventos
     super.bind(NFEventoTipoAutor.class, new NFEventoTipoAutorTransformer());
+
+    // NFCom 1.00
+    super.bind(NFComFinalidade.class, new NFComFinalidadeTransformer());
+    super.bind(NFComIndicadorIEDestinatario.class, new NFComIndicadorIEDestinatarioTransformer());
+    super.bind(NFComModeloNotaReferenciada.class, new NFComModeloNotaReferenciadaTransformer());
+    super.bind(NFComMotivoSubstituicao.class, new NFComMotivoSubstituicaoTransformer());
+    super.bind(NFComRegimeIBSCBS.class, new NFComRegimeIBSCBSTransformer());
+    super.bind(NFComRegimeTributario.class, new NFComRegimeTributarioTransformer());
+    super.bind(NFComTipoAssinante.class, new NFComTipoAssinanteTransformer());
+    super.bind(NFComTipoEmissao.class, new NFComTipoEmissaoTransformer());
+    super.bind(NFComSituacaoTributariaICMS.class, new NFComSituacaoTributariaICMSTransformer());
+    super.bind(NFComSituacaoTributariaPISCOFINS.class, new NFComSituacaoTributariaPISCOFINSTransformer());
+    super.bind(NFComTipoEnteGovernamental.class, new NFComTipoEnteGovernamentalTransformer());
+    super.bind(NFComTipoFaturamento.class, new NFComTipoFaturamentoTransformer());
+    super.bind(NFComTipoOperacaoCompraGovernamental.class, new NFComTipoOperacaoCompraGovernamentalTransformer());
+    super.bind(NFComTipoPagamentoAntecipado.class, new NFComTipoPagamentoAntecipadoTransformer());
+    super.bind(NFComTipoProcesso.class, new NFComTipoProcessoTransformer());
+    super.bind(NFComTipoReceitaBrutaSimplesNacional.class, new NFComTipoReceitaBrutaSimplesNacionalTransformer());
+    super.bind(NFComTipoRessarcimento.class, new NFComTipoRessarcimentoTransformer());
+    super.bind(NFComTipoServicoUtilizado.class, new NFComTipoServicoUtilizadoTransformer());
+    super.bind(NFComUnidadeMedida.class, new NFComUnidadeMedidaTransformer());
   }
 }

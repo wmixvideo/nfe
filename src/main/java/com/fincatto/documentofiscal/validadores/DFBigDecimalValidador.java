@@ -70,6 +70,20 @@ public abstract class DFBigDecimalValidador {
         return DFBigDecimalValidador.parse(valor, "0.0000", 17, 4, info);
     }
 
+    /**
+     * Valor com ate 11 inteiros e de 2 a 4 casas decimais (tipo TDec_1100_1104 da NFCom).
+     */
+    public static String tamanho11ComDe2Ate4CasasDecimais(final BigDecimal valor, final String info) {
+        return DFBigDecimalValidador.parse(valor, "0.00##", 16, 4, info);
+    }
+
+    /**
+     * Valor com ate 13 inteiros e de 2 a 8 casas decimais (tipo TDec_1302_1308 da NFCom).
+     */
+    public static String tamanho13ComDe2Ate8CasasDecimais(final BigDecimal valor, final String info) {
+        return DFBigDecimalValidador.parse(valor, "0.00######", 22, 8, info);
+    }
+
     public static String tamanho9Com4CasasDecimais(final BigDecimal valor, final String info) {
         return DFBigDecimalValidador.parse(valor, "0.0000", 10, 4, info);
     }
