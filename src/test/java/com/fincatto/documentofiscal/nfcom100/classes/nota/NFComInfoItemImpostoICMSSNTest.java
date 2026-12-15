@@ -34,4 +34,9 @@ public class NFComInfoItemImpostoICMSSNTest {
         final String xmlEsperado = "<ICMSSN xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><CST>90</CST><indSN>1</indSN></ICMSSN>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFakeNFCom.getNFComInfoItemImpostoICMSSN().toString());
     }
+
+    @Test
+    public void naoDevePermitirIndicadorSimplesNacionalDiferenteDeUm() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemImpostoICMSSN().setIndicadorSimplesNacional("0"));
+    }
 }

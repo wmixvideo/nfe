@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.zip.GZIPInputStream;
@@ -238,5 +239,18 @@ public class WSRecepcaoNFComTest {
         final String xmlAlterado = xml.replaceAll("&sign=[^\\]]*", Matcher.quoteReplacement("&sign=" + signDeOutraChave));
         Assertions.assertTrue(xmlAlterado.contains(signDeOutraChave));
         Assertions.assertThrows(IllegalArgumentException.class, () -> new WSRecepcaoNFCom(config, null).validaNFComAssinada(xmlAlterado));
+    }
+
+    @Test
+    public void deveConferirOSignSemUsarOCertificadoDaConfiguracao() throws Exception {
+        final String xml = new WSRecepcaoNFCom(new NFComConfigFake(), null).getNFComAssinada(WSRecepcaoNFComTest.getNFComEmContingenciaSC()).toString();
+        // a nota pode ser transmitida depois da troca do certificado que a assinou
+        final NFComConfigFake configSemCertificado = new NFComConfigFake() {
+            @Override
+            public KeyStore getCertificadoKeyStore() {
+                throw new IllegalStateException("O certificado da configuracao nao deve ser usado");
+            }
+        };
+        Assertions.assertDoesNotThrow(() -> new WSRecepcaoNFCom(configSemCertificado, null).validaNFComAssinada(xml));
     }
 }

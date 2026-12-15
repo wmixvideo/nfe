@@ -67,6 +67,7 @@ public class NFComInfoItemTest {
     @Test
     public void naoDevePermitirNumeroItemZeroOuIndicadorDiferenteDeUm() {
         Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItem().setNumeroItem("0"));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItem().setNumeroItemAnterior("0"));
         Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItem().setIndicadorNFComAnteriorFaturamentoCentralizado("2"));
     }
 }

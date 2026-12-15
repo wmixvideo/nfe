@@ -151,4 +151,9 @@ public class NFComInfoItemProdutoTest {
         Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemProduto().setCfop("0000"));
         new NFComInfoItemProduto().setCfop("5301");
     }
+
+    @Test
+    public void naoDevePermitirIndicadorDevolucaoDiferenteDeUm() {
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFComInfoItemProduto().setIndicadorDevolucao("0"));
+    }
 }

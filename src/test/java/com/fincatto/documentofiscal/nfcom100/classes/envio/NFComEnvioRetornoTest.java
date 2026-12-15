@@ -63,4 +63,10 @@ public class NFComEnvioRetornoTest {
         final String xml = FabricaDeObjetosFakeNFCom.getNFComEnvioRetorno().toString();
         Assertions.assertEquals(xml, new DFPersister().read(NFComEnvioRetorno.class, xml).toString());
     }
+
+    @Test
+    public void deveLerRetornoSemVersao() throws Exception {
+        final String xml = "<retNFCom xmlns=\"http://www.portalfiscal.inf.br/nfcom\"><tpAmb>2</tpAmb><cUF>42</cUF><verAplic>1.0</verAplic><cStat>999</cStat><xMotivo>Erro nao catalogado</xMotivo></retNFCom>";
+        Assertions.assertEquals("999", new DFPersister().read(NFComEnvioRetorno.class, xml).getStatus());
+    }
 }

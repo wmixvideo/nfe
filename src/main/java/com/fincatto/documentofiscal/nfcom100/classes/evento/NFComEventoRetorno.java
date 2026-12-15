@@ -18,7 +18,7 @@ public class NFComEventoRetorno extends DFBase {
 
     private static final long serialVersionUID = 6751256376385685844L;
 
-    @Attribute(name = "versao")
+    @Attribute(name = "versao", required = false)
     private String versao; // versao
 
     @Element(name = "infEvento")

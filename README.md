@@ -125,7 +125,7 @@ Outros métodos que você pode sobrescrever:
 | Método | Para que serve | Padrão |
 |---|---|---|
 | `getAmbiente()` | Homologação ou produção | `HOMOLOGACAO` |
-| `getTipoEmissao()` | Emissão normal ou contingência | `EMISSAO_NORMAL` |
+| `getTipoEmissao()` | Emissão normal ou contingência (não existe na NFCom, que usa o `tpEmis` da nota) | `EMISSAO_NORMAL` |
 | `getCertificadoAlias()` | Alias do certificado dentro do KeyStore | primeiro alias encontrado |
 | `getCodigoSegurancaContribuinte()` e `getCodigoSegurancaContribuinteID()` | CSC e seu ID, obrigatórios para NFC-e | `null` |
 | `getTimeZone()` | Fuso horário usado nas datas | fuso horário da JVM |

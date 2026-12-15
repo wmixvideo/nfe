@@ -113,4 +113,12 @@ public class WSCancelamentoTest {
         Assertions.assertTrue(xmlAssinado.contains("versaoEvento=\"1.01\""));
         Assertions.assertThrows(IllegalArgumentException.class, () -> wsCancelamento.validaEventoAssinado(xmlAssinado, FabricaDeObjetosFakeNFCom.CHAVE_ACESSO, "110111"));
     }
+
+    @Test
+    public void naoDeveGerarEventoParaChaveComCnpjInvalido() {
+        // DV da chave correto, DV do CNPJ (12345678000194) invalido
+        final String chave = "42260512345678000194620010000001231000000014";
+        final IllegalArgumentException excecao = Assertions.assertThrows(IllegalArgumentException.class, () -> new WSCancelamento(new NFComConfigFake(), null).gerarDadosCancelamento(chave, WSCancelamentoTest.PROTOCOLO, WSCancelamentoTest.JUSTIFICATIVA));
+        Assertions.assertTrue(excecao.getMessage().contains("CNPJ"), excecao.getMessage());
+    }
 }

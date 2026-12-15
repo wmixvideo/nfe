@@ -147,6 +147,9 @@ public class NFComInfoItem extends DFBase {
      */
     public void setNumeroItemAnterior(final String numeroItemAnterior) {
         DFStringValidador.validaIntervalo(numeroItemAnterior, 1, 4, "Número do item da NFCom anterior", true);
+        if (numeroItemAnterior != null && !numeroItemAnterior.matches("[1-9][0-9]{0,3}")) {
+            throw new IllegalStateException(String.format("Número do item da NFCom anterior (%s) fora do padrao do XSD", numeroItemAnterior));
+        }
         this.numeroItemAnterior = numeroItemAnterior;
     }
 
