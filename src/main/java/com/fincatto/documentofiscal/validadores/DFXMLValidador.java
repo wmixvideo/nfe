@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.xml.XMLConstants;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
@@ -34,11 +36,30 @@ public final class DFXMLValidador {
     private static final String MAX_OCCUR_LIMIT = "20000";
 
     /**
+     * Schemas ja compilados, por caminho do XSD. Compilar o XSD (com os seus includes) custa bem mais
+     * que validar um documento, e {@link Schema} e imutavel e pode ser usado por varias threads; o
+     * {@link Validator}, que nao pode, continua sendo criado a cada validacao. Os XSDs vem do
+     * classpath e nao mudam durante a execucao.
+     */
+    private static final Map<String, Schema> SCHEMAS = new ConcurrentHashMap<>();
+
+    /**
      * Valida o XML contra o XSD do pacote indicado, com o parser endurecido: DTD externo da
      * instancia bloqueado ({@code ACCESS_EXTERNAL_DTD}) e schema resolvido apenas do classpath.
      */
     private static boolean valida(final String xml, final String pacote, final String xsd) throws IOException, SAXException {
-        final String caminho = pacote + "/" + xsd;
+        final Validator validator = DFXMLValidador.schema(pacote + "/" + xsd).newValidator();
+        setPropertyOpcional(validator, XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        setPropertyOpcional(validator, XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        validator.validate(new StreamSource(new StringReader(xml)));
+        return true;
+    }
+
+    private static Schema schema(final String caminho) throws SAXException {
+        final Schema compilado = DFXMLValidador.SCHEMAS.get(caminho);
+        if (compilado != null) {
+            return compilado;
+        }
         final URL xsdPath = DFXMLValidador.class.getClassLoader().getResource(caminho);
         if (xsdPath == null) {
             throw new IllegalStateException("Schema nao encontrado no classpath: " + caminho + " (verifique o empacotamento dos resources)");
@@ -52,11 +73,9 @@ public final class DFXMLValidador {
         }
 
         final Schema schema = schemaFactory.newSchema(new StreamSource(xsdPath.toString()));
-        final Validator validator = schema.newValidator();
-        setPropertyOpcional(validator, XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        setPropertyOpcional(validator, XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-        validator.validate(new StreamSource(new StringReader(xml)));
-        return true;
+        // duas threads podem compilar o mesmo XSD ao mesmo tempo na primeira chamada; fica o primeiro
+        final Schema anterior = DFXMLValidador.SCHEMAS.putIfAbsent(caminho, schema);
+        return anterior != null ? anterior : schema;
     }
 
     private static boolean setPropertyOpcional(final SchemaFactory factory, final String nome, final String valor) {
