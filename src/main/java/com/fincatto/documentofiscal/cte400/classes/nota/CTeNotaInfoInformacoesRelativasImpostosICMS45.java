@@ -2,7 +2,7 @@ package com.fincatto.documentofiscal.cte400.classes.nota;
 
 import com.fincatto.documentofiscal.DFBase;
 import com.fincatto.documentofiscal.cte.CTeConfig;
-import com.fincatto.documentofiscal.cte300.classes.CTCodigoSituacaoTributariaICMS;
+import com.fincatto.documentofiscal.cte400.classes.CTCodigoSituacaoTributariaICMS;
 import com.fincatto.documentofiscal.validadores.DFBigDecimalValidador;
 
 import java.math.BigDecimal;
@@ -38,7 +38,9 @@ public class CTeNotaInfoInformacoesRelativasImpostosICMS45 extends DFBase {
      * Preencher com:<br>
      * 40 - ICMS isenção;<br>
      * 41 - ICMS não tributada;<br>
-     * 51 - ICMS diferido
+     * 51 - ICMS diferido<br>
+     * O XSD (TCTe/imp/ICMS/ICMS45/CST) aceita somente 40, 41 e 51. A biblioteca não impede outros códigos do enum,
+     * mas a SEFAZ rejeita.
      */
     public void setCodigoSituacaoTributaria(final CTCodigoSituacaoTributariaICMS codigoSituacaoTributaria) {
         this.codigoSituacaoTributaria = codigoSituacaoTributaria;
