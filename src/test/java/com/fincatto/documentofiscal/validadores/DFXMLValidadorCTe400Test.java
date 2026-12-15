@@ -11,7 +11,7 @@ import org.xml.sax.SAXParseException;
 import java.math.BigDecimal;
 
 /**
- * Validacao de um CT-e 4.00 minimo contra o pacote de schemas PL_CTe_400_NT2026.005 RTC SN 1.00 (NT 2026.005).
+ * Validação de um CT-e 4.00 mínimo contra o pacote de schemas PL_CTe_400_NT2026.005 RTC SN 1.00 (NT 2026.005).
  */
 public class DFXMLValidadorCTe400Test {
 

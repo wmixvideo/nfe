@@ -131,9 +131,9 @@ public class CTeNotaInfoEmitente extends DFBase {
     }
 
     /**
-     * Tipo de Regime de Apuracao do IBS e da CBS (tpRegimeIBSCBS - NT 2026.005).<br>
+     * Tipo de Regime de Apuração do IBS e da CBS (tpRegimeIBSCBS - NT 2026.005).<br>
      * Informar somente para Simples Nacional (CRT=1 ou 2) com regime regular do IBS/CBS (1) ou Regime Normal (CRT=3)
-     * com opcao pendente pelo Simples Nacional (2, 3 ou 4). Nao informar para MEI (CRT=4).
+     * com opção pendente pelo Simples Nacional (2, 3 ou 4). Não informar para MEI (CRT=4).
      */
     public CTeNotaInfoEmitente setTipoRegimeIBSCBS(final CTTipoRegimeIBSCBS tipoRegimeIBSCBS) {
         this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;

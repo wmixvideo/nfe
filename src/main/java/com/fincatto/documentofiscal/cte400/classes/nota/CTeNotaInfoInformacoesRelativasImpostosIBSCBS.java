@@ -77,7 +77,7 @@ public class CTeNotaInfoInformacoesRelativasImpostosIBSCBS extends DFBase {
   }
 
   /**
-   * Grupo de informacoes da composicao do valor do IBS e da CBS para o Simples Nacional (gTribSN - NT 2026.005).
+   * Grupo de informações da composição do valor do IBS e da CBS para o Simples Nacional (gTribSN - NT 2026.005).
    */
   public void setGTribSN(CTeTTribSN gTribSN) {
     this.gTribSN = gTribSN;

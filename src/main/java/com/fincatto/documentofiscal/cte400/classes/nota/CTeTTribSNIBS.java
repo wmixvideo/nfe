@@ -9,7 +9,7 @@ import org.simpleframework.xml.Namespace;
 import org.simpleframework.xml.Root;
 
 /**
- * gIBSSN - Grupo de informacoes da composicao do valor do IBS para o Simples Nacional
+ * gIBSSN - Grupo de informações da composição do valor do IBS para o Simples Nacional
  * (NT 2026.005, tipo TTribSN do DFeTiposBasicos_v1.00.xsd).
  */
 @Root(name = "gIBSSN")
@@ -29,10 +29,10 @@ public class CTeTTribSNIBS extends DFBase {
   }
 
   /**
-   * Aliquota efetiva do IBS para os optantes do Simples Nacional (pIBSSN, 3v2-4).
+   * Alíquota efetiva do IBS para os optantes do Simples Nacional (pIBSSN, 3v2-4).
    */
   public void setPIBSSN(final BigDecimal pIBSSN) {
-    this.pIBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pIBSSN, "Aliquota efetiva do IBS para os optantes do Simples Nacional");
+    this.pIBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pIBSSN, "Alíquota efetiva do IBS para os optantes do Simples Nacional");
   }
 
   public String getVIBSSN() {

@@ -9,7 +9,7 @@ import org.simpleframework.xml.Namespace;
 import org.simpleframework.xml.Root;
 
 /**
- * gCBSSN - Grupo de informacoes da composicao do valor da CBS para o Simples Nacional
+ * gCBSSN - Grupo de informações da composição do valor da CBS para o Simples Nacional
  * (NT 2026.005, tipo TTribSN do DFeTiposBasicos_v1.00.xsd).
  */
 @Root(name = "gCBSSN")
@@ -29,10 +29,10 @@ public class CTeTTribSNCBS extends DFBase {
   }
 
   /**
-   * Aliquota efetiva da CBS para os optantes do Simples Nacional (pCBSSN, 3v2-4).
+   * Alíquota efetiva da CBS para os optantes do Simples Nacional (pCBSSN, 3v2-4).
    */
   public void setPCBSSN(final BigDecimal pCBSSN) {
-    this.pCBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pCBSSN, "Aliquota efetiva da CBS para os optantes do Simples Nacional");
+    this.pCBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pCBSSN, "Alíquota efetiva da CBS para os optantes do Simples Nacional");
   }
 
   public String getVCBSSN() {

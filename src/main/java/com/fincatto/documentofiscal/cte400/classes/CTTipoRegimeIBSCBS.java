@@ -1,8 +1,8 @@
 package com.fincatto.documentofiscal.cte400.classes;
 
 /**
- * Tipo de Regime de Apuracao do IBS e da CBS do emitente do CT-e (tpRegimeIBSCBS - NT 2026.005).<br>
- * Informar somente nas situacoes abaixo; nas demais a tag nao deve ser informada.
+ * Tipo de Regime de Apuração do IBS e da CBS do emitente do CT-e (tpRegimeIBSCBS - NT 2026.005).<br>
+ * Informar somente nas situações abaixo; nas demais a tag não deve ser informada.
  */
 public enum CTTipoRegimeIBSCBS {
 
