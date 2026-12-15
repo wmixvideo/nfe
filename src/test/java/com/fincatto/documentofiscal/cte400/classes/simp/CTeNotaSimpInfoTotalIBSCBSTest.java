@@ -53,6 +53,25 @@ public class CTeNotaSimpInfoTotalIBSCBSTest {
     }
 
     @Test
+    public void deveGerarGrupoTribSNEntreCBSEEstornoCredito() {
+        final CTeNotaSimpInfoTotalIBSCBS.GTribSN tribSN = new CTeNotaSimpInfoTotalIBSCBS.GTribSN();
+        tribSN.setVIBSSN(new BigDecimal("1.50"));
+        tribSN.setVCBSSN(new BigDecimal("2.50"));
+        final CTeTTribEstornoCred estorno = new CTeTTribEstornoCred();
+        estorno.setVIBSEstCred(BigDecimal.ONE);
+        estorno.setVCBSEstCred(BigDecimal.TEN);
+        final CTeNotaSimpInfoTotalIBSCBS total = getIbsCbsTot();
+        total.setGTribSN(tribSN);
+        total.setGEstornoCred(estorno);
+        Assertions.assertTrue(total.toString().endsWith("</gCBS><gTribSN><vIBSSN>1.50</vIBSSN><vCBSSN>2.50</vCBSSN></gTribSN><gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>10.00</vCBSEstCred></gEstornoCred></IBSCBSTot>"), total.toString());
+    }
+
+    @Test
+    public void naoDeveGerarGrupoTribSNQuandoNulo() {
+        Assertions.assertFalse(getIbsCbsTot().toString().contains("gTribSN"));
+    }
+
+    @Test
     public void valoresNaoDevemExtrapolarTamanho() {
         final BigDecimal muitoGrande = new BigDecimal("12345678901234");
         final BigDecimal casasDemais = new BigDecimal("1.123");
@@ -62,5 +81,7 @@ public class CTeNotaSimpInfoTotalIBSCBSTest {
         Assertions.assertThrows(NumberFormatException.class, () -> new CTeNotaSimpInfoTotalIBSCBS.GIBSUF().setVIBSUF(casasDemais));
         Assertions.assertThrows(NumberFormatException.class, () -> new CTeNotaSimpInfoTotalIBSCBS.GIBSMun().setVIBSMun(casasDemais));
         Assertions.assertThrows(NumberFormatException.class, () -> new CTeNotaSimpInfoTotalIBSCBS.GCBS().setVCBS(muitoGrande));
+        Assertions.assertThrows(NumberFormatException.class, () -> new CTeNotaSimpInfoTotalIBSCBS.GTribSN().setVIBSSN(muitoGrande));
+        Assertions.assertThrows(NumberFormatException.class, () -> new CTeNotaSimpInfoTotalIBSCBS.GTribSN().setVCBSSN(casasDemais));
     }
 }
