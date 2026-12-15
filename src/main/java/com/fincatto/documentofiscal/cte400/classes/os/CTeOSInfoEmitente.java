@@ -32,23 +32,14 @@ public class CTeOSInfoEmitente extends DFBase {
     @Element(name = "enderEmit")
     private CTeOSEnderecoEmitente endereco;
 
+    @Element(name = "CRT")
+    private CTTipoRegimeTributario tipoRegimeTributario;
+
     @Element(name = "ISUFEmit", required = false)
     private String inscricaoSuframa;
 
     @Element(name = "tpRegimeIBSCBS", required = false)
-    private CTTipoRegimeIBSCBS tipoRegimeIBSCBS; // NT 2026.005
-
-    public CTTipoRegimeIBSCBS getTipoRegimeIBSCBS() {
-        return this.tipoRegimeIBSCBS;
-    }
-
-    public CTeOSInfoEmitente setTipoRegimeIBSCBS(final CTTipoRegimeIBSCBS tipoRegimeIBSCBS) {
-        this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;
-        return this;
-    }
-
-    @Element(name = "CRT")
-    private CTTipoRegimeTributario tipoRegimeTributario;
+    private CTTipoRegimeIBSCBS tipoRegimeIBSCBS;
 
     public String getCnpj() {
         return this.cnpj;
@@ -128,6 +119,35 @@ public class CTeOSInfoEmitente extends DFBase {
 
     public CTeOSInfoEmitente setTipoRegimeTributario(final CTTipoRegimeTributario tipoRegimeTributario) {
         this.tipoRegimeTributario = tipoRegimeTributario;
+        return this;
+    }
+
+    public String getISUFEmit() {
+        return this.inscricaoSuframa;
+    }
+
+    /**
+     * Inscrição do emitente na Suframa (8 a 9 dígitos).<br>
+     * NT 2026.002 - obrigatório nas operações que se beneficiam de incentivos
+     * fiscais nas áreas sob controle da SUFRAMA com alíquota zero da CBS
+     * (arts. 451 e 466 da LC 214/25).
+     */
+    public void setISUFEmit(final String inscricaoSuframa) {
+        DFStringValidador.tamanho8a9(inscricaoSuframa, "Inscrição do emitente na Suframa");
+        this.inscricaoSuframa = inscricaoSuframa;
+    }
+
+    public CTTipoRegimeIBSCBS getTipoRegimeIBSCBS() {
+        return this.tipoRegimeIBSCBS;
+    }
+
+    /**
+     * Tipo de Regime de Apuração do IBS e da CBS (tpRegimeIBSCBS - NT 2026.005).<br>
+     * Informar somente para Simples Nacional (CRT=1 ou 2) com regime regular do IBS/CBS (1) ou Regime Normal (CRT=3)
+     * com opção pendente pelo Simples Nacional (2, 3 ou 4). Não informar para MEI (CRT=4).
+     */
+    public CTeOSInfoEmitente setTipoRegimeIBSCBS(final CTTipoRegimeIBSCBS tipoRegimeIBSCBS) {
+        this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;
         return this;
     }
 }

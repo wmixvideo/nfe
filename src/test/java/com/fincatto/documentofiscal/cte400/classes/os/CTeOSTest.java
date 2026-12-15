@@ -11,10 +11,12 @@ import com.fincatto.documentofiscal.cte400.classes.CTIndicadorTomador;
 import com.fincatto.documentofiscal.cte400.classes.CTModal;
 import com.fincatto.documentofiscal.cte400.classes.CTProcessoEmissao;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoImpressao;
+import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeIBSCBS;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeTributario;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoServicoOS;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoIdeGrupoMultaJuros;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosICMSPrevistoPagtoAntecip;
+import com.fincatto.documentofiscal.utils.DFPersister;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -41,6 +43,59 @@ public class CTeOSTest {
         } catch (final SAXParseException e) {
             Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
         }
+    }
+
+    /**
+     * Reproduz o bloqueante da revisão: CT-e OS com tpRegimeIBSCBS no emitente (NT 2026.005) validado
+     * contra o cteOS_v4.00.xsd. Sem certificado, o único erro esperado é a ausência da Signature.
+     */
+    @Test
+    public void deveValidarTipoRegimeIBSCBSNoEmitenteContraXSD() throws Exception {
+        final CTeOS cteOS = new CTeOS();
+        cteOS.setVersao("4.00");
+        cteOS.setInfo(info());
+        cteOS.getInfo().getEmitente().setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_SEM_REGIME_REGULAR);
+        try {
+            DFXMLValidador.validaNotaCTeOS400(cteOS.toString());
+            Assertions.fail("Esperava falha de validação apenas pela ausência da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
+    }
+
+    @Test
+    public void deveGerarCamposDoEmitenteNaOrdemDoXSD() {
+        final CTeOSInfoEmitente emitente = emitente();
+        emitente.setISUFEmit("12345678");
+        emitente.setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_SEM_REGIME_REGULAR);
+        final String xml = emitente.toString();
+        Assertions.assertTrue(xml.endsWith("</enderEmit><CRT>3</CRT><ISUFEmit>12345678</ISUFEmit><tpRegimeIBSCBS>2</tpRegimeIBSCBS></emit>"), xml);
+    }
+
+    @Test
+    public void naoDeveGerarISUFEmitNemTipoRegimeIBSCBSQuandoNulos() {
+        final String xml = emitente().toString();
+        Assertions.assertTrue(xml.endsWith("</enderEmit><CRT>3</CRT></emit>"), xml);
+    }
+
+    @Test
+    public void inscricaoSuframaDeveTerDe8a9Caracteres() {
+        final CTeOSInfoEmitente emitente = emitente();
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setISUFEmit("1234567"));
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setISUFEmit("1234567890"));
+        emitente.setISUFEmit("123456789");
+        Assertions.assertEquals("123456789", emitente.getISUFEmit());
+    }
+
+    @Test
+    public void deveLerEmitenteComCamposDaNT2026005DoXML() throws Exception {
+        final CTeOSInfoEmitente emitente = emitente();
+        emitente.setISUFEmit("12345678");
+        emitente.setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_COM_REGIME_REGULAR);
+        final CTeOSInfoEmitente lido = new DFPersister().read(CTeOSInfoEmitente.class, emitente.toString());
+        Assertions.assertEquals("12345678", lido.getISUFEmit());
+        Assertions.assertEquals(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_COM_REGIME_REGULAR, lido.getTipoRegimeIBSCBS());
+        Assertions.assertEquals(emitente.toString(), lido.toString());
     }
 
     @Test
