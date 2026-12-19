@@ -26,6 +26,14 @@ public class NFEventoTipoAutorTest {
     }
 
     @Test
+    public void devePermitirEmitenteOuDestinatarioNoEventoDeApropriacaoDeCreditoDeCBSEmDevolucao() {
+        NFEventoTipoAutor.validaTipoAutorEvento(NFEventoTipoAutor.EMPRESA_EMITENTE, "211122");
+        NFEventoTipoAutor.validaTipoAutorEvento(NFEventoTipoAutor.EMPRESA_DESTINADA, "211122");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> NFEventoTipoAutor.validaTipoAutorEvento(NFEventoTipoAutor.FISCO, "211122"));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> NFEventoTipoAutor.validaTipoAutorEvento(null, "211122"));
+    }
+
+    @Test
     public void deveObterTipoApartirDoSeuCodigo() {
         Assertions.assertEquals(NFEventoTipoAutor.EMPRESA_SUCESSORA, NFEventoTipoAutor.valueOfCodigo("8"));
         Assertions.assertNull(NFEventoTipoAutor.valueOfCodigo("4"));

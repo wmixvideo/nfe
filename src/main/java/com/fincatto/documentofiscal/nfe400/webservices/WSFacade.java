@@ -20,6 +20,7 @@ import com.fincatto.documentofiscal.nfe400.classes.evento.NFEnviaEventoRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.evento.NFEventoTipoAutor;
 import com.fincatto.documentofiscal.nfe400.classes.evento.alczfmimportacao.NFDetGrupoConsumoZFM;
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaobens.NFDetGrupoCredito;
+import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocreditocbs.NFDetGrupoCreditoCBS;
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocomb.NFDetGrupoConsumoCombustivel;
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocredito.NFDetGrupoCreditoPresumido;
 import com.fincatto.documentofiscal.nfe400.classes.evento.cartacorrecao.NFProtocoloEventoCartaCorrecao;
@@ -98,6 +99,10 @@ public class WSFacade implements Closeable {
     private volatile WSImportacaoALCZFMNaoConvertidaIsencao wsImportacaoALCZFMNaoConvertidaIsencao;
     private volatile WSNFCeListagemChaves wsNFCeListagemChaves;
     private volatile WSNFCeDownloadXML wsNFCeDownloadXML;
+    private volatile WSApropriacaoCreditoCBSDevolucao wsApropriacaoCreditoCBSDevolucao;
+    private volatile WSAceiteCreditoApuracao wsAceiteCreditoApuracao;
+    private volatile WSTransferenciaCreditoSucessao wsTransferenciaCreditoIBSSucessao;
+    private volatile WSTransferenciaCreditoSucessao wsTransferenciaCreditoCBSSucessao;
 
     public WSFacade(final NFeConfig config) throws KeyManagementException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException {
         this.config = config;
@@ -1032,6 +1037,102 @@ public class WSFacade implements Closeable {
         }
         return this.wsSolicitacaoApropriacaoCreditoBensAtdAdquirinte
                 .adicionarDadosEvento(chaveAcesso, ufEmitenteEvento, gruposCredito, numeroSequencialEvento, cnpjCpfAutorEvento)
+                .gerarEnviarEvento();
+    }
+
+    /**
+     * Gera XML e faz envio do evento 211122 - Solicitação de Apropriação de Crédito de CBS relativo a bens recebidos em
+     * devolução de vendas anteriores a janeiro/2027 (NT 2026.011). Autorizado no Ambiente Nacional da NF-e.
+     *
+     * @param chaveAcesso chave de acesso da NF-e de devolução/recusa
+     * @param ufAutorEvento UF do autor do evento
+     * @param gruposCreditoCBS créditos de CBS por item (1 a 990)
+     * @param numeroSequencialEvento número sequencial do evento
+     * @param cnpjCpfAutorEvento CNPJ ou CPF do autor do evento sem formatação
+     * @param tipoAutor 1 - Empresa emitente (NF-e de entrada) ou 2 - Empresa destinatária (NF-e de saída)
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaSolicitacaoApropriacaoCreditoCBSDevolucao(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final List<NFDetGrupoCreditoCBS> gruposCreditoCBS,
+            final int numeroSequencialEvento, final String cnpjCpfAutorEvento, final NFEventoTipoAutor tipoAutor
+    ) throws Exception {
+        if (this.wsApropriacaoCreditoCBSDevolucao == null) {
+            this.wsApropriacaoCreditoCBSDevolucao = new WSApropriacaoCreditoCBSDevolucao(this.config, this.httpClient);
+        }
+        return this.wsApropriacaoCreditoCBSDevolucao
+                .adicionarDadosEvento(chaveAcesso, ufAutorEvento, gruposCreditoCBS, numeroSequencialEvento, cnpjCpfAutorEvento, tipoAutor)
+                .gerarEnviarEvento();
+    }
+
+    /**
+     * Gera XML e faz envio do evento 211134 - Aceite de crédito na apuração por emissão de nota de débito (NT 2026.011).
+     *
+     * @param chaveAcesso chave de acesso da nota de débito
+     * @param ufAutorEvento UF do destinatário da NF-e
+     * @param indAceitacao 0 - Não aceite; 1 - Aceite
+     * @param numeroSequencialEvento número sequencial do evento
+     * @param cnpjCpfAutorEvento CNPJ ou CPF do destinatário sem formatação
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaAceiteCreditoApuracao(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final Integer indAceitacao,
+            final int numeroSequencialEvento, final String cnpjCpfAutorEvento
+    ) throws Exception {
+        if (this.wsAceiteCreditoApuracao == null) {
+            this.wsAceiteCreditoApuracao = new WSAceiteCreditoApuracao(this.config, this.httpClient);
+        }
+        return this.wsAceiteCreditoApuracao
+                .adicionarDadosEvento(chaveAcesso, ufAutorEvento, indAceitacao, numeroSequencialEvento, cnpjCpfAutorEvento)
+                .gerarEnviarEvento();
+    }
+
+    /**
+     * Gera XML e faz envio do evento 212110 - Manifestação sobre Pedido de Transferência de Crédito de IBS em
+     * Operações de Sucessão (NT 2026.011).
+     *
+     * @param chaveAcesso chave de acesso da NF-e de transferência de crédito
+     * @param ufAutorEvento UF da empresa sucessora
+     * @param indAceitacao 0 - Não aceite; 1 - Aceite
+     * @param numeroSequencialEvento número sequencial do evento
+     * @param cnpjCpfAutorEvento CNPJ ou CPF da empresa sucessora sem formatação
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaManifestacaoTransferenciaCreditoIBSSucessao(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final Integer indAceitacao,
+            final int numeroSequencialEvento, final String cnpjCpfAutorEvento
+    ) throws Exception {
+        if (this.wsTransferenciaCreditoIBSSucessao == null) {
+            this.wsTransferenciaCreditoIBSSucessao = new WSTransferenciaCreditoSucessao(this.config, this.httpClient, false);
+        }
+        return this.wsTransferenciaCreditoIBSSucessao
+                .adicionarDadosEvento(chaveAcesso, ufAutorEvento, indAceitacao, numeroSequencialEvento, cnpjCpfAutorEvento)
+                .gerarEnviarEvento();
+    }
+
+    /**
+     * Gera XML e faz envio do evento 212120 - Manifestação sobre Pedido de Transferência de Crédito de CBS em
+     * Operações de Sucessão (NT 2026.011).
+     *
+     * @param chaveAcesso chave de acesso da NF-e de transferência de crédito
+     * @param ufAutorEvento UF da empresa sucessora
+     * @param indAceitacao 0 - Não aceite; 1 - Aceite
+     * @param numeroSequencialEvento número sequencial do evento
+     * @param cnpjCpfAutorEvento CNPJ ou CPF da empresa sucessora sem formatação
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaManifestacaoTransferenciaCreditoCBSSucessao(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final Integer indAceitacao,
+            final int numeroSequencialEvento, final String cnpjCpfAutorEvento
+    ) throws Exception {
+        if (this.wsTransferenciaCreditoCBSSucessao == null) {
+            this.wsTransferenciaCreditoCBSSucessao = new WSTransferenciaCreditoSucessao(this.config, this.httpClient, true);
+        }
+        return this.wsTransferenciaCreditoCBSSucessao
+                .adicionarDadosEvento(chaveAcesso, ufAutorEvento, indAceitacao, numeroSequencialEvento, cnpjCpfAutorEvento)
                 .gerarEnviarEvento();
     }
     /**
