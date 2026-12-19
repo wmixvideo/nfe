@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.fincatto.documentofiscal.DFUnidadeFederativa;
 import com.fincatto.documentofiscal.nfe.NFeConfig;
-import com.fincatto.documentofiscal.nfe400.NotaFiscalChaveParser;
 import com.fincatto.documentofiscal.nfe400.classes.evento.NFEnviaEventoRetorno;
 import com.fincatto.documentofiscal.nfe400.classes.evento.NFEventoTipoAutor;
 import com.fincatto.documentofiscal.nfe400.classes.evento.apropriacaocreditocbs.NFDetEventoApropriacaoCreditoCBSDevolucao;
@@ -96,7 +95,6 @@ class WSApropriacaoCreditoCBSDevolucao extends AbstractWSEvento {
         detEvento.setVersaoAplicativo(VERSAO_LAYOUT.toString());
         detEvento.setGruposCreditoCBS(this.gruposCreditoCBS);
 
-        final NotaFiscalChaveParser chaveParser = new NotaFiscalChaveParser(this.chaveAcesso);
         final NFInfoEventoApropriacaoCreditoCBSDevolucao infoEvento = new NFInfoEventoApropriacaoCreditoCBSDevolucao();
         infoEvento.setAmbiente(this.config.getAmbiente());
         infoEvento.setChave(this.chaveAcesso);
@@ -105,7 +103,8 @@ class WSApropriacaoCreditoCBSDevolucao extends AbstractWSEvento {
         infoEvento.setDataHoraEvento(ZonedDateTime.now(this.config.getTimeZone().toZoneId()));
         infoEvento.setId(ChaveAcessoUtils.geraIDevento(this.chaveAcesso, CODIGO_EVENTO, this.numeroSequencialEvento));
         infoEvento.setNumeroSequencialEvento(this.numeroSequencialEvento);
-        infoEvento.setOrgao(chaveParser.getNFUnidadeFederativa());
+        // Evento autorizado no Ambiente Nacional: cOrgao = 91
+        infoEvento.setOrgao(DFUnidadeFederativa.RFB);
         infoEvento.setCodigoEvento(CODIGO_EVENTO);
         infoEvento.setVersaoEvento(VERSAO_LAYOUT);
         infoEvento.setDetalhesEvento(detEvento);

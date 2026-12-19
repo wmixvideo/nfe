@@ -46,7 +46,7 @@ class WSCancelametoEvento implements DFLog {
         return this.config.getPersister().read(NFEnviaEventoRetorno.class, xmlResultado);
     }
 
-    private NFEnviaEventoCancelamentoEvento gerarDadosCancelamentoEvento(
+    NFEnviaEventoCancelamentoEvento gerarDadosCancelamentoEvento(
             final String chaveAcesso, final String codigoEventoAutorizado, final String numeroProtocoloEvento,
             final int numeroSequencialEventoCancelar, final DFUnidadeFederativa ufEmitenteEvento, final String cnpjCpfAutorEvento
     ) {
@@ -67,7 +67,8 @@ class WSCancelametoEvento implements DFLog {
         infoEvento.setDataHoraEvento(ZonedDateTime.now(this.config.getTimeZone().toZoneId()));
         infoEvento.setId(ChaveAcessoUtils.geraIDevento(chaveAcesso, WSCancelametoEvento.CODIGO_EVENTO, numeroSequencialEventoCancelar));
         infoEvento.setNumeroSequencialEvento(numeroSequencialEventoCancelar);
-        infoEvento.setOrgao(chaveParser.getNFUnidadeFederativa());
+        // O cancelamento usa o mesmo orgao do evento cancelado: 91 (Ambiente Nacional) para o 211122
+        infoEvento.setOrgao(WSApropriacaoCreditoCBSDevolucao.CODIGO_EVENTO.equals(codigoEventoAutorizado) ? DFUnidadeFederativa.RFB : chaveParser.getNFUnidadeFederativa());
         infoEvento.setCodigoEvento(WSCancelametoEvento.CODIGO_EVENTO);
         infoEvento.setVersaoEvento(WSCancelametoEvento.VERSAO_LEIAUTE);
         infoEvento.setCancelamentoEvento(cancelamentoEvento);
