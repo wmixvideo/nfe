@@ -866,6 +866,31 @@ public class WSFacade implements Closeable {
     }
 
     /**
+     * Gera XML e faz envio do evento de informação de efetivo pagamento integral para liberar credito presumido do
+     * adquirente, informando o autor do evento (emitente ou destinatário).
+     *
+     * @param chaveAcesso chave de acesso da NF
+     * @param ufAutorEvento UF do autor do evento
+     * @param numeroSequencialEvento número sequencial do evento
+     * @param cnpjCpfAutorEvento CNPJ ou CPF do autor do evento sem formatação
+     * @param tpAutorEvento tipo de autor do evento: 1 - Empresa emitente ou 2 - Empresa destinatária
+     * @return {@link NFEnviaEventoRetorno} dados do evento retornado pelo webservice
+     *
+     * @throws Exception
+     */
+    public NFEnviaEventoRetorno enviaInformacaoEfetivoPagamentoIntegral(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final int numeroSequencialEvento,
+            final String cnpjCpfAutorEvento, final NFEventoTipoAutor tpAutorEvento
+    ) throws Exception {
+        if (this.wsInfoEfetPagIntegral == null) {
+            this.wsInfoEfetPagIntegral = new WSInfoEfetPagIntegral(this.config, this.httpClient);
+        }
+        return this.wsInfoEfetPagIntegral
+                .adicionarDadosEvento(chaveAcesso, ufAutorEvento, numeroSequencialEvento, cnpjCpfAutorEvento, tpAutorEvento)
+                .gerarEnviarEvento();
+    }
+
+    /**
      * Gera XML e faz envio do evento de conciliação financeira (ECONF), que informa à SEFAZ os pagamentos
      * relacionados a uma NF-e. Suportado apenas para a NF-e (modelo 55).
      *
