@@ -45,6 +45,25 @@ abstract class AbstractWSEvento implements DFLog {
      * @throws DFSoapFaultException caso a SEFAZ devolva um soap:Fault.
      */
     protected String transmiteEvento(final String xmlAssinado, final String chaveAcesso) throws IOException, DFSoapFaultException {
+        return AbstractWSEvento.enviarEvento(this.httpClient, this.getUrlRecepcaoEvento(chaveAcesso), xmlAssinado);
+    }
+
+    /**
+     * Indica se o evento e autorizado no Ambiente Nacional da NF-e. Por padrao os eventos sao autorizados na SVRS
+     * (NT 2026.011, item 2.1).
+     */
+    protected boolean isAutorizadoAmbienteNacional() {
+        return false;
+    }
+
+    /**
+     * Resolve a URL do web service de recepcao de eventos: Ambiente Nacional quando
+     * {@link #isAutorizadoAmbienteNacional()}, senao SVRS (NF-e ou NFC-e conforme o modelo da chave).
+     */
+    String getUrlRecepcaoEvento(final String chaveAcesso) {
+        if (this.isAutorizadoAmbienteNacional()) {
+            return NFAutorizador400.AN.getRecepcaoEventoAN(this.config.getAmbiente());
+        }
         final NotaFiscalChaveParser parser = new NotaFiscalChaveParser(chaveAcesso);
         final NFAutorizador400 autorizador = NFAutorizador400.SVRS;
         final String urlWebService = DFModelo.NFCE.equals(parser.getModelo()) ?
@@ -56,8 +75,7 @@ abstract class AbstractWSEvento implements DFLog {
                             + autorizador.name()
             );
         }
-
-        return AbstractWSEvento.enviarEvento(this.httpClient, urlWebService, xmlAssinado);
+        return urlWebService;
     }
 
     /**

@@ -41,7 +41,7 @@ class WSCancelametoEvento implements DFLog {
                 chaveAcesso, codigoEventoAutorizado, numeroProtocoloEvento, numeroSequencialEventoCancelar, ufEmitenteEvento, cnpjCpfAutorEvento
         ).toString();
         final String xmlAssinado = new DFAssinaturaDigital(this.config).assinarDocumento(atualizacaoDataPrevisaoEntregaXMl);
-        final String xmlResultado = this.efetuaCancelamentoevento(xmlAssinado, chaveAcesso);
+        final String xmlResultado = this.efetuaCancelamentoevento(xmlAssinado, chaveAcesso, codigoEventoAutorizado);
 
         return this.config.getPersister().read(NFEnviaEventoRetorno.class, xmlResultado);
     }
@@ -85,18 +85,28 @@ class WSCancelametoEvento implements DFLog {
 
     /**
      * Envia o evento de cancelamento de evento assinado para a SEFAZ e devolve o XML de negocio
-     * da resposta. Endpoint sempre resolvido via {@code NFAutorizador400.SVRS} (nao depende da
-     * UF do emitente); o envio em si e compartilhado com os demais servicos de evento via
+     * da resposta. O envio em si e compartilhado com os demais servicos de evento via
      * {@link AbstractWSEvento#enviarEvento} (ver spec da migracao).
      */
-    private String efetuaCancelamentoevento(final String xmlAssinado, final String chaveAcesso) throws IOException, DFSoapFaultException {
+    private String efetuaCancelamentoevento(final String xmlAssinado, final String chaveAcesso, final String codigoEventoAutorizado) throws IOException, DFSoapFaultException {
+        return AbstractWSEvento.enviarEvento(this.httpClient, this.getUrlRecepcaoEvento(chaveAcesso, codigoEventoAutorizado), xmlAssinado);
+    }
+
+    /**
+     * Resolve a URL do cancelamento: o cancelamento e autorizado no mesmo ambiente do evento cancelado
+     * (NT 2026.011, item 2.32.3, regras P23-20 e P23-30). O evento 211122 e autorizado no Ambiente Nacional;
+     * os demais, na SVRS (nao depende da UF do emitente).
+     */
+    String getUrlRecepcaoEvento(final String chaveAcesso, final String codigoEventoAutorizado) {
+        if (WSApropriacaoCreditoCBSDevolucao.CODIGO_EVENTO.equals(codigoEventoAutorizado)) {
+            return NFAutorizador400.AN.getRecepcaoEventoAN(this.config.getAmbiente());
+        }
         final NotaFiscalChaveParser parser = new NotaFiscalChaveParser(chaveAcesso);
         final NFAutorizador400 autorizador = NFAutorizador400.SVRS;
         final String urlWebService = DFModelo.NFCE.equals(parser.getModelo()) ? autorizador.getNfceRecepcaoEvento(this.config.getAmbiente()) : autorizador.getRecepcaoEvento(this.config.getAmbiente());
         if (urlWebService == null) {
             throw new IllegalArgumentException("Nao foi possivel encontrar URL para RecepcaoEvento " + parser.getModelo().name() + ", autorizador " + autorizador.name());
         }
-
-        return AbstractWSEvento.enviarEvento(this.httpClient, urlWebService, xmlAssinado);
+        return urlWebService;
     }
 }
