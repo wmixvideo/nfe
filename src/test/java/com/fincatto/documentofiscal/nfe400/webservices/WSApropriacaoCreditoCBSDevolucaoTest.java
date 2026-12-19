@@ -34,6 +34,9 @@ public class WSApropriacaoCreditoCBSDevolucaoTest {
                 .adicionarDadosEvento(CHAVE, DFUnidadeFederativa.SC, this.grupos(), 1, "12345678000195", NFEventoTipoAutor.EMPRESA_DESTINADA)
                 .gerarDadosXml().getEvento().get(0).getInfoEvento();
         Assertions.assertEquals("211122", infoEvento.getCodigoEvento());
+        Assertions.assertEquals(DFUnidadeFederativa.RFB, infoEvento.getOrgao());
+        Assertions.assertTrue(infoEvento.toString().contains("<cOrgao>91</cOrgao>"));
+        Assertions.assertEquals(DFUnidadeFederativa.SC, infoEvento.getDetalhesEvento().getUfAutorEvento());
         Assertions.assertEquals("12345678000195", infoEvento.getCnpj());
         Assertions.assertNull(infoEvento.getCpf());
         Assertions.assertEquals(NFEventoTipoAutor.EMPRESA_DESTINADA, infoEvento.getDetalhesEvento().getTipoAutor());
