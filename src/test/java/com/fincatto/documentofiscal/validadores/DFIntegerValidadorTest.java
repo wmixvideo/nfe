@@ -4,6 +4,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 public class DFIntegerValidadorTest {
+
+    @Test
+    public void valor0a1DeveAceitarApenasZeroOuUm() {
+        DFIntegerValidador.valor0a1(0, "");
+        DFIntegerValidador.valor0a1(1, "");
+        DFIntegerValidador.valor0a1(null, "");
+        Assertions.assertThrows(NumberFormatException.class, () -> DFIntegerValidador.valor0a1(2, ""));
+        Assertions.assertThrows(NumberFormatException.class, () -> DFIntegerValidador.valor0a1(-1, ""));
+    }
     @Test
     public void deveValidarCasoValorParaTamanho7EstejaValido() {
         DFIntegerValidador.tamanho7(9999999, "");

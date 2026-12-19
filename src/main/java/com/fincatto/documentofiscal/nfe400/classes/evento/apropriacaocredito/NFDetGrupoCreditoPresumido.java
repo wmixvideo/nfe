@@ -56,7 +56,7 @@ public class NFDetGrupoCreditoPresumido extends DFBase {
     }
 
     public void setCodigoClassicacaoCreditoPresumido(String codigoClassicacaoCreditoPresumido) {
-        DFStringValidador.tamanho2N(codigoClassicacaoCreditoPresumido, "Código de Classificação do Crédito Presumido");
+        DFStringValidador.exatamente2N(codigoClassicacaoCreditoPresumido, "Código de Classificação do Crédito Presumido");
         this.codigoClassicacaoCreditoPresumido = codigoClassicacaoCreditoPresumido;
     }
 

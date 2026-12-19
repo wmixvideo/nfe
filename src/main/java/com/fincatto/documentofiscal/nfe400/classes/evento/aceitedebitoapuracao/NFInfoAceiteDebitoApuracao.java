@@ -3,6 +3,7 @@ package com.fincatto.documentofiscal.nfe400.classes.evento.aceitedebitoapuracao;
 import com.fincatto.documentofiscal.DFUnidadeFederativa;
 import com.fincatto.documentofiscal.nfe400.classes.evento.NFEventoTipoAutor;
 import com.fincatto.documentofiscal.nfe400.classes.evento.NFTipoEvento;
+import com.fincatto.documentofiscal.validadores.DFIntegerValidador;
 import org.simpleframework.xml.Element;
 
 public class NFInfoAceiteDebitoApuracao extends NFTipoEvento {
@@ -43,5 +44,8 @@ public class NFInfoAceiteDebitoApuracao extends NFTipoEvento {
 
     public int getIndAceitacao() { return this.indAceitacao; }
 
-    public void setIndAceitacao(int indAceitacao) { this.indAceitacao = indAceitacao; }
+    public void setIndAceitacao(int indAceitacao) {
+        DFIntegerValidador.valor0a1(indAceitacao, "Indicador de Aceitacao");
+        this.indAceitacao = indAceitacao;
+    }
 }
