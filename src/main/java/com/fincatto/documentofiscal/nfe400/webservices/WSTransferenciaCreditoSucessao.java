@@ -56,11 +56,6 @@ class WSTransferenciaCreditoSucessao extends AbstractWSEvento {
         return this.cbs ? DESCRICAO_EVENTO_CBS : DESCRICAO_EVENTO_IBS;
     }
 
-    @Override
-    protected String getChaveAcesso() {
-        return this.chaveAcesso;
-    }
-
     /**
      * @param chaveAcesso            Chave de acesso da NF-e de transferencia de credito.
      * @param ufAutorEvento          UF da empresa sucessora (cOrgaoAutor).
@@ -85,7 +80,7 @@ class WSTransferenciaCreditoSucessao extends AbstractWSEvento {
         detEvento.setDescricaoEvento(this.getDescricaoEvento());
         detEvento.setUfAutorEvento(super.ufAutorEvento);
         detEvento.setTipoAutor(NFEventoTipoAutor.EMPRESA_SUCESSORA);
-        detEvento.setVersaoAplicativo(VERSAO_LAYOUT.toString());
+        detEvento.setVersaoAplicativo(detEvento.getVersao());
         detEvento.setIndAceitacao(this.indAceitacao);
 
         final NotaFiscalChaveParser chaveParser = new NotaFiscalChaveParser(this.chaveAcesso);

@@ -49,11 +49,6 @@ class WSAceiteCreditoApuracao extends AbstractWSEvento {
         return DESCRICAO_EVENTO;
     }
 
-    @Override
-    protected String getChaveAcesso() {
-        return this.chaveAcesso;
-    }
-
     /**
      * @param chaveAcesso            Chave de acesso da nota de debito.
      * @param ufAutorEvento          UF do autor do evento (cOrgaoAutor).
@@ -78,7 +73,7 @@ class WSAceiteCreditoApuracao extends AbstractWSEvento {
         detEvento.setDescricaoEvento(DESCRICAO_EVENTO);
         detEvento.setUfAutorEvento(super.ufAutorEvento);
         detEvento.setTipoAutor(NFEventoTipoAutor.EMPRESA_DESTINADA);
-        detEvento.setVersaoAplicativo(VERSAO_LAYOUT.toString());
+        detEvento.setVersaoAplicativo(detEvento.getVersao());
         detEvento.setIndAceitacao(this.indAceitacao);
 
         final NotaFiscalChaveParser chaveParser = new NotaFiscalChaveParser(this.chaveAcesso);
