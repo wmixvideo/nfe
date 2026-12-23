@@ -584,6 +584,28 @@ try (WSFacade facade = new WSFacade(configMDFe)) {
 
 Também estão disponíveis cancelamento, inclusão de condutor, inclusão de DF-e, pagamento do transporte e distribuição.
 
+### Gerar o DAMDFE em PDF
+O DAMDFE do **modal rodoviário**, em A4 retrato, é gerado a partir do XML autorizado (`mdfeProc`), sem acessar a SEFAZ nem exigir certificado. O leiaute segue o modelo de emissão normal do MOC MDF-e 3.00B, Anexo II, item 2.7.1:
+
+```java
+MDFProcessado processado = new MDFProcessado();
+processado.setVersao(new BigDecimal(MDFe.VERSAO));
+processado.setMdfe(envio.getMDFEAssinado());
+processado.setProtocolo(envio.getRetorno().getMdfProtocolo());
+String xmlDoManifesto = processado.toString(); // guarde este XML
+
+byte[] logo = Files.readAllBytes(Paths.get("/caminho/logo.png")); // ou null
+byte[] pdf = new MDFGeraDamdfe().gerar(xmlDoManifesto, logo);
+Files.write(Paths.get("/caminho/damdfe.pdf"), pdf);
+```
+
+Também é possível passar o `MDFProcessado` no lugar do XML. Manifestos emitidos em homologação saem com o aviso "EMITIDO EM AMBIENTE DE HOMOLOGAÇÃO – SEM VALOR FISCAL".
+
+- Lança `IllegalArgumentException` se o XML for de outro modal, não tiver o protocolo ou não estiver autorizado (`cStat` 100).
+- Não gera o DAMDFE em contingência antes da autorização, nem o de manifesto cancelado ou encerrado: o PDF não informa esses eventos.
+- Veículo sem proprietário no XML sai com o RNTRC do emitente, e vale-pedágio sem responsável sai com o CNPJ ou CPF do emitente.
+- Tags que a biblioteca ainda não conhece são ignoradas, sem aviso.
+
 ## NFCom
 A Nota Fiscal Fatura de Serviço de Comunicação Eletrônica (modelo 62) usa `NFComConfig` e o facade do pacote `nfcom100`. Na assinatura, o facade calcula a chave de acesso, o dígito verificador e o QR Code a partir dos dados da nota (o `cNF` informado é mantido; se vier vazio, é sorteado):
 
