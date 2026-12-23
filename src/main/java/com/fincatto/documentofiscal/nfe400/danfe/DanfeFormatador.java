@@ -8,9 +8,11 @@ import java.time.format.DateTimeFormatter;
  * Formatacoes de texto do DANFE (CNPJ/CPF, chave de acesso, CEP, telefone, valores, datas).
  * Todos os metodos aceitam null e devolvem string vazia.
  *
+ * <p>Publica so para os geradores de outros documentos desta biblioteca: e de uso interno e pode mudar sem aviso.
+ *
  * @author Marcos Lombardi de Andrade
  */
-final class DanfeFormatador {
+public final class DanfeFormatador {
 
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -22,17 +24,17 @@ final class DanfeFormatador {
     }
 
     /**
-     * Formata CNPJ (00.000.000/0000-00) ou CPF (000.000.000-00); outro valor e devolvido como esta.
+     * Formata CNPJ (00.000.000/0000-00), inclusive alfanumerico, ou CPF (000.000.000-00); outro valor e devolvido como esta.
      *
-     * @param valor somente digitos
+     * @param valor documento sem pontuacao
      * @return documento formatado
      */
-    static String cnpjOuCpf(final String valor) {
+    public static String cnpjOuCpf(final String valor) {
         if (valor == null) {
             return "";
         }
-        if (valor.matches("\\d{14}")) {
-            return valor.replaceAll("(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})", "$1.$2.$3/$4-$5");
+        if (valor.matches("[0-9A-Z]{12}\\d{2}")) {
+            return valor.replaceAll("(.{2})(.{3})(.{3})(.{4})(.{2})", "$1.$2.$3/$4-$5");
         }
         if (valor.matches("\\d{11}")) {
             return valor.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
@@ -46,7 +48,7 @@ final class DanfeFormatador {
      * @param chave chave de acesso com 44 digitos
      * @return chave formatada
      */
-    static String chaveAcesso(final String chave) {
+    public static String chaveAcesso(final String chave) {
         if (chave == null) {
             return "";
         }
@@ -72,7 +74,7 @@ final class DanfeFormatador {
      * @param cep somente digitos
      * @return CEP formatado
      */
-    static String cep(final String cep) {
+    public static String cep(final String cep) {
         if (cep == null) {
             return "";
         }
@@ -132,7 +134,7 @@ final class DanfeFormatador {
      * @param casasMinimas minimo de casas decimais
      * @return valor com separador de milhar e virgula decimal
      */
-    static String valor(final String valor, final int casasMinimas) {
+    public static String valor(final String valor, final int casasMinimas) {
         if (valor == null || !valor.matches("-?\\d+(\\.\\d+)?")) {
             return valor(valor);
         }
@@ -153,7 +155,7 @@ final class DanfeFormatador {
      * @param data data e hora
      * @return data formatada
      */
-    static String data(final ZonedDateTime data) {
+    public static String data(final ZonedDateTime data) {
         return data == null ? "" : DATA.format(data);
     }
 
@@ -163,7 +165,7 @@ final class DanfeFormatador {
      * @param data data e hora
      * @return hora formatada
      */
-    static String hora(final ZonedDateTime data) {
+    public static String hora(final ZonedDateTime data) {
         return data == null ? "" : HORA.format(data);
     }
 
@@ -173,7 +175,7 @@ final class DanfeFormatador {
      * @param data data e hora
      * @return data e hora formatadas
      */
-    static String dataHora(final ZonedDateTime data) {
+    public static String dataHora(final ZonedDateTime data) {
         return data == null ? "" : data(data) + " " + hora(data);
     }
 

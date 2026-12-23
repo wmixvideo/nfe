@@ -36,16 +36,18 @@ import java.util.Map;
  * Todas as medidas sao em pontos; o eixo x e relativo a margem esquerda e o cursor vertical marca o topo do proximo elemento.
  * Os metodos de desenho nao movem o cursor: quem chama usa {@link #avancar(float)}.
  *
+ * <p>Publica so para os geradores de outros documentos desta biblioteca (ex.: DAMDFE): e de uso interno e pode mudar sem aviso.
+ *
  * @author Marcos Lombardi de Andrade
  */
-final class DanfeCanvas {
+public final class DanfeCanvas {
 
     /**
      * Alinhamento horizontal do valor dentro de uma caixa.
      */
-    enum Alinhamento {ESQUERDA, CENTRO, DIREITA}
+    public enum Alinhamento {ESQUERDA, CENTRO, DIREITA}
 
-    static final float MM = 72f / 25.4f;
+    public static final float MM = 72f / 25.4f;
     static final float MARGEM = 8 * MM;
 
     static final float ALTURA_TITULO = 8.5f;
@@ -79,7 +81,7 @@ final class DanfeCanvas {
     private final float margemDireita;
     private final DanfeLeiaute leiaute;
 
-    DanfeCanvas(final PDDocument documento) {
+    public DanfeCanvas(final PDDocument documento) {
         this(documento, null);
     }
 
@@ -167,7 +169,7 @@ final class DanfeCanvas {
     /**
      * Fecha a pagina corrente e abre uma nova, ja com o cabecalho das folhas seguintes, se definido.
      */
-    void novaPagina() {
+    public void novaPagina() {
         try {
             this.conteudo.close();
         } catch (final IOException e) {
@@ -184,7 +186,7 @@ final class DanfeCanvas {
      *
      * @param cabecalho desenho do cabecalho, que deixa o cursor logo abaixo dele
      */
-    void cabecalhoDasFolhasSeguintes(final Runnable cabecalho) {
+    public void cabecalhoDasFolhasSeguintes(final Runnable cabecalho) {
         this.cabecalhoDasFolhasSeguintes = cabecalho;
     }
 
@@ -223,7 +225,7 @@ final class DanfeCanvas {
     /**
      * @return posicao vertical do cursor, em pontos a partir da base da pagina
      */
-    float y() {
+    public float y() {
         return this.y;
     }
 
@@ -237,7 +239,7 @@ final class DanfeCanvas {
     /**
      * @return largura entre as margens esquerda e direita, em pontos
      */
-    float larguraUtil() {
+    public float larguraUtil() {
         return this.pagina.getWidth() - this.margemEsquerda - this.margemDireita;
     }
 
@@ -246,21 +248,21 @@ final class DanfeCanvas {
      *
      * @param altura deslocamento em pontos
      */
-    void avancar(final float altura) {
+    public void avancar(final float altura) {
         this.y -= altura;
     }
 
     /**
      * @return espaco vertical que ainda cabe na pagina, em pontos
      */
-    float restante() {
+    public float restante() {
         return this.y - this.margem - (this.creditos == null ? 0 : ALTURA_RODAPE);
     }
 
     /**
      * @return numero de paginas do documento ate agora
      */
-    int paginas() {
+    public int paginas() {
         return this.documento.getNumberOfPages();
     }
 
@@ -269,7 +271,7 @@ final class DanfeCanvas {
      *
      * @param altura espaco necessario, em pontos
      */
-    void garantir(final float altura) {
+    public void garantir(final float altura) {
         if (this.paginar && restante() < altura) {
             novaPagina();
         }
@@ -318,10 +320,29 @@ final class DanfeCanvas {
     }
 
     /**
+     * Escreve na folha atual um texto grande, em vermelho claro e em diagonal, centralizado na pagina. Chamado antes do restante
+     * do conteudo, fica atras dele. Nao move o cursor.
+     *
+     * @param texto texto a escrever
+     * @param tamanhoFonte tamanho da fonte, em pontos
+     */
+    public void textoDiagonal(final String texto, final float tamanhoFonte) {
+        final String limpo = limpar(texto);
+        try {
+            this.conteudo.saveGraphicsState();
+            this.conteudo.transform(Matrix.getRotateInstance(Math.toRadians(53), this.pagina.getWidth() / 2, this.pagina.getHeight() / 2));
+            escrever(this.negrito, tamanhoFonte, new Color(222, 148, 148), -larguraNaFonte(this.negrito, limpo, tamanhoFonte) / 2, -0.36f * tamanhoFonte, limpo);
+            this.conteudo.restoreGraphicsState();
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
      * @param tamanhoFonte tamanho da fonte, em pontos
      * @return altura de uma linha de texto, em pontos
      */
-    float alturaLinha(final float tamanhoFonte) {
+    public float alturaLinha(final float tamanhoFonte) {
         return tamanhoFonte * ESPACO_LINHA;
     }
 
@@ -377,7 +398,7 @@ final class DanfeCanvas {
      * @param negrito true para medir na fonte em negrito
      * @return linhas que cabem na largura (pelo menos uma)
      */
-    List<String> quebrar(final String texto, final float largura, final float tamanhoFonte, final boolean negrito) {
+    public List<String> quebrar(final String texto, final float largura, final float tamanhoFonte, final boolean negrito) {
         return quebrar(negrito ? this.negrito : this.fonte, texto, largura, tamanhoFonte);
     }
 
@@ -494,7 +515,7 @@ final class DanfeCanvas {
      * @param negrito true para desenhar na fonte em negrito
      * @return altura ocupada, em pontos
      */
-    float texto(final float x, final float largura, final String texto, final float tamanhoFonte, final Alinhamento alinhamento, final boolean negrito) {
+    public float texto(final float x, final float largura, final String texto, final float tamanhoFonte, final Alinhamento alinhamento, final boolean negrito) {
         return texto(x, largura, texto, tamanhoFonte, alinhamento, negrito, Color.BLACK);
     }
 
@@ -560,7 +581,7 @@ final class DanfeCanvas {
      * @param alinhamento alinhamento de cada linha dentro da largura
      * @param negrito true para desenhar na fonte em negrito
      */
-    void textoPaginado(final float x, final float largura, final String texto, final float tamanhoFonte, final Alinhamento alinhamento, final boolean negrito) {
+    public void textoPaginado(final float x, final float largura, final String texto, final float tamanhoFonte, final Alinhamento alinhamento, final boolean negrito) {
         final PDFont fonteDoTexto = negrito ? this.negrito : this.fonte;
         for (final String linha : quebrar(fonteDoTexto, texto, largura, tamanhoFonte)) {
             garantir(alturaLinha(tamanhoFonte));
@@ -649,6 +670,24 @@ final class DanfeCanvas {
     }
 
     /**
+     * Pinta um retangulo sem borda do cursor para baixo, para servir de fundo ao texto desenhado depois; nao move o cursor.
+     *
+     * @param x deslocamento horizontal a partir da margem, em pontos
+     * @param largura largura do retangulo, em pontos
+     * @param altura altura do retangulo, em pontos
+     * @param cor cor do fundo
+     */
+    public void fundo(final float x, final float largura, final float altura, final Color cor) {
+        try {
+            this.conteudo.setNonStrokingColor(cor);
+            this.conteudo.addRect(this.margemEsquerda + x, this.y - altura, largura, altura);
+            this.conteudo.fill();
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
      * Desenha uma linha horizontal no nivel do cursor; nao move o cursor.
      *
      * @param x deslocamento horizontal a partir da margem, em pontos
@@ -656,7 +695,7 @@ final class DanfeCanvas {
      * @param espessura espessura do traco, em pontos
      * @param tracejada true para tracejada (3 pontos de traco e 2 de vazio), false para inteira
      */
-    void linhaHorizontal(final float x, final float largura, final float espessura, final boolean tracejada) {
+    public void linhaHorizontal(final float x, final float largura, final float espessura, final boolean tracejada) {
         try {
             this.conteudo.setStrokingColor(Color.BLACK);
             this.conteudo.setLineWidth(espessura);
@@ -816,7 +855,7 @@ final class DanfeCanvas {
      * @param altura altura das barras, em pontos
      * @param texto conteudo codificado
      */
-    void codigoBarras128(final float x, final float largura, final float altura, final String texto) {
+    public void codigoBarras128(final float x, final float largura, final float altura, final String texto) {
         final boolean[] bits = new Code128Writer().encode(texto);
         final float modulo = largura / bits.length;
         try {
@@ -848,7 +887,7 @@ final class DanfeCanvas {
      * @param texto conteudo codificado
      * @throws IllegalArgumentException se o conteudo nao puder ser codificado
      */
-    void qrCode(final float x, final float tamanho, final String texto) {
+    public void qrCode(final float x, final float tamanho, final String texto) {
         try {
             final Map<EncodeHintType, Object> parametros = new EnumMap<>(EncodeHintType.class);
             parametros.put(EncodeHintType.MARGIN, 0);
@@ -878,7 +917,7 @@ final class DanfeCanvas {
      * @param altura altura da caixa, em pontos
      * @param imagem bytes da imagem, ou null
      */
-    void imagem(final float x, final float largura, final float altura, final byte[] imagem) {
+    public void imagem(final float x, final float largura, final float altura, final byte[] imagem) {
         if (imagem == null) {
             return;
         }
@@ -896,7 +935,7 @@ final class DanfeCanvas {
     /**
      * Fecha a ultima pagina, escreve o total de folhas de {@link #folha(float, float, String, float)} e aplica a marca d'agua, se houver, em todas elas.
      */
-    void fechar() {
+    public void fechar() {
         try {
             this.conteudo.close();
             if (this.totalDeFolhas != null) {
