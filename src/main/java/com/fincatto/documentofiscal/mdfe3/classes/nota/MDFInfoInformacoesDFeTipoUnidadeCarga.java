@@ -22,12 +22,12 @@ public class MDFInfoInformacoesDFeTipoUnidadeCarga {
     /**
      * Lacres das Unidades de Carga.
      */
-    @ElementList(entry = "lacUnidCarga", inline = true)
+    @ElementList(entry = "lacUnidCarga", inline = true, required = false)
     private List<MDFInfoLacre1A20> lacUnidCarga;
     /**
      * Quantidade rateada (Peso,Volume)
      */
-    @Element(name = "qtdRat")
+    @Element(name = "qtdRat", required = false)
     private String qtdRateada;
 
     public MDFTipoUnidadeCarga getTipoUnidadeCarga() {

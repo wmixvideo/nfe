@@ -20,7 +20,8 @@ public enum MDFTipoCargaProdutoPredominante {
     PERIGOSA_GRANEL_LIQUIDO("08", "Perigosa (granel l\u00edquido)"),
     PERIGOSA_CARGA_FRIGORIFICADA("09", "Perigosa (carga frigorificada)"),
     PERIGOSA_CONTEINERIZADA("10", "Perigosa (conteinerizada)"),
-    PERIGOSA_CARGA_TOTAL("11", "Perigosa (carga geral)");
+    PERIGOSA_CARGA_TOTAL("11", "Perigosa (carga geral)"),
+    GRANEL_PRESSURIZADA("12", "Granel pressurizada");
 
     private final String codigo;
     private final String descricao;

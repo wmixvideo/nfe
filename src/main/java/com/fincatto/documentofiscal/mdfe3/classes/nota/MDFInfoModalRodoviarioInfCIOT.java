@@ -17,7 +17,7 @@ public class MDFInfoModalRodoviarioInfCIOT extends DFBase {
      * Código Identificador da Operação de Transporte. Também Conhecido como conta frete
      * </p>
      */
-    @Element(name = "CIOT")
+    @Element(name = "CIOT", required = false)
     private String ciot;
 
     /**
