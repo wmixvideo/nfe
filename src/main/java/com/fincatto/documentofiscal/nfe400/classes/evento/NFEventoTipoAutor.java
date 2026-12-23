@@ -47,10 +47,16 @@ public enum NFEventoTipoAutor {
      * @param codigoEvento Código do evento a ser validado
      */
     public static void validaTipoAutorEvento(NFEventoTipoAutor tipoAutor, String codigoEvento) {
-        if (codigoEvento.equals("211120") && !tipoAutor.equals(EMPRESA_EMITENTE) && !tipoAutor.equals(EMPRESA_DESTINADA)){
+        final boolean emitenteOuDestinatario = codigoEvento.equals("211120") || codigoEvento.equals("112110") || codigoEvento.equals("211122");
+        if (emitenteOuDestinatario && !EMPRESA_EMITENTE.equals(tipoAutor) && !EMPRESA_DESTINADA.equals(tipoAutor)){
             throw new IllegalArgumentException(
                     "Tipo de autor inválido para o evento " + codigoEvento +
                             ". Válidos apenas: 1 - Empresa emitente ou 2 - Empresa destinada."
+            );
+        }
+        if (codigoEvento.equals("112150") && !EMPRESA_EMITENTE.equals(tipoAutor)) {
+            throw new IllegalArgumentException(
+                    "Tipo de autor inválido para o evento " + codigoEvento + ". Válido apenas: 1 - Empresa emitente."
             );
         }
     }

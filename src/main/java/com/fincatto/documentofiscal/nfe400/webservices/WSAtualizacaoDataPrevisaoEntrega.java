@@ -44,6 +44,7 @@ class WSAtualizacaoDataPrevisaoEntrega implements DFLog {
     }
 
     private NFEnviaEventoAtualizacaoDataPrevisaoEntrega gerarDadosAtualizacaoDataPrevisaoEntrega (final String chaveAcesso, final LocalDate dataPrevisaoEntrega, final DFUnidadeFederativa ufAutorEvento, final NFEventoTipoAutor tpAutorEvento, final int numeroSequencialEvento) {
+        NFEventoTipoAutor.validaTipoAutorEvento(tpAutorEvento, WSAtualizacaoDataPrevisaoEntrega.CODIGO_EVENTO);
         final NFInfoAtualizacaoDataPrevisaoEntrega atualizacaodataentrega = new NFInfoAtualizacaoDataPrevisaoEntrega();
         atualizacaodataentrega.setDescricaoEvento(WSAtualizacaoDataPrevisaoEntrega.DESCRICAO_EVENTO);
         atualizacaodataentrega.setVersao(WSAtualizacaoDataPrevisaoEntrega.VERSAO_LEIAUTE);
