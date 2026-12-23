@@ -55,11 +55,6 @@ class WSApropriacaoCreditoCBSDevolucao extends AbstractWSEvento {
     }
 
     @Override
-    protected String getChaveAcesso() {
-        return this.chaveAcesso;
-    }
-
-    @Override
     protected boolean isAutorizadoAmbienteNacional() {
         return true;
     }
@@ -92,7 +87,7 @@ class WSApropriacaoCreditoCBSDevolucao extends AbstractWSEvento {
         detEvento.setDescricaoEvento(DESCRICAO_EVENTO);
         detEvento.setUfAutorEvento(super.ufAutorEvento);
         detEvento.setTipoAutor(this.tipoAutor);
-        detEvento.setVersaoAplicativo(VERSAO_LAYOUT.toString());
+        detEvento.setVersaoAplicativo(detEvento.getVersao());
         detEvento.setGruposCreditoCBS(this.gruposCreditoCBS);
 
         final NFInfoEventoApropriacaoCreditoCBSDevolucao infoEvento = new NFInfoEventoApropriacaoCreditoCBSDevolucao();

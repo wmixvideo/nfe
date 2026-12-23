@@ -33,7 +33,9 @@ abstract class AbstractWSEvento implements DFLog {
         this.httpClient = httpClient;
     }
 
-    protected abstract String getChaveAcesso();
+    protected String getChaveAcesso() {
+        return this.chaveAcesso;
+    }
 
     /**
      * Realiza a transmissão do evento para o web service da SEFAZ.

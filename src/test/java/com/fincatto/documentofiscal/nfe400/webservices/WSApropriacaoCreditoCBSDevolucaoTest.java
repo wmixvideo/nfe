@@ -40,6 +40,10 @@ public class WSApropriacaoCreditoCBSDevolucaoTest {
         Assertions.assertEquals("12345678000195", infoEvento.getCnpj());
         Assertions.assertNull(infoEvento.getCpf());
         Assertions.assertEquals(NFEventoTipoAutor.EMPRESA_DESTINADA, infoEvento.getDetalhesEvento().getTipoAutor());
+        final String xmlEsperado = " Id=\"ID2111224225019999999900019155001000000123100000001001\"><cOrgao>91</cOrgao><tpAmb>2</tpAmb><CNPJ>12345678000195</CNPJ><chNFe>" + CHAVE + "</chNFe><dhEvento/><tpEvento>211122</tpEvento><nSeqEvento>1</nSeqEvento><verEvento>1.00</verEvento><detEvento versao=\"1.00\">";
+        final String xmlGerado = infoEvento.toString().replaceFirst("<dhEvento>[^<]+</dhEvento>", "<dhEvento/>");
+        Assertions.assertTrue(xmlGerado.contains(xmlEsperado), xmlGerado);
+        Assertions.assertTrue(xmlGerado.contains("<verAplic>1.00</verAplic>"), xmlGerado);
         ValidadorDetEventoXSD.valida("211122", infoEvento.getDetalhesEvento().toString());
     }
 
