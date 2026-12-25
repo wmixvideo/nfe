@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
 
 public abstract class DFStringValidador {
 
+    private static final Pattern EMAIL = Pattern.compile("^[_a-zA-Z0-9+-]+(\\.[_a-zA-Z0-9+-]+)*+@([a-zA-Z0-9-]+\\.)++[a-zA-Z]{1,63}$");
+
     public static void mmaaaa(final String mmaaaa) {
         if (mmaaaa != null) {
             try {
@@ -69,8 +71,7 @@ public abstract class DFStringValidador {
 
     public static void email(final String email) {
         if (email != null) {
-            final String regex = "^[_a-zA-Z0-9-]+(\\.[_a-zA-Z0-9-]+)*@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*(\\.[a-zA-Z]{1,6})$";
-            final Matcher matcher = Pattern.compile(regex).matcher(email);
+            final Matcher matcher = EMAIL.matcher(email);
             if (!matcher.matches()) {
                 throw new IllegalStateException(String.format("Email invalido (%s)", email));
             }
@@ -79,8 +80,7 @@ public abstract class DFStringValidador {
 
     public static String email(final String email, final String info) {
         if (email != null) {
-            final String regex = "^[_a-zA-Z0-9-]+(\\.[_a-zA-Z0-9-]+)*@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*(\\.[a-zA-Z]{1,6})$";
-            final Matcher matcher = Pattern.compile(regex).matcher(email);
+            final Matcher matcher = EMAIL.matcher(email);
             if (!matcher.matches()) {
                 throw new IllegalStateException(String.format("Email invalido (%s) em %s", email, info));
             }
