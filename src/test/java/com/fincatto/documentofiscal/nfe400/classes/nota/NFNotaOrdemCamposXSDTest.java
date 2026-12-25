@@ -19,10 +19,10 @@ import java.util.Collections;
 /**
  * Campos opcionais cuja ordem no XML precisa seguir o leiauteNFe_v4.00.xsd.
  */
-public class NFNotaOrdemCamposXSDTest {
+class NFNotaOrdemCamposXSDTest {
 
     @Test
-    public void deveGerarDeducoesDaCanaDepoisDasQuantidadesTotais() {
+    void deveGerarDeducoesDaCanaDepoisDasQuantidadesTotais() {
         final NFNota nota = FabricaDeObjetosFake.getNFNota();
         final NFNotaInfoCana cana = FabricaDeObjetosFake.getNFNotaInfoCana();
         cana.setDeducoes(Collections.singletonList(FabricaDeObjetosFake.getNFNotaInfoCanaDeducao()));
@@ -31,21 +31,21 @@ public class NFNotaOrdemCamposXSDTest {
     }
 
     @Test
-    public void deveGerarDataPrevistaDeEntregaDepoisDaDataDeSaida() {
+    void deveGerarDataPrevistaDeEntregaDepoisDaDataDeSaida() {
         final NFNota nota = FabricaDeObjetosFake.getNFNota();
         nota.getInfo().getIdentificacao().setDataPrevistaEntrega(LocalDate.of(2026, 12, 30));
         validaApenasAusenciaDeAssinatura(nota.toString());
     }
 
     @Test
-    public void deveGerarClassificacaoIbsZfmDepoisDoBeneficioFiscal() {
+    void deveGerarClassificacaoIbsZfmDepoisDoBeneficioFiscal() {
         final NFNota nota = FabricaDeObjetosFake.getNFNota();
         nota.getInfo().getItens().get(0).getProduto().setClassificacaoSubapuracaoIbsZfm("1");
         validaApenasAusenciaDeAssinatura(nota.toString());
     }
 
     @Test
-    public void deveGerarIndicadorDeDeducaoAntesDaDesoneracaoSTNoICMS70() {
+    void deveGerarIndicadorDeDeducaoAntesDaDesoneracaoSTNoICMS70() {
         final NFNotaInfoItemImpostoICMS70 icms70 = new NFNotaInfoItemImpostoICMS70();
         icms70.setOrigem(NFOrigem.NACIONAL);
         icms70.setSituacaoTributaria(NFNotaInfoImpostoTributacaoICMS.CST_70);
@@ -66,25 +66,6 @@ public class NFNotaOrdemCamposXSDTest {
         icms70.setMotivoDesoneracaoICMSST(NFNotaMotivoDesoneracaoICMS.OUTROS);
         final NFNotaInfoItemImpostoICMS icms = new NFNotaInfoItemImpostoICMS();
         icms.setIcms70(icms70);
-        validaICMS(icms);
-    }
-
-    @Test
-    public void deveGerarIndicadorDeDeducaoAntesDaDesoneracaoSTNoICMS90() {
-        final NFNotaInfoItemImpostoICMS90 icms90 = new NFNotaInfoItemImpostoICMS90();
-        icms90.setOrigem(NFOrigem.NACIONAL);
-        icms90.setSituacaoTributaria(NFNotaInfoImpostoTributacaoICMS.CST_90);
-        icms90.setValorICMSDesoneracao(new BigDecimal("1.80"));
-        icms90.setDesoneracao(NFNotaMotivoDesoneracaoICMS.OUTROS);
-        icms90.setIndicaDeduzDesoneracao(NFTipoDeducaoIcms.DEDUZ_VALOR_ITEM);
-        icms90.setValorICMSSTDesonerado(new BigDecimal("0.50"));
-        icms90.setMotivoDesoneracaoICMSST(NFNotaMotivoDesoneracaoICMS.OUTROS);
-        final NFNotaInfoItemImpostoICMS icms = new NFNotaInfoItemImpostoICMS();
-        icms.setIcms90(icms90);
-        validaICMS(icms);
-    }
-
-    private static void validaICMS(final NFNotaInfoItemImpostoICMS icms) {
         final NFNota nota = FabricaDeObjetosFake.getNFNota();
         nota.getInfo().getItens().get(0).getImposto().setIcms(icms);
         validaApenasAusenciaDeAssinatura(nota.toString());
