@@ -18,8 +18,11 @@ import org.simpleframework.xml.Root;
 public class CTeNotaInfoEmitente extends DFBase {
     private static final long serialVersionUID = 7416168996867090127L;
 
-    @Element(name = "CNPJ")
+    @Element(name = "CNPJ", required = false)
     private String cnpj;
+
+    @Element(name = "CPF", required = false)
+    private String cpf;
     
     @Element(name = "IE")
     private String inscricaoEstadual;
@@ -54,8 +57,28 @@ public class CTeNotaInfoEmitente extends DFBase {
      * Informar zeros não significativos
      */
     public void setCnpj(final String cnpj) {
+        if (this.cpf != null && cnpj != null) {
+            throw new IllegalStateException("Nao pode setar CNPJ caso CPF esteja setado");
+        }
         DFStringValidador.cnpj(cnpj);
         this.cnpj = cnpj;
+    }
+
+    public String getCpf() {
+        return this.cpf;
+    }
+
+    /**
+     * CPF do emitente<br>
+     * Informar zeros não significativos<br>
+     * Usar com série específica 920-969 para emitente pessoa física com inscrição estadual
+     */
+    public void setCpf(final String cpf) {
+        if (this.cnpj != null && cpf != null) {
+            throw new IllegalStateException("Nao pode setar CPF caso CNPJ esteja setado");
+        }
+        DFStringValidador.cpf(cpf);
+        this.cpf = cpf;
     }
 
     public String getInscricaoEstadual() {
