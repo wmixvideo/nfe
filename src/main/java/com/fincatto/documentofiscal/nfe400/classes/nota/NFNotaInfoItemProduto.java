@@ -52,6 +52,12 @@ public class NFNotaInfoItemProduto extends DFBase {
     @ElementList(entry = "gCred", inline = true, required = false)
     private List<NFNotaInfoItemProdutoGrupoCreditoPresumido> grupoCreditoPresumido;
 
+    /**
+     * I05k - Classificação para subapuração do IBS na ZFM
+     */
+    @Element(name = "tpCredPresIBSZFM", required = false)
+    private String classificacaoSubapuracaoIbsZfm;
+
     @Element(name = "EXTIPI", required = false)
     private String extipi;
 
@@ -160,12 +166,6 @@ public class NFNotaInfoItemProduto extends DFBase {
 
     @Element(name = "identProd", required = false)
     private NFNotaInfoItemProdutoIdentificacao identificacaoProduto;
-
-    /**
-     * I05k - Classificação para subapuração do IBS na ZFM
-     */
-    @Element(name = "tpCredPresIBSZFM", required = false)
-    private String classificacaoSubapuracaoIbsZfm;
 
     public void setCodigo(final String codigo) {
         DFStringValidador.tamanho60(codigo, "Codigo Produto");
