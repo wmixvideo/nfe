@@ -1,5 +1,7 @@
 package com.fincatto.documentofiscal.validadores;
 
+import com.fincatto.documentofiscal.cte400.FabricaDeObjetosFake;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoEmitente;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosIBSCBS;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeTTribSN;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeTTribSNCBS;
@@ -43,6 +45,14 @@ public class DFXMLValidadorCTe400Test {
     @Test
     public void deveValidarCTeSemGrupoIBSCBS() throws Exception {
         Assertions.assertTrue(DFXMLValidador.validaNotaCte400(CTE));
+    }
+
+    @Test
+    public void deveValidarCTeComEmitenteCPFGeradoPelasClassesDaLib() throws Exception {
+        final CTeNotaInfoEmitente emitente = FabricaDeObjetosFake.getInfoEmitente();
+        emitente.setCnpj(null);
+        emitente.setCpf("52998224725");
+        Assertions.assertTrue(DFXMLValidador.validaNotaCte400(CTE.replaceFirst("<emit>.*</emit>", emitente.toString())));
     }
 
     @Test

@@ -70,7 +70,7 @@ public class CTeGeraChave {
         if (nota != null) {
             codigoUF = this.nota.getCteNotaInfo().getIdentificacao().getCodigoUF().getCodigoIbge();
             dataEmissao = this.nota.getCteNotaInfo().getIdentificacao().getDataEmissao();
-            cnpj = this.nota.getCteNotaInfo().getEmitente().getCnpj();
+            cnpj = this.nota.getCteNotaInfo().getEmitente().getCnpj() == null ? this.nota.getCteNotaInfo().getEmitente().getCpf() : this.nota.getCteNotaInfo().getEmitente().getCnpj();
             modelo = this.nota.getCteNotaInfo().getIdentificacao().getModelo().getCodigo();
             serie = this.nota.getCteNotaInfo().getIdentificacao().getSerie().toString();
             numero = this.nota.getCteNotaInfo().getIdentificacao().getNumero().toString();
