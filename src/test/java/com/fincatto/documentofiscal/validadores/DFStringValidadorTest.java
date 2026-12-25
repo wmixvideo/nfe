@@ -49,6 +49,18 @@ public class DFStringValidadorTest {
     }
 
     @Test
+    public void deveValidarEmailComSinalDeMais() {
+        DFStringValidador.email("financeiro+nfe@teste.com.br");
+        DFStringValidador.email("financeiro+nfe@teste.com.br", "Email");
+    }
+
+    @Test
+    public void deveValidarEmailComDominioDePrimeiroNivelLongo() {
+        DFStringValidador.email("nfe@teste.digital");
+        DFStringValidador.email("nfe@teste.solutions", "Email");
+    }
+
+    @Test
     public void deveLancarExcecaoEmail() { Assertions.assertThrows(IllegalStateException.class, () -> DFStringValidador.email("nfeteste.com.br")); }
 
     @Test
