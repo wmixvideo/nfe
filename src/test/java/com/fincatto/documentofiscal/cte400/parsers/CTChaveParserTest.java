@@ -202,6 +202,22 @@ public class CTChaveParserTest {
     public void devePermitirChaveComCnpjTotalmenteNumerico() {
         final CTChaveParser parser = new CTChaveParser("35260512345678901234570010000006041448679011");
         Assertions.assertEquals("12345678901234", parser.getCnpjEmitente());
+        Assertions.assertNull(parser.getCpfEmitente());
+    }
+
+    @Test
+    public void deveObterCpfDoEmitentePessoaFisica() {
+        final CTChaveParser parser = new CTChaveParser("43261100052998224725579200000000011000000010");
+        Assertions.assertTrue(parser.isEmitentePessoaFisica());
+        Assertions.assertEquals("52998224725", parser.getCpfEmitente());
+        Assertions.assertNull(parser.getCnpjEmitente());
+    }
+
+    @Test
+    public void naoDeveObterCpfDeCTeOSNaMesmaFaixaDeSerie() {
+        final CTChaveParser parser = new CTChaveParser("43261100052998224725679200000000011000000010");
+        Assertions.assertNull(parser.getCpfEmitente());
+        Assertions.assertEquals("00052998224725", parser.getCnpjEmitente());
     }
 
 }

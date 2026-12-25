@@ -3,6 +3,7 @@ package com.fincatto.documentofiscal.cte400.parsers;
 import com.fincatto.documentofiscal.DFModelo;
 import com.fincatto.documentofiscal.DFUnidadeFederativa;
 import com.fincatto.documentofiscal.cte.CTTipoEmissao;
+import com.fincatto.documentofiscal.utils.DFUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
@@ -38,8 +39,25 @@ public class CTChaveParser {
         return 2000 + Integer.parseInt(this.chave.substring(2, 4));
     }
 
+    /**
+     * @return CNPJ do emitente ou nulo, se o emitente for pessoa física.
+     */
     public String getCnpjEmitente() {
-        return this.chave.substring(6, 20);
+        return this.isEmitentePessoaFisica() ? null : this.chave.substring(6, 20);
+    }
+
+    /**
+     * @return CPF do emitente ou nulo, se o emitente for pessoa jurídica.
+     */
+    public String getCpfEmitente() {
+        return this.isEmitentePessoaFisica() ? this.chave.substring(9, 20) : null;
+    }
+
+    /**
+     * O CT-e (modelo 57) de emitente pessoa física usa a faixa de séries 920-969.
+     */
+    public boolean isEmitentePessoaFisica() {
+        return DFModelo.CTE.equals(this.getModelo()) && this.getSerie().matches("9[2-6][0-9]") && DFUtils.isCpfValido(this.chave.substring(9, 20));
     }
 
     public DFModelo getModelo() {
