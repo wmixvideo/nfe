@@ -57,7 +57,7 @@ public class CTChaveParser {
      * O CT-e (modelo 57) de emitente pessoa física usa a faixa de séries 920-969.
      */
     public boolean isEmitentePessoaFisica() {
-        return DFModelo.CTE.equals(this.getModelo()) && this.getSerie().matches("9[2-6][0-9]") && DFUtils.isCpfValido(this.chave.substring(9, 20));
+        return DFModelo.CTE.equals(this.getModelo()) && this.getSerie().matches("9[2-6]\\d") && DFUtils.isCpfValido(this.chave.substring(9, 20));
     }
 
     public DFModelo getModelo() {

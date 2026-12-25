@@ -7,17 +7,17 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-public class WSRecepcaoEventoTest {
+class WSRecepcaoEventoTest {
 
     @Test
-    public void deveUsarCPFDaChaveComoAutorDoEvento() throws Exception {
+    void deveUsarCPFDaChaveComoAutorDoEvento() throws Exception {
         final String xml = gerarCancelamento("43261100052998224725579200000000011000000010");
         Assertions.assertTrue(xml.contains("<CPF>52998224725</CPF><chCTe>"), xml);
         Assertions.assertFalse(xml.contains("<CNPJ>"), xml);
     }
 
     @Test
-    public void deveUsarCNPJDaChaveComoAutorDoEvento() throws Exception {
+    void deveUsarCNPJDaChaveComoAutorDoEvento() throws Exception {
         final String xml = gerarCancelamento("43261112345678000195570010000000011000000010");
         Assertions.assertTrue(xml.contains("<CNPJ>12345678000195</CNPJ><chCTe>"), xml);
         Assertions.assertFalse(xml.contains("<CPF>"), xml);

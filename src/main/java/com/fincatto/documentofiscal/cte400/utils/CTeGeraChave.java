@@ -70,7 +70,7 @@ public class CTeGeraChave {
         if (nota != null) {
             codigoUF = this.nota.getCteNotaInfo().getIdentificacao().getCodigoUF().getCodigoIbge();
             dataEmissao = this.nota.getCteNotaInfo().getIdentificacao().getDataEmissao();
-            cnpj = this.nota.getCteNotaInfo().getEmitente().getCnpj() == null ? this.nota.getCteNotaInfo().getEmitente().getCpf() : this.nota.getCteNotaInfo().getEmitente().getCnpj();
+            cnpj = StringUtils.defaultIfBlank(this.nota.getCteNotaInfo().getEmitente().getCnpj(), this.nota.getCteNotaInfo().getEmitente().getCpf());
             modelo = this.nota.getCteNotaInfo().getIdentificacao().getModelo().getCodigo();
             serie = this.nota.getCteNotaInfo().getIdentificacao().getSerie().toString();
             numero = this.nota.getCteNotaInfo().getIdentificacao().getNumero().toString();
@@ -88,6 +88,9 @@ public class CTeGeraChave {
         }
         if (StringUtils.isBlank(codigoNumerico)) {
             throw new IllegalStateException("Codigo numerico deve estar presente para gerar a chave de acesso");
+        }
+        if (StringUtils.isBlank(cnpj)) {
+            throw new IllegalStateException("CNPJ ou CPF do emitente deve estar presente para gerar a chave de acesso");
         }
         return StringUtils.leftPad(codigoUF, 2, "0") + StringUtils.leftPad(DateTimeFormatter.ofPattern("yyMM").format(dataEmissao), 4, "0") + StringUtils.leftPad(cnpj, 14, "0") + StringUtils.leftPad(modelo, 2, "0") + StringUtils.leftPad(serie, 3, "0") + StringUtils.leftPad(numero, 9, "0") + StringUtils.leftPad(tipoEmissao, 1, "0") + StringUtils.leftPad(codigoNumerico, 8, "0");
     }
