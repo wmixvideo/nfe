@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 public abstract class DFStringValidador {
 
-    private static final Pattern EMAIL = Pattern.compile("^[_a-zA-Z0-9+-]+(\\.[_a-zA-Z0-9+-]+)*@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*(\\.[a-zA-Z]{1,63})$");
+    private static final Pattern EMAIL = Pattern.compile("^[_a-zA-Z0-9+-]+(\\.[_a-zA-Z0-9+-]+)*+@([a-zA-Z0-9-]+\\.)++[a-zA-Z]{1,63}$");
 
     public static void mmaaaa(final String mmaaaa) {
         if (mmaaaa != null) {
