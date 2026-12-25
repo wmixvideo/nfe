@@ -23,9 +23,6 @@ public class NFNotaInfoCana extends DFBase {
     
     @ElementList(entry = "forDia", inline = true)
     private List<NFNotaInfoCanaFornecimentoDiario> fornecimentosDiario;
-
-    @ElementList(entry = "deduc", inline = true, required = false)
-    private List<NFNotaInfoCanaDeducao> deducoes;
     
     @Element(name = "qTotMes")
     private String quantidadeTotalMes;
@@ -33,6 +30,8 @@ public class NFNotaInfoCana extends DFBase {
     private String quantidadeTotalAnterior;
     @Element(name = "qTotGer")
     private String quantidadeTotalGeral;
+    @ElementList(entry = "deduc", inline = true, required = false)
+    private List<NFNotaInfoCanaDeducao> deducoes;
     @Element(name = "vFor")
     private String valorFornecimento;
     @Element(name = "vTotDed")
