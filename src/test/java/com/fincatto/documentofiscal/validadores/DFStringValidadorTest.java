@@ -50,14 +50,14 @@ public class DFStringValidadorTest {
 
     @Test
     public void deveValidarEmailComSinalDeMais() {
-        DFStringValidador.email("financeiro+nfe@teste.com.br");
-        DFStringValidador.email("financeiro+nfe@teste.com.br", "Email");
+        Assertions.assertDoesNotThrow(() -> DFStringValidador.email("financeiro+nfe@teste.com.br"));
+        Assertions.assertDoesNotThrow(() -> DFStringValidador.email("financeiro+nfe@teste.com.br", "Email"));
     }
 
     @Test
     public void deveValidarEmailComDominioDePrimeiroNivelLongo() {
-        DFStringValidador.email("nfe@teste.digital");
-        DFStringValidador.email("nfe@teste.solutions", "Email");
+        Assertions.assertDoesNotThrow(() -> DFStringValidador.email("nfe@teste.digital"));
+        Assertions.assertDoesNotThrow(() -> DFStringValidador.email("nfe@teste.solutions", "Email"));
     }
 
     @Test
