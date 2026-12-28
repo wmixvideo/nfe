@@ -1,8 +1,12 @@
 package com.fincatto.documentofiscal.nfe400.classes.nota;
 
 import com.fincatto.documentofiscal.nfe400.classes.NFTipoIdentificacaoProduto;
+import com.fincatto.documentofiscal.utils.DFPersister;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
 
 public class NFNotaInfoItemProdutoIdentificacaoTest {
 
@@ -28,6 +32,41 @@ public class NFNotaInfoItemProdutoIdentificacaoTest {
     @Test
     public void deveGerarXMLNaOrdemDoXSD() {
         Assertions.assertEquals("<NFNotaInfoItemProdutoIdentificacao><tpIdentProd>01</tpIdentProd><cIdentProd>ABC1234567</cIdentProd><indAutomotor>1</indAutomotor></NFNotaInfoItemProdutoIdentificacao>", getIdentificacao().toString());
+    }
+
+    @Test
+    public void naoDevePermitirMaisDe500Codigos() {
+        final NFNotaInfoItemProdutoIdentificacao identificacao = new NFNotaInfoItemProdutoIdentificacao();
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Collections.nCopies(501, "ABC1234567")));
+        identificacao.setCodigos(Collections.nCopies(500, "ABC1234567"));
+        Assertions.assertEquals(500, identificacao.getCodigos().size());
+    }
+
+    @Test
+    public void naoDevePermitirCodigoForaDoTamanhoNaLista() {
+        final NFNotaInfoItemProdutoIdentificacao identificacao = new NFNotaInfoItemProdutoIdentificacao();
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Arrays.asList("ABC1234567", "1")));
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Arrays.asList("ABC1234567", "123456789012345678901234567890123456789012345678901")));
+    }
+
+    @Test
+    public void deveGerarELerVariosCodigosNaOrdemDoXSD() throws Exception {
+        final NFNotaInfoItemProdutoIdentificacao identificacao = getIdentificacao();
+        identificacao.setCodigos(Arrays.asList("ABC1234567", "DEF1234567"));
+        final String xml = "<NFNotaInfoItemProdutoIdentificacao><tpIdentProd>01</tpIdentProd><cIdentProd>ABC1234567</cIdentProd><cIdentProd>DEF1234567</cIdentProd><indAutomotor>1</indAutomotor></NFNotaInfoItemProdutoIdentificacao>";
+        Assertions.assertEquals(xml, identificacao.toString());
+        Assertions.assertEquals(Arrays.asList("ABC1234567", "DEF1234567"), new DFPersister().read(NFNotaInfoItemProdutoIdentificacao.class, xml).getCodigos());
+    }
+
+    @Test
+    public void deveManterCompatibilidadeDoSetterDeCodigoUnico() {
+        final NFNotaInfoItemProdutoIdentificacao identificacao = new NFNotaInfoItemProdutoIdentificacao();
+        Assertions.assertNull(identificacao.getCodigo());
+        identificacao.setCodigo("ABC1234567");
+        Assertions.assertEquals("ABC1234567", identificacao.getCodigo());
+        Assertions.assertEquals(Collections.singletonList("ABC1234567"), identificacao.getCodigos());
+        identificacao.setCodigo(null);
+        Assertions.assertNull(identificacao.getCodigos());
     }
 
     static NFNotaInfoItemProdutoIdentificacao getIdentificacao() {
