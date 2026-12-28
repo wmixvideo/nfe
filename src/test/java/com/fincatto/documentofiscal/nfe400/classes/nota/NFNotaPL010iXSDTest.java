@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.Collections;
 
 /**
- * Campos do PL_010i_v1.02 validados contra o leiauteNFe_v4.00.xsd.
+ * Campos do PL_010i_v1.03 validados contra o leiauteNFe_v4.00.xsd.
  */
 public class NFNotaPL010iXSDTest {
 
@@ -326,6 +326,28 @@ public class NFNotaPL010iXSDTest {
         nota.getInfo().getItens().get(0).setPagamentoAntecipado(pagamento);
         final String xml = nota.toString();
         Assertions.assertTrue(xml.contains("<gPagAntecipado><gRefNFe><refNFe>" + NFNotaInfoItemPagamentoAntecipadoTest.CHAVE_CNPJ_ALFANUMERICO + "</refNFe></gRefNFe></gPagAntecipado>"), xml);
+        validaApenasAusenciaDeAssinatura(xml);
+    }
+
+    @Test
+    public void deveValidarVariosCodigosDeIdentificacaoDoProdutoContraXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        final NFNotaInfoItemProdutoIdentificacao identificacao = NFNotaInfoItemProdutoIdentificacaoTest.getIdentificacao();
+        identificacao.setCodigos(Collections.nCopies(500, "ABC1234567"));
+        final NFNotaInfoItemProduto produto = nota.getInfo().getItens().get(0).getProduto();
+        produto.setMedicamento(null);
+        produto.setIdentificacaoProduto(identificacao);
+        validaApenasAusenciaDeAssinatura(nota.toString());
+    }
+
+    @Test
+    public void deveValidarTotalIBSCBSSemBaseDeCalculoContraXSD() throws Exception {
+        final NFNota nota = FabricaDeObjetosFake.getNFNota();
+        final NFNotaInfoIBSCBSTot total = new NFNotaInfoIBSCBSTot();
+        total.setGrupoTributacaoSimplesNacional(FabricaDeObjetosFake.getNFNotaInfoIBSCBSTotTribSN());
+        nota.getInfo().getTotal().setIbscbsTot(total);
+        final String xml = nota.toString();
+        Assertions.assertTrue(xml.contains("<IBSCBSTot><gTribSN>"), xml);
         validaApenasAusenciaDeAssinatura(xml);
     }
 

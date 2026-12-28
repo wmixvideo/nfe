@@ -5,6 +5,7 @@ import com.fincatto.documentofiscal.nfe400.classes.NFCodigoAtividadeSimplesNacio
 import com.fincatto.documentofiscal.nfe400.classes.NFNotaInfoImpostoTributacaoIBSCBS;
 import com.fincatto.documentofiscal.nfe400.classes.NFRegimeTributario;
 import com.fincatto.documentofiscal.nfe400.classes.NFTipoRegimeIBSCBS;
+import com.fincatto.documentofiscal.utils.DFPersister;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -110,6 +111,16 @@ public class NFNotaInfoIBSCBSSimplesNacionalTest {
         Assertions.assertEquals("<NFNotaInfoIBSCBSTot><vBCIBSCBS>1000.00</vBCIBSCBS>"
                 + "<gTribSN><vIBSSN>12.50</vIBSSN><vCBSSN>27.50</vCBSSN></gTribSN>"
                 + "</NFNotaInfoIBSCBSTot>", ibsCbsTot.toString());
+    }
+
+    @Test
+    public void deveGerarELerTotalSemBaseDeCalculo() throws Exception {
+        final NFNotaInfoIBSCBSTot ibsCbsTot = new NFNotaInfoIBSCBSTot();
+        ibsCbsTot.setGrupoTributacaoSimplesNacional(FabricaDeObjetosFake.getNFNotaInfoIBSCBSTotTribSN());
+
+        final String xml = "<NFNotaInfoIBSCBSTot><gTribSN><vIBSSN>12.50</vIBSSN><vCBSSN>27.50</vCBSSN></gTribSN></NFNotaInfoIBSCBSTot>";
+        Assertions.assertEquals(xml, ibsCbsTot.toString());
+        Assertions.assertNull(new DFPersister().read(NFNotaInfoIBSCBSTot.class, xml).getVBCIBSCBS());
     }
 
     @Test

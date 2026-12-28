@@ -12,8 +12,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Valida o detEvento gerado pela biblioteca contra o XSD do evento no pacote PL_010i_v1.02
- * (schemas/PL_010i_v1.02/Evento/e&lt;codigo&gt;_v1.00.xsd).
+ * Valida o detEvento gerado pela biblioteca contra o XSD do evento no pacote PL_010i_v1.03
+ * (schemas/PL_010i_v1.03/Evento/e&lt;codigo&gt;_v1.00.xsd).
  * <p>
  * Os XSDs de evento declaram detEvento como raiz no namespace da NF-e. Como as classes serializam o
  * detEvento sem namespace e, em alguns casos, com o nome da classe como raiz, a raiz e renomeada para
@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  */
 public final class ValidadorDetEventoXSD {
 
-    private static final String PACOTE = "schemas/PL_010i_v1.02/Evento/";
+    private static final String PACOTE = "schemas/PL_010i_v1.03/Evento/";
     private static final Pattern RAIZ = Pattern.compile("^<([A-Za-z0-9_]+)([\\s>])(.*)</\\1>$", Pattern.DOTALL);
 
     private ValidadorDetEventoXSD() {
