@@ -14,7 +14,7 @@ public class NFInfoCancelamentoEvento extends NFTipoEvento {
      * Tipos de evento que podem ser cancelados pelo evento 110001, conforme tpEventoAut do e110001_v1.00.xsd (PL_010i).
      */
     private static final List<String> TIPOS_EVENTO_CANCELAVEIS = Arrays.asList(
-            "112120", "112124", "112130", "112140", "112160", "211122", "211124", "211130", "211158", "211170", "211190", "412150", "412154"
+            "110300", "112120", "112124", "112130", "112140", "112160", "211122", "211124", "211130", "211158", "211170", "211190", "412150", "412154"
     );
 
     @Element(name = "cOrgaoAutor", required = false)

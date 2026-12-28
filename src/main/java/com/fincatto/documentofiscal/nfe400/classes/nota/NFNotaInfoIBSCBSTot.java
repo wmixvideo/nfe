@@ -14,7 +14,7 @@ public class NFNotaInfoIBSCBSTot extends DFBase {
 
   private static final long serialVersionUID = 1644701343314751237L;
 
-  @Element(name = "vBCIBSCBS")
+  @Element(name = "vBCIBSCBS", required = false)
   private String vBCIBSCBS; // W35
 
   @Element(name = "gIBS", required = false)
