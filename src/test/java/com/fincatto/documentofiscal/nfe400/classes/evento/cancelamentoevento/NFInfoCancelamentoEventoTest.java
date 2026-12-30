@@ -47,7 +47,7 @@ public class NFInfoCancelamentoEventoTest {
     }
 
     @Test
-    public void deveValidarCancelamentoDoEvento110300ContraXSD() throws Exception {
+    public void deveValidarCancelamentoDoEvento110300ContraXSD() {
         final NFInfoCancelamentoEvento info = new NFInfoCancelamentoEvento();
         info.setVersao(new BigDecimal("1.00"));
         info.setDescricaoEvento("Cancelamento de Evento");
@@ -55,6 +55,6 @@ public class NFInfoCancelamentoEventoTest {
         info.setVersaoAplicativo("app-1.0");
         info.setTipoEventoAutorizado("110300");
         info.setNumeroProtocoloEvento("142250000000001");
-        ValidadorDetEventoXSD.valida("110001", info.toString());
+        Assertions.assertDoesNotThrow(() -> ValidadorDetEventoXSD.valida("110001", info.toString()));
     }
 }

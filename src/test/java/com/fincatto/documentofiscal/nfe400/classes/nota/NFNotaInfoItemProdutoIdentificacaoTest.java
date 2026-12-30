@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 public class NFNotaInfoItemProdutoIdentificacaoTest {
 
@@ -37,7 +38,8 @@ public class NFNotaInfoItemProdutoIdentificacaoTest {
     @Test
     public void naoDevePermitirMaisDe500Codigos() {
         final NFNotaInfoItemProdutoIdentificacao identificacao = new NFNotaInfoItemProdutoIdentificacao();
-        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Collections.nCopies(501, "ABC1234567")));
+        final List<String> acimaDoLimite = Collections.nCopies(501, "ABC1234567");
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(acimaDoLimite));
         identificacao.setCodigos(Collections.nCopies(500, "ABC1234567"));
         Assertions.assertEquals(500, identificacao.getCodigos().size());
     }
@@ -45,8 +47,10 @@ public class NFNotaInfoItemProdutoIdentificacaoTest {
     @Test
     public void naoDevePermitirCodigoForaDoTamanhoNaLista() {
         final NFNotaInfoItemProdutoIdentificacao identificacao = new NFNotaInfoItemProdutoIdentificacao();
-        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Arrays.asList("ABC1234567", "1")));
-        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(Arrays.asList("ABC1234567", "123456789012345678901234567890123456789012345678901")));
+        final List<String> comCodigoCurto = Arrays.asList("ABC1234567", "1");
+        final List<String> comCodigoLongo = Arrays.asList("ABC1234567", "123456789012345678901234567890123456789012345678901");
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(comCodigoCurto));
+        Assertions.assertThrows(IllegalStateException.class, () -> identificacao.setCodigos(comCodigoLongo));
     }
 
     @Test
