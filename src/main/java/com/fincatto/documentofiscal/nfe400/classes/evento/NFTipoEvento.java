@@ -32,7 +32,8 @@ public class NFTipoEvento extends DFBase {
     }
 
     public void setDescricaoEvento(final String descricaoEvento) {
-        DFStringValidador.tamanho2a98(descricaoEvento, "Descricao do Evento");
+        // 119: maior descEvento previsto nos eventos da NT 2026.011 (211122)
+        DFStringValidador.tamanho2a119(descricaoEvento, "Descricao do Evento");
         this.descricaoEvento = descricaoEvento;
     }
 

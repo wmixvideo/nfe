@@ -60,6 +60,10 @@ public abstract class DFIntegerValidador {
     public static void valor1(final Integer valor, final String info) {
         DFIntegerValidador.intervalo(valor, 1, 1, info);
     }
+
+    public static void valor0a1(final Integer valor, final String info) {
+        DFIntegerValidador.intervalo(valor, 0, 1, info);
+    }
     private static void limite(final Integer valor, final int maximo, final String info) {
         // os campos numericos da SEFAZ validados por tamanho nao admitem valores negativos
         if (valor != null && (valor < 0 || valor > maximo)) {

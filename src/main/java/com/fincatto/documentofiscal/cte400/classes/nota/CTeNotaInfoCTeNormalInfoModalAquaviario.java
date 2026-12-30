@@ -45,11 +45,11 @@ public class CTeNotaInfoCTeNormalInfoModalAquaviario extends DFBase {
     @Element(name = "irin")
     private String irin;
     
-    @Element(name = "tpNav", required = false)
-    private CTModalAquavTpNav tpNav;
-
     @ElementList(name = "detCont", inline = true, required = false)
     private List<CTeNotaInfoCTeNormalInfoModalAquaviarioConteiner> container;
+
+    @Element(name = "tpNav", required = false)
+    private CTModalAquavTpNav tpNav;
 
     public String getValorPrestacao() {
         return this.valorPrestacao;
