@@ -415,6 +415,9 @@ public class DFRegistryMatcher extends RegistryMatcher {
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTClasseTarifa.class, new com.fincatto.documentofiscal.cte400.transformers.CTClasseTarifaTransformer());
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTUnidadeMedidaProdPerigosos.class, new com.fincatto.documentofiscal.cte400.transformers.CTUnidadeMedidaProdPerigososTransformer());
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTTipoDirecao.class, new com.fincatto.documentofiscal.cte400.transformers.CTTipoDirecaoTransformer());
+    super.bind(com.fincatto.documentofiscal.cte400.classes.CTModalAquavTpNav.class, new com.fincatto.documentofiscal.cte400.transformers.CTModalAquavTpNavTransformer());
+    super.bind(com.fincatto.documentofiscal.cte400.classes.CTeModalDutoClassDuto.class, new com.fincatto.documentofiscal.cte400.transformers.CTeModalDutoClassDutoTransformer());
+    super.bind(com.fincatto.documentofiscal.cte400.classes.CTeModalDutoTpContratacao.class, new com.fincatto.documentofiscal.cte400.transformers.CTeModalDutoTpContratacaoTransformer());
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTTipoTrafego.class, new com.fincatto.documentofiscal.cte400.transformers.CTTipoTrafegoTransformer());
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTTipoFerrovia.class, new com.fincatto.documentofiscal.cte400.transformers.CTTipoFerroviaTransformer());
     super.bind(com.fincatto.documentofiscal.cte400.classes.CTIndicadoNegociavel.class, new com.fincatto.documentofiscal.cte400.transformers.CTIndicadoNegociavelTransformer());
