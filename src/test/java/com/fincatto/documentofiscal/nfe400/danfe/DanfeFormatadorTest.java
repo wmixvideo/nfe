@@ -18,6 +18,9 @@ class DanfeFormatadorTest {
         Assertions.assertEquals("11.111.111/0001-91", DanfeFormatador.cnpjOuCpf("11111111000191"));
         Assertions.assertEquals("123.456.789-09", DanfeFormatador.cnpjOuCpf("12345678909"));
         Assertions.assertEquals("123", DanfeFormatador.cnpjOuCpf("123"));
+        // CNPJ alfanumerico (TCnpj): letras maiusculas so nas 12 primeiras posicoes
+        Assertions.assertEquals("12.ABC.345/01DE-35", DanfeFormatador.cnpjOuCpf("12ABC34501DE35"));
+        Assertions.assertEquals("12ABC34501DE3F", DanfeFormatador.cnpjOuCpf("12ABC34501DE3F"));
     }
 
     @Test

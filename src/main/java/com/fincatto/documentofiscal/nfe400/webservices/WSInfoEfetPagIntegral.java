@@ -33,6 +33,10 @@ class WSInfoEfetPagIntegral extends AbstractWSEvento implements DFLog {
     private static final String DESCRICAO_EVENTO = "Informa\u00E7\u00E3o de efetivo pagamento integral para liberar cr\u00E9dito presumido do adquirente";
     private static final String CODIGO_EVENTO = "112110";
 
+    private NFEventoTipoAutor tipoAutor;
+    private String cnpjAutorEvento;
+    private String cpfAutorEvento;
+
     @Override
     protected BigDecimal getVersaoLayout() {
         return VERSAO_LAYOUT;
@@ -73,9 +77,38 @@ class WSInfoEfetPagIntegral extends AbstractWSEvento implements DFLog {
     WSInfoEfetPagIntegral adicionarDadosEvento(
             final String chaveAcesso, final DFUnidadeFederativa ufEmitenteEvento, final int numeroSequencialEvento
     ) {
+        final NotaFiscalChaveParser chaveParser = new NotaFiscalChaveParser(chaveAcesso);
         super.chaveAcesso = chaveAcesso;
         this.ufAutorEvento = ufEmitenteEvento;
         this.numeroSequencialEvento = numeroSequencialEvento;
+        this.tipoAutor = NFEventoTipoAutor.EMPRESA_EMITENTE;
+        this.cpfAutorEvento = chaveParser.getCpfEmitente();
+        this.cnpjAutorEvento = chaveParser.getCnpjEmitente();
+        return this;
+    }
+
+    /**
+     * Adiciona os dados necessários para a geração do XML do evento de informação de efetivo pagamento integral,
+     * permitindo informar o autor do evento (emitente ou destinatário).
+     *
+     * @param chaveAcesso Chave de acesso da NF-e relacionada ao evento.
+     * @param ufAutorEvento Unidade federativa do autor do evento.
+     * @param numeroSequencialEvento Número sequencial do evento.
+     * @param cnpjCpfAutorEvento CNPJ ou CPF do autor do evento (sem formatação).
+     * @param tipoAutor Tipo de autor do evento: 1 - Empresa emitente ou 2 - Empresa destinatária.
+     * @return A própria instância de {@link WSInfoEfetPagIntegral} para permitir encadeamento de chamadas.
+     */
+    WSInfoEfetPagIntegral adicionarDadosEvento(
+            final String chaveAcesso, final DFUnidadeFederativa ufAutorEvento, final int numeroSequencialEvento,
+            final String cnpjCpfAutorEvento, final NFEventoTipoAutor tipoAutor
+    ) {
+        NFEventoTipoAutor.validaTipoAutorEvento(tipoAutor, CODIGO_EVENTO);
+        super.chaveAcesso = chaveAcesso;
+        this.ufAutorEvento = ufAutorEvento;
+        this.numeroSequencialEvento = numeroSequencialEvento;
+        this.tipoAutor = tipoAutor;
+        this.cpfAutorEvento = cnpjCpfAutorEvento.length() == 11 ? cnpjCpfAutorEvento : null;
+        this.cnpjAutorEvento = cnpjCpfAutorEvento.length() > 11 ? cnpjCpfAutorEvento : null;
         return this;
     }
 
@@ -103,7 +136,7 @@ class WSInfoEfetPagIntegral extends AbstractWSEvento implements DFLog {
         detEvento.setDescricaoEvento(WSInfoEfetPagIntegral.DESCRICAO_EVENTO);
         detEvento.setVersao(WSInfoEfetPagIntegral.VERSAO_LAYOUT);
         detEvento.setUfAutorEvento(ufAutorEvento);
-        detEvento.setTipoAutor(NFEventoTipoAutor.EMPRESA_EMITENTE);
+        detEvento.setTipoAutor(this.tipoAutor);
         detEvento.setVersaoAplicativo(WSInfoEfetPagIntegral.VERSAO_LAYOUT.toString());
         detEvento.setIndicadorQuitacao(1);
 
@@ -124,8 +157,8 @@ class WSInfoEfetPagIntegral extends AbstractWSEvento implements DFLog {
         final NFInfoEventoInfoEfetPagIntegral infoEvento = new NFInfoEventoInfoEfetPagIntegral();
         infoEvento.setAmbiente(this.config.getAmbiente());
         infoEvento.setChave(this.chaveAcesso);
-        infoEvento.setCpf(chaveParser.getCpfEmitente());
-        infoEvento.setCnpj(chaveParser.getCnpjEmitente());
+        infoEvento.setCpf(this.cpfAutorEvento);
+        infoEvento.setCnpj(this.cnpjAutorEvento);
         infoEvento.setDataHoraEvento(ZonedDateTime.now(this.config.getTimeZone().toZoneId()));
         infoEvento.setId(ChaveAcessoUtils.geraIDevento(this.chaveAcesso, this.getCodigoEvento(), numeroSequencialEvento));
         infoEvento.setNumeroSequencialEvento(numeroSequencialEvento);

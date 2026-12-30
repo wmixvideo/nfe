@@ -95,6 +95,7 @@ abstract class WSRecepcaoEvento implements DFLog {
                 infoEvento.setCnpj(cpfOuCnpj);
             }
         } else {
+            infoEvento.setCpf(chaveParser.getCpfEmitente());
             infoEvento.setCnpj(chaveParser.getCnpjEmitente());
         }
 
